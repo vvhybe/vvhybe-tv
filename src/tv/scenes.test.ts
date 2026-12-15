@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { SCHEDULE } from "../content/schedule";
+import { WORDS } from "../content/words";
+import { airing } from "../schedule/resolve";
+import { DAY_MS, dayOf, dowOf, msOfDate } from "../schedule/time";
+import { asleepWords, clockOf, countOnes, creditsCard, dayName, lastMinuteBand, onAirBand } from "./scenes";
+
+const MON = msOfDate("2026-12-14");
+/** channel time: `day` days after Monday 14 December 2026, at hh:mm:ss */
+const at = (day: number, hhmm: string, s = 0) =>
+  MON + day * DAY_MS + (Number(hhmm.slice(0, 2)) * 3600 + Number(hhmm.slice(3)) * 60 + s) * 1000;
+const show = (id: string) => SCHEDULE.shows.find((s) => s.id === id)!;
+
+describe("what the scenes say", () => {
+  it("counts from a Monday", () => expect(dowOf(dayOf(MON))).toBe(1));
+
+  it("on air, the band names the show, its episode and its channel, with the channel's day and time", () => {
+    const now = at(0, "16:06", 30);
+    const a = airing(SCHEDULE, now)!;
+    expect(onAirBand(a, now)).toEqual({
+      name: "سالي",
+      line: WORDS.line("الحلقة الأولى", show("sally").from),
+      day: "الاثنين",
+      time: "16:06",
+    });
+  });
+
+  it("reads the day and the hour from the channel's time alone", () => {
+    expect(clockOf(at(2, "09:05", 59))).toBe("09:05");
+    expect(clockOf(at(2, "23:59", 59))).toBe("23:59");
+    expect(dayName(at(6, "10:00"))).toBe("الأحد");
+    expect(dayName(at(7, "00:00"))).toBe("الاثنين");
+  });
+
+  it("in the last minute, the band names what's next, its picture and its hour", () => {
+    expect(lastMinuteBand(SCHEDULE, at(0, "16:29"))).toEqual({
+      name: WORDS.nextBand("كاليميرو"),
+      line: "الساعة 16:30",
+      picture: show("calimero").face.poster,
+    });
+    expect(lastMinuteBand(SCHEDULE, at(0, "19:59")).line).toBe("غدًا، الساعة 16:00");
+  });
+
+  it("the end credits name the next show, its episode and when, then the two after it, shortly", () => {
+    const label = airing(SCHEDULE, at(0, "16:30"))!.episode.label;
+    expect(creditsCard(SCHEDULE, at(0, "16:25"))).toEqual({
+      next: { name: "كاليميرو", picture: show("calimero").face.poster, line: `${label}، الساعة 16:30` },
+      then: [
+        { name: "وودي نقار الخشب", picture: show("woody").face.poster, at: "16:45" },
+        { name: "غامبول", picture: show("gumball").face.poster, at: "16:55" },
+      ],
+    });
+  });
+
+  it("the end credits say «غدًا» for what comes tomorrow", () => {
+    const card = creditsCard(SCHEDULE, at(0, "19:45"));
+    expect(card.next.name).toBe("وودي نقار الخشب");
+    expect(card.then.map((x) => x.at)).toEqual(["غدًا، الساعة 16:00", "غدًا، الساعة 16:30"]);
+  });
+
+  it("asleep, it says when it wakes", () => {
+    expect(asleepWords(SCHEDULE, at(0, "21:00"))).toBe("نلتقي غدًا، الساعة 16:00");
+    expect(asleepWords(SCHEDULE, at(4, "22:00"))).toBe("نلتقي غدًا، الساعة 09:00");
+    expect(asleepWords(SCHEDULE, at(5, "13:00"))).toBe("نلتقي اليوم، الساعة 16:00");
+  });
+
+  it("turns the last minute's zeros into ones as it runs out", () => {
+    expect([0, 0.5, 1, -1, 2].map((p) => countOnes(40, p))).toEqual([0, 20, 40, 0, 40]);
+  });
+});

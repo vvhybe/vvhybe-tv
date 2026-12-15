@@ -7,6 +7,8 @@ export type FloorUniforms = {
   uGlyphs: U<THREE.Texture | null>;
   uCells: U<number>;
   uTime: U<number>;
+  /** how fast the bits twinkle: 1, or 0 for a floor held still */
+  uTwinkle: U<number>;
   uLift: U<number>;
   uInk: U<THREE.Vector3>;
   uNight: U<THREE.Vector3>;
@@ -33,6 +35,7 @@ export function floorUniforms(glyphs: THREE.Texture | null): FloorUniforms {
     uGlyphs: { value: glyphs },
     uCells: { value: 4.2 },
     uTime: { value: 0 },
+    uTwinkle: { value: 1 },
     uLift: { value: 0 },
     uInk: { value: new THREE.Vector3(0x4a / 255, 0x7c / 255, 1) },
     uNight: { value: new THREE.Vector3(7 / 255, 7 / 255, 8 / 255) },
@@ -62,6 +65,7 @@ export function identFloor(u: FloorUniforms) {
   u.uFar.value = 30;
   u.uOffDim.value = 0.28;
   u.uCells.value = 4.2;
+  u.uTwinkle.value = 1;
 }
 
 /** A 0 and a 1 side by side in Funnel Sans, white on black, for the shader to pick from. */
@@ -94,7 +98,7 @@ export function floorMesh(uniforms: FloorUniforms): THREE.Mesh {
       toneMapped: false,
       vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: `
-        uniform sampler2D uGlyphs; uniform float uCells, uTime, uLift, uWave, uWave2, uShadowR, uShadowK, uFar, uOffR, uOnR, uOffDim;
+        uniform sampler2D uGlyphs; uniform float uCells, uTime, uTwinkle, uLift, uWave, uWave2, uShadowR, uShadowK, uFar, uOffR, uOnR, uOffDim;
         uniform vec3 uInk, uNight, uCam; uniform vec2 uWaveO, uShadow, uOffO, uOnO; uniform vec4 uPool[5];
         varying vec3 vW;
         float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -110,7 +114,7 @@ export function floorMesh(uniforms: FloorUniforms): THREE.Mesh {
           vec2 g = (vec2(f.x, 1.0 - f.y) - 0.5) / 0.8 + 0.5;
           float inside = step(0.0, g.x) * step(g.x, 1.0) * step(0.0, g.y) * step(g.y, 1.0);
           float a = texture2D(uGlyphs, vec2((clamp(g.x, 0.0, 1.0) + bit) * 0.5, g.y)).r * inside;
-          float tw = 0.5 + 0.5 * sin(uTime * (0.5 + h * 1.3) + h * 40.0);
+          float tw = 0.5 + 0.5 * sin(uTime * uTwinkle * (0.5 + h * 1.3) + h * 40.0);
           float lit = (0.14 + 0.3 * hash(c + 3.1)) * (0.7 + 0.3 * tw);
           lit = mix(mix(lit, lit * uOffDim, off), (0.34 + 0.32 * hash(c + 3.1)) * (0.75 + 0.25 * tw), on);
           float pool = 0.0;

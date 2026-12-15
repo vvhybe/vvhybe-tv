@@ -31,6 +31,7 @@ import {
   type BreakState,
   type CardKey,
 } from "./timeline";
+import type { BreakMode } from "../tv/small";
 
 export type Card = { show: Show; at: string; when: When; promo?: Promo };
 export type BreakDeps = {
@@ -42,8 +43,6 @@ export type BreakDeps = {
   scale: number;
 };
 /** "cuts" on a screen too small for the player's small place: it cuts out and back in where it is. */
-export type BreakMode = "full" | "cuts";
-export const breakMode = (scale: number): BreakMode => (scale < 0.45 ? "cuts" : "full");
 
 const text = (el: Element, sel: string, value: string) => void (el.querySelector(sel)!.textContent = value);
 

@@ -30,4 +30,12 @@
   --font-hand: "Aref Ruqaa", serif;
 
   --ease-tv: cubic-bezier(0.22, 0.8, 0.2, 1);
+
+  /* the live dot breathes */
+  --animate-live: live 2.4s ease-in-out infinite;
+  @keyframes live {
+    50% {
+      opacity: 0.3;
+    }
+  }
 }

@@ -6,6 +6,7 @@ import type { Ident } from "../schedule/types";
 import { breakPose } from "./breakPose";
 import { floorMesh, floorUniforms, glyphTexture, type FloorUniforms } from "./floor";
 import { IDENTS } from "./idents";
+import { STILLS, type Still } from "./stills";
 import { loadMark, markMesh } from "./markMesh";
 import { fillWidth, projector, type Rig } from "./rig";
 import { studio } from "./studio";
@@ -17,6 +18,8 @@ export type Stage = {
   resize(scale: number): void;
   ident(name: Ident, t: number): { word: boolean; out: boolean };
   breakFrame(t: number): void;
+  /** the mark held still: standing (switched off) or asleep, t seconds in */
+  still(kind: Still, t: number): void;
   /** a point of the logo, on screen in stage pixels, as the mark stands now */
   project: (p: Pt) => [number, number];
   fillW(): number;
@@ -33,6 +36,7 @@ export function poses(r: Rig) {
   return {
     ident: (name: Ident, t: number) => IDENTS[name](r, t),
     breakFrame: (t: number) => breakPose(r, t),
+    still: (kind: Still, t: number) => STILLS[kind](r, t),
     project,
     fillW: () => fillWidth(project),
     floor: r.floor,

@@ -42,6 +42,7 @@ export function camAt(cam: THREE.PerspectiveCamera, t: number) {
 
 export function floorAt(u: FloorUniforms, t: number, markShown: boolean) {
   u.uLift.value = ease.out3(span(t, 0.15, 1.0));
+  u.uTwinkle.value = 1;
   u.uFar.value = 60;
   u.uOffDim.value = 0.6;
   u.uCells.value = 2.4; // bigger bits than the idents', so they still read far off

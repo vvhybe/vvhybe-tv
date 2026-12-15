@@ -113,13 +113,20 @@ function videoAt(a: Airing, i: number, t: number): number | undefined {
 const whenOf = (from: number, day: number): When =>
   day === from ? "today" : day === from + 1 ? "tomorrow" : (dowOf(day) as Day);
 
-export function upcoming(s: Schedule, at: number, n: number): { show: Show; at: string; when: When }[] {
+export type Upcoming = { show: Show; at: string; when: When; /** ms of channel time */ start: number };
+
+export function upcoming(s: Schedule, at: number, n: number): Upcoming[] {
   const week = sorted(s);
-  const out: { show: Show; at: string; when: When }[] = [];
+  const out: Upcoming[] = [];
   for (let day = dayOf(at); day <= dayOf(at) + 7 && out.length < n; day++)
     for (const slot of week)
       if (slot.day === dowOf(day) && slotStart(day, slot) > at && out.length < n)
-        out.push({ show: showOf(s, slot.show), at: slot.time, when: whenOf(dayOf(at), day) });
+        out.push({
+          show: showOf(s, slot.show),
+          at: slot.time,
+          when: whenOf(dayOf(at), day),
+          start: slotStart(day, slot),
+        });
   return out;
 }
 

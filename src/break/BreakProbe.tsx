@@ -9,7 +9,8 @@ import { createSound } from "../sound/engine";
 import { createFlatStage } from "../stage/flat";
 import { createStage, type Stage } from "../stage/stage";
 import { Television, useStageScale } from "../tv/Television";
-import { applyBreak, breakMode, startBreak, type Card } from "./applyBreak";
+import { breakMode } from "../tv/small";
+import { applyBreak, startBreak, type Card } from "./applyBreak";
 import { BreakLayer, type BreakView } from "./BreakLayer";
 import { BK, ONAIR, type CardKey } from "./timeline";
 
