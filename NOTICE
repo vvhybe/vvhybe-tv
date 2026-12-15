@@ -7,5 +7,47 @@ The cartoons are NOT in this repository and are NOT covered: the channel
 plays them in YouTube's own player, from their rights holders' official
 channels. Their pictures are YouTube's, shown as YouTube serves them.
 
-(The fonts, the sound effects and the music are credited here as they
-arrive.)
+
+Fonts
+-----
+
+Served from the channel itself, each under the SIL Open Font License,
+Version 1.1 (https://openfontlicense.org), through the Fontsource packages:
+
+- Baloo Bhaijaan 2: Copyright 2019 The Baloo 2 Project Authors
+  (https://github.com/EkType/Baloo2)
+- Aref Ruqaa: Copyright 2015-2021 The Aref Ruqaa Project Authors
+  (https://github.com/alif-type/aref-ruqaa)
+- Funnel Sans and Funnel Display: Copyright 2023 The Funnel Project Authors
+  (https://github.com/Dicotype/Funnel)
+
+
+Sound effects
+-------------
+
+Recordings from sound libraries, in public/sfx/, each dedicated to the
+public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+and credited here as a courtesy. What was done to each is in
+public/sfx/CREDITS.md.
+
+- pen-click.wav: "Clicks pen", BigSoundBank,
+  https://bigsoundbank.com/clicks-pen-s0810.html
+- book-land.wav: "Closed book #2", BigSoundBank,
+  https://bigsoundbank.com/closed-book-2-s1411.html
+- chimes-star.wav: "Chimes 'butterfly' #1", BigSoundBank,
+  https://bigsoundbank.com/chimes-butterfly-1-s2087.html
+- map-open.wav: "Unfold a map", Freesound,
+  https://freesound.org/people/Breviceps/sounds/447931/
+- whoosh-close.wav: "Whoosh stereo light (transition)", Freesound,
+  https://freesound.org/people/xkeril/sounds/701104/
+- pen-write.wav: "PEN SIGNATURE SIGNING 2.wav", Freesound,
+  https://freesound.org/people/ListenTonyBoy/sounds/326961/
+- xylophone-logo.wav: "Wood Xylophone Soft Music", Freesound,
+  https://freesound.org/people/el_boss/sounds/788613/
+
+
+Music
+-----
+
+The break's music is not in this repository yet: it ships once its licence
+is settled, and is credited here then.

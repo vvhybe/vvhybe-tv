@@ -21,5 +21,11 @@ function timeApi(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), timeApi()],
+  // two pages: the channel, and its about page (privacy and credits), which wears the apps' frame
+  build: {
+    rolldownOptions: { input: { channel: "index.html", about: "about/index.html" } },
+    // fonts are always files, never inlined into the CSS as data: (the content security policy's font-src is 'self')
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   test: { include: ["src/**/*.test.ts", "functions/**/*.test.ts"] },
 });

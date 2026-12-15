@@ -1,0 +1,16 @@
+{
+  "name": "vvhybe tv",
+  "short_name": "vvhybe",
+  "description": "قناة أطفال بالعربية: رسوم متحركة من قنواتها الرسمية على يوتيوب، على مدار ساعات البث، دون اختيار ولا توصيات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070708",
+  "theme_color": "#070708",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

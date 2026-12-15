@@ -1,0 +1,108 @@
+// Whose every font and sound the channel uses, as the about page credits them. The sounds are the ones in
+// public/sfx, with the sources its CREDITS.md gives; the NOTICE names the same (src/content/credits.test.ts checks).
+
+export type Font = { name: string; authors: string; source: string; licence: string; use: string };
+export type Sound = {
+  file: string;
+  /** as it is named where it came from */
+  title: string;
+  library: "BigSoundBank" | "Freesound";
+  source: string;
+  licence: string;
+  /** what it does on the channel, in Arabic */
+  use: string;
+};
+
+const OFL = "SIL Open Font License 1.1";
+
+export const FONTS: readonly Font[] = [
+  {
+    name: "Baloo Bhaijaan 2",
+    authors: "The Baloo 2 Project Authors",
+    source: "https://github.com/EkType/Baloo2",
+    licence: OFL,
+    use: "الكلام العربي على الشاشة",
+  },
+  {
+    name: "Aref Ruqaa",
+    authors: "The Aref Ruqaa Project Authors",
+    source: "https://github.com/alif-type/aref-ruqaa",
+    licence: OFL,
+    use: "خطّ اليد",
+  },
+  {
+    name: "Funnel Sans",
+    authors: "The Funnel Project Authors",
+    source: "https://github.com/Dicotype/Funnel",
+    licence: OFL,
+    use: "الحروف اللاتينية",
+  },
+  {
+    name: "Funnel Display",
+    authors: "The Funnel Project Authors",
+    source: "https://github.com/Dicotype/Funnel",
+    licence: OFL,
+    use: "الساعة واسم القناة",
+  },
+];
+
+const CC0 = "CC0 1.0";
+
+export const SOUNDS: readonly Sound[] = [
+  {
+    file: "pen-click.wav",
+    title: "Clicks pen",
+    library: "BigSoundBank",
+    source: "https://bigsoundbank.com/clicks-pen-s0810.html",
+    licence: CC0,
+    use: "الشاشة تنطفئ في أول الفاصل، وتعود في آخره",
+  },
+  {
+    file: "book-land.wav",
+    title: "Closed book #2",
+    library: "BigSoundBank",
+    source: "https://bigsoundbank.com/closed-book-2-s1411.html",
+    licence: CC0,
+    use: "الشعار يحطّ على الأرض",
+  },
+  {
+    file: "chimes-star.wav",
+    title: "Chimes 'butterfly' #1",
+    library: "BigSoundBank",
+    source: "https://bigsoundbank.com/chimes-butterfly-1-s2087.html",
+    licence: CC0,
+    use: "النجمة تُرسم على برنامج الأسبوع",
+  },
+  {
+    file: "map-open.wav",
+    title: "Unfold a map",
+    library: "Freesound",
+    source: "https://freesound.org/people/Breviceps/sounds/447931/",
+    licence: CC0,
+    use: "الشعار ينفتح حول البرنامج",
+  },
+  {
+    file: "whoosh-close.wav",
+    title: "Whoosh stereo light (transition)",
+    library: "Freesound",
+    source: "https://freesound.org/people/xkeril/sounds/701104/",
+    licence: CC0,
+    use: "الإطار ينطوي عائدًا إلى الشعار",
+  },
+  {
+    file: "pen-write.wav",
+    title: "PEN SIGNATURE SIGNING 2.wav",
+    library: "Freesound",
+    source: "https://freesound.org/people/ListenTonyBoy/sounds/326961/",
+    licence: CC0,
+    use: "اسم البرنامج يُكتب",
+  },
+  {
+    file: "xylophone-logo.wav",
+    title: "Wood Xylophone Soft Music",
+    library: "Freesound",
+    source: "https://freesound.org/people/el_boss/sounds/788613/",
+    licence: CC0,
+    use: "نغمة القناة، تختم كل انتقال من برنامج إلى آخر",
+  },
+];

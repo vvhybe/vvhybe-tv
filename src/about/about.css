@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "../frame/theme.css";
+@import "@fontsource-variable/baloo-bhaijaan-2";
+
+/* the about page stands on the apps' ground (src/frame/theme.css), and speaks in the channel's Arabic face */
+@theme {
+  --font-ar: "Baloo Bhaijaan 2 Variable", ui-sans-serif, sans-serif;
+}
