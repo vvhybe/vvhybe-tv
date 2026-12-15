@@ -5,7 +5,7 @@ import type { Phase } from "../schedule/types";
 import { createDirector, type Scene, type Screen } from "./director";
 
 const MON = Date.UTC(2026, 11, 14);
-const sally = airing(SCHEDULE, MON + 16 * 3_600_000 + 1000)!;
+const sally = airing(SCHEDULE, MON + (17 * 60 + 15) * 60_000 + 1000)!; // Monday 17:15
 const at = (phase: Phase) => sally.start + sally.plan.find((p) => p.phase === phase)!.from * 1000;
 const VIDEO = sally.episode.video;
 
@@ -121,7 +121,7 @@ describe("the director", () => {
     // the episode is cued once, at its start, and never sought forward
     expect(t.named("cue").filter((c) => c[1] === VIDEO)).toEqual([["cue", VIDEO, sally.episode.start]]);
     expect(t.named("seekTo")).toEqual([]);
-  });
+  }, 60_000); // a whole slot, frame by frame
 
   it("plays the break where the clock puts it when nothing holds the episode back", () => {
     const t = tv(at("signal"));
@@ -129,7 +129,7 @@ describe("the director", () => {
     expect(t.log.map((x) => x.scene)).toEqual(["signal", "onair", "break", "onair", "next", "credits", "ident"]);
     expect(Math.abs(t.sceneAt("break")! - at("break"))).toBeLessThan(300);
     expect(t.named("sound.break")).toEqual([["sound.break", 0]]);
-  });
+  }, 60_000); // a whole slot, frame by frame
 
   it("an episode that can't play shows the signal for 5 s, then the next slot's face until it starts", () => {
     const t = tv(at("onair") + 60_000);
@@ -140,8 +140,8 @@ describe("the director", () => {
     const scenes = t.log.slice(-2);
     expect(scenes.map((x) => x.scene)).toEqual(["signal", "gap"]);
     expect(scenes[1].at - failedAt).toBeGreaterThanOrEqual(5000);
-    expect(t.named("breakStart").at(-1)![1]).toMatchObject({ next: { show: { id: "calimero" }, at: "16:30" } });
-    t.run(MON + (16 * 60 + 30) * 60_000 - (at("onair") + 70_000) + 500, 1000);
+    expect(t.named("breakStart").at(-1)![1]).toMatchObject({ next: { show: { id: "gumball" }, at: "17:45" } });
+    t.run(MON + (17 * 60 + 45) * 60_000 - (at("onair") + 70_000) + 500, 1000);
     expect(t.log.at(-1)?.scene).toBe("signal"); // the next slot tunes in
   });
 

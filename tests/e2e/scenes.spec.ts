@@ -12,7 +12,7 @@ const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="72
 const MON = Date.UTC(2026, 11, 14); // a Monday
 const at = (hhmm: string, day = 0) =>
   MON + day * 86_400_000 + (Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3))) * 60_000;
-const sally = airing(SCHEDULE, at("16:00") + 1000)!;
+const sally = airing(SCHEDULE, at("17:15") + 1000)!;
 const phaseStart = (phase: Phase) => sally.start + sally.plan.find((p) => p.phase === phase)!.from * 1000;
 const poster = (id: string) => SCHEDULE.shows.find((s) => s.id === id)!.face.poster;
 
@@ -40,12 +40,12 @@ const place = (page: Page) =>
     );
 
 test("on air, the band names the show and its episode, in the channel's time, not the browser's", async ({ page }) => {
-  await open(page, "onair", at("16:06") + 5000);
+  await open(page, "onair", at("17:21") + 5000);
   const band = page.locator("[data-band]");
   await expect(band.locator("[data-name]")).toHaveText("سالي");
   await expect(band.locator("[data-line]")).toHaveText("الحلقة الأولى، من قناة سبيستون على يوتيوب");
   await expect(band.locator("[data-day]")).toHaveText("الاثنين");
-  await expect(band.locator("[data-time]")).toHaveText("16:06");
+  await expect(band.locator("[data-time]")).toHaveText("17:21");
   expect(await page.evaluate(() => new Date().getUTCFullYear())).toBe(2031);
   await expect(page.locator("[data-mark]")).toBeHidden(); // the stage is put away while a show is on
 });
@@ -53,9 +53,9 @@ test("on air, the band names the show and its episode, in the channel's time, no
 test("the last minute says what's next, and its strip turns from 0s to 1s, right to left", async ({ page }) => {
   await open(page, "next", phaseStart("next") + 1000);
   const band = page.locator("[data-band]");
-  await expect(band.locator("[data-name]")).toHaveText("التالي: كاليميرو");
-  await expect(band.locator("[data-line]")).toHaveText("الساعة 16:30");
-  await expect(band.locator("img[data-next-pic]")).toHaveAttribute("src", new RegExp(poster("calimero")));
+  await expect(band.locator("[data-name]")).toHaveText("التالي: عالم غامبول المدهش الغريب");
+  await expect(band.locator("[data-line]")).toHaveText("الساعة 17:45");
+  await expect(band.locator("img[data-next-pic]")).toHaveAttribute("src", new RegExp(poster("gumball")));
   const strip = async () =>
     page.locator("[data-count]").evaluate((el) => {
       const ones = el.querySelector("[data-ones]")!;
@@ -78,14 +78,14 @@ test("in the end credits, the player steps aside for what's next", async ({ page
   await expect.poll(() => place(page)).toEqual([96, 318, 896, 504]);
   const card = page.locator("[data-credits][data-on]");
   await expect(card).toBeVisible();
-  await expect(card.locator("img[data-pic]")).toHaveAttribute("src", new RegExp(poster("calimero")));
-  await expect(card.locator("[data-hand]")).toHaveText("كاليميرو");
+  await expect(card.locator("img[data-pic]")).toHaveAttribute("src", new RegExp(poster("gumball")));
+  await expect(card.locator("[data-hand]")).toHaveText("عالم غامبول المدهش الغريب");
 });
 
 test("switched off until a key, which tunes the channel in; then only Back does anything", async ({ page }) => {
-  await page.route("**/api/time", (r) => r.fulfill({ json: { utc: at("16:06"), offset: 0 } }));
+  await page.route("**/api/time", (r) => r.fulfill({ json: { utc: at("17:21"), offset: 0 } }));
   await page.goto("/?scene=asleep&tier=flat");
-  await open(page, "off", at("16:06"));
+  await open(page, "off", at("17:21"));
   const off = page.locator("[data-off] [data-words]");
   await expect(off).toHaveText("اضغط على أي زر لتشغيل القناة");
   await expect(off).toBeVisible();
@@ -116,14 +116,14 @@ test.describe("small screens cut instead of shrinking", () => {
       await open(page, "credits", phaseStart("credits") + 2000);
       await expect.poll(() => place(page)).toEqual([96, 84, 1728, 972]);
       await expect(page.locator("[data-credits][data-on]")).toHaveCount(0);
-      await expect(page.locator("[data-band] [data-name]")).toHaveText("التالي: كاليميرو");
+      await expect(page.locator("[data-band] [data-name]")).toHaveText("التالي: عالم غامبول المدهش الغريب");
     });
   });
 
   test.describe("at 400×225 (scale 0.208)", () => {
     test.use({ viewport: { width: 400, height: 225 } });
     test("the channel stays off and asks for a bigger screen", async ({ page }) => {
-      await open(page, "onair", at("16:06"));
+      await open(page, "onair", at("17:21"));
       await expect(page.locator("[data-too-small]")).toHaveText("افتحوا القناة على شاشة أكبر");
       await expect(page.locator("[data-too-small]")).toBeVisible();
       await page.keyboard.press("Enter");

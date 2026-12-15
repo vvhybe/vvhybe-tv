@@ -15,13 +15,13 @@ describe("what the scenes say", () => {
   it("counts from a Monday", () => expect(dowOf(dayOf(MON))).toBe(1));
 
   it("on air, the band names the show, its episode and its channel, with the channel's day and time", () => {
-    const now = at(0, "16:06", 30);
+    const now = at(0, "17:21", 30);
     const a = airing(SCHEDULE, now)!;
     expect(onAirBand(a, now)).toEqual({
       name: "سالي",
       line: WORDS.line("الحلقة الأولى", show("sally").from),
       day: "الاثنين",
-      time: "16:06",
+      time: "17:21",
     });
   });
 
@@ -33,29 +33,33 @@ describe("what the scenes say", () => {
   });
 
   it("in the last minute, the band names what's next, its picture and its hour", () => {
-    expect(lastMinuteBand(SCHEDULE, at(0, "16:29"))).toEqual({
-      name: WORDS.nextBand("كاليميرو"),
-      line: "الساعة 16:30",
-      picture: show("calimero").face.poster,
+    expect(lastMinuteBand(SCHEDULE, at(0, "17:44"))).toEqual({
+      name: WORDS.nextBand("عالم غامبول المدهش الغريب"),
+      line: "الساعة 17:45",
+      picture: show("gumball").face.poster,
     });
     expect(lastMinuteBand(SCHEDULE, at(0, "22:59")).line).toBe("غدًا، الساعة 08:00");
   });
 
   it("the end credits name the next show, its episode and when, then the two after it, shortly", () => {
-    const label = airing(SCHEDULE, at(0, "16:30"))!.episode.label;
-    expect(creditsCard(SCHEDULE, at(0, "16:25"))).toEqual({
-      next: { name: "كاليميرو", picture: show("calimero").face.poster, line: `${label}، الساعة 16:30` },
+    const label = airing(SCHEDULE, at(0, "17:45"))!.episode.label;
+    expect(creditsCard(SCHEDULE, at(0, "17:40"))).toEqual({
+      next: {
+        name: "عالم غامبول المدهش الغريب",
+        picture: show("gumball").face.poster,
+        line: `${label}، الساعة 17:45`,
+      },
       then: [
-        { name: "وودي نقار الخشب", picture: show("woody").face.poster, at: "16:45" },
-        { name: "غامبول", picture: show("gumball").face.poster, at: "16:55" },
+        { name: "ماشا", picture: show("masha").face.poster, at: "18:00" },
+        { name: "سوبر وينغز", picture: show("superwings").face.poster, at: "18:10" },
       ],
     });
   });
 
   it("the end credits say «غدًا» for what comes tomorrow", () => {
-    const card = creditsCard(SCHEDULE, at(0, "22:45"));
-    expect(card.next.name).toBe("وودي نقار الخشب");
-    expect(card.then.map((x) => x.at)).toEqual(["غدًا، الساعة 08:00", "غدًا، الساعة 08:30"]);
+    const card = creditsCard(SCHEDULE, at(0, "22:40"));
+    expect(card.next.name).toBe("عالم غامبول المدهش الغريب");
+    expect(card.then.map((x) => x.at)).toEqual(["غدًا، الساعة 08:00", "غدًا، الساعة 08:10"]);
   });
 
   it("asleep, it says when it wakes", () => {

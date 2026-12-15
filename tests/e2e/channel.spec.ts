@@ -8,7 +8,7 @@ import { airing } from "../../src/schedule/resolve";
 
 const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#2a6"/></svg>`;
 const MON = Date.UTC(2026, 11, 14);
-const slot = airing(SCHEDULE, MON + (16 * 60 + 30) * 60_000 + 1000)!; // Monday 16:30
+const slot = airing(SCHEDULE, MON + (16 * 60 + 5) * 60_000 + 1000)!; // Monday 16:05, Calimero
 const breakPoint = slot.episode.start + (slot.plan[1].to - slot.plan[1].from);
 
 const place = (page: Page) =>
