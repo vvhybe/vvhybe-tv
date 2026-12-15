@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check",
-    "test": "vitest run && playwright test"
+    "test": "vitest run && playwright test",
+    "schedule": "node --import ./scripts/resolve-ts.ts scripts/check-schedule.ts"
   },
   "dependencies": {
     "@fontsource-variable/baloo-bhaijaan-2": "^5.3.1",

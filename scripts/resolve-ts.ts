@@ -1,0 +1,14 @@
+// Lets a script import the app's own modules, which leave the ".ts" off their imports as the bundler allows:
+// `node --import ./scripts/resolve-ts.ts scripts/<script>.ts`.
+import { registerHooks } from "node:module";
+
+registerHooks({
+  resolve(specifier, context, next) {
+    try {
+      return next(specifier, context);
+    } catch (error) {
+      if (!specifier.startsWith(".") || /\.[cm]?[jt]sx?$/.test(specifier)) throw error;
+      return next(`${specifier}.ts`, context);
+    }
+  },
+});

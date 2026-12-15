@@ -1,3 +1,4 @@
+import { DAY_MS, MONDAY, dayOf, dowOf, msOfDate, secs, slotStart, sorted } from "./time";
 import type { Airing, Day, Episode, Ident, Phase, Schedule, Show, Slot, When } from "./types";
 
 export const IDENT_S: Record<Ident, number> = { drop: 6.2, spin: 6.2, draw: 6.6 };
@@ -8,19 +9,6 @@ export const NO_BREAK_UNDER = 480;
 const NEXT_S = 60;
 const IDENTS: Ident[] = ["drop", "spin", "draw"];
 
-// Channel time is plain ms since 1970 in the channel's zone: days are whole UTC days of it, and no
-// local-time Date call is ever made, whatever the TV's own zone says.
-const DAY_MS = 86_400_000;
-const MONDAY = 4; // 1970-01-05, the first Monday
-const dayOf = (ms: number) => Math.floor(ms / DAY_MS);
-const dowOf = (day: number) => ((((day - MONDAY) % 7) + 7) % 7) + 1;
-const secs = (hhmm: string) => {
-  const [h, m] = hhmm.split(":").map(Number);
-  return h * 3600 + m * 60;
-};
-const slotStart = (day: number, slot: Slot) => day * DAY_MS + secs(slot.time) * 1000;
-
-const sorted = (s: Schedule) => [...s.week].sort((a, b) => a.day - b.day || secs(a.time) - secs(b.time));
 const showOf = (s: Schedule, id: string) => {
   const show = s.shows.find((x) => x.id === id);
   if (!show) throw new Error(`the week names a show it doesn't have: ${id}`);
@@ -35,11 +23,14 @@ function startsBefore(s: Schedule, show: string, ms: number): number {
   return weeks * mine.length + mine.filter((x) => slotStart(monday + x.day - 1, x) < ms).length;
 }
 
+// a show's episode number at the airing that starts at `start`, before reruns wrap it
+export function episodeNumber(s: Schedule, show: Show, start: number): number {
+  return show.anchor.episode + startsBefore(s, show.id, start) - startsBefore(s, show.id, msOfDate(show.anchor.date));
+}
+
 function episodeIndex(s: Schedule, show: Show, start: number): number {
-  const [y, m, d] = show.anchor.date.split("-").map(Number);
-  const n = startsBefore(s, show.id, start) - startsBefore(s, show.id, Date.UTC(y, m - 1, d));
   const len = show.episodes.length;
-  return (((show.anchor.episode + n) % len) + len) % len;
+  return ((episodeNumber(s, show, start) % len) + len) % len;
 }
 
 function identAt(s: Schedule, slot: Slot, start: number): Ident {
@@ -48,7 +39,7 @@ function identAt(s: Schedule, slot: Slot, start: number): Ident {
   return IDENTS[((n % 3) + 3) % 3];
 }
 
-function planOf(ep: Episode, ident: Ident): Airing["plan"] {
+export function planOf(ep: Episode, ident: Ident): Airing["plan"] {
   const len = ep.end - ep.start;
   const credits = ep.credits ?? ep.end - CREDITS_DEFAULT;
   const next = Math.max(ep.start, credits - NEXT_S);
