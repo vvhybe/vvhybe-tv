@@ -101,8 +101,8 @@ test("switched off until a key, which tunes the channel in; then only Back does 
 });
 
 test("outside its hours, it sleeps until the next opening", async ({ page }) => {
-  await open(page, "asleep", at("21:00"));
-  await expect(page.locator("[data-asleep] [data-words]")).toHaveText("نلتقي غدًا، الساعة 16:00");
+  await open(page, "asleep", at("23:30"));
+  await expect(page.locator("[data-asleep] [data-words]")).toHaveText("نلتقي غدًا، الساعة 08:00");
   // its floor nearly black, the mark lying on it
   const floor = await page.locator("[data-floor]").evaluate((el) => Number(getComputedStyle(el).opacity));
   expect(floor).toBeLessThan(0.5);

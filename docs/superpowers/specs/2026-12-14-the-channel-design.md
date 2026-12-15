@@ -246,10 +246,11 @@ print the show's logo, some nothing, some «شارة البداية» or «ال�
 - **The name, in his hand:** one traced drawing per show (see "The brand" and Open 4), spelled as the rights holder's
   channel spells it.
 
-**Hours on air.** The channel keeps set hours (the owner's call). The draft is 16:00 to 20:00 every day, plus
-09:00 to 12:00 on Saturday and Sunday. Outside those hours it sleeps:
+**Hours on air.** The channel keeps set hours (the owner's call). It is on from 08:00 to 23:00 every day (his call
+on 2026-12-15; the first draft was 16:00 to 20:00, plus 09:00 to 12:00 at weekends). The day repeats one four-hour
+block from 08:00, 12:00 and 16:00, and a three-hour version of it from 20:00. Outside those hours it sleeps:
 - the mark lies down on a nearly black, still floor;
-- «نلتقي غدًا، الساعة 16:00» shows the next opening hour;
+- «نلتقي غدًا، الساعة 08:00» shows the next opening hour;
 - nothing moves but a slow breath of light, which is calm for a child up at night and safe for OLED screens.
 
 **The week.** One week is written once and repeats every week (the owner's call). Its slots are

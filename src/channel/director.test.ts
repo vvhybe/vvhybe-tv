@@ -146,9 +146,9 @@ describe("the director", () => {
   });
 
   it("a TV left on through the last slot goes from its gap to sleep at closing time", () => {
-    const t = tv(MON + (19 * 60 + 45) * 60_000);
+    const t = tv(MON + (22 * 60 + 45) * 60_000);
     t.run(20 * 60_000, 1000);
-    const close = MON + 20 * 3_600_000;
+    const close = MON + 23 * 3_600_000;
     expect(t.log.map((x) => x.scene)).toContain("gap");
     expect(t.log.at(-1)?.scene).toBe("asleep");
     expect(t.sceneAt("asleep")! - close).toBeLessThanOrEqual(1000);

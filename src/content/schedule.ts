@@ -8,8 +8,33 @@ const on = (days: Day[], lineup: [time: string, show: string][]): Slot[] =>
   days.flatMap((day) => lineup.map(([time, show]) => ({ day, time, show })));
 
 const EVERY_DAY: Day[] = [1, 2, 3, 4, 5, 6, 7];
-const WEEKEND: Day[] = [6, 7];
 const ANCHOR = "2026-12-14";
+
+/** Four hours of the channel, each show at its offset from the block's start. The day plays it three times. */
+const FOUR_HOURS: [offset: string, show: string][] = [
+  ["0:00", "sally"],
+  ["0:30", "calimero"],
+  ["0:45", "woody"],
+  ["0:55", "gumball"],
+  ["1:10", "remi"],
+  ["1:40", "woody"],
+  ["1:50", "calimero"],
+  ["2:05", "sally"],
+  ["2:35", "gumball"],
+  ["2:50", "remi"],
+  ["3:20", "calimero"],
+  ["3:35", "gumball"],
+  ["3:50", "woody"],
+];
+/** The night's last three hours: the same block without its last hour's Rémi, Calimero and Gumball. */
+const LAST_THREE_HOURS: [offset: string, show: string][] = [...FOUR_HOURS.slice(0, 9), ["2:50", "woody"]];
+
+const minutes = (hm: string) => Number(hm.split(":")[0]) * 60 + Number(hm.split(":")[1]);
+const block = (start: string, lineup: [offset: string, show: string][]): [time: string, show: string][] =>
+  lineup.map(([offset, show]) => {
+    const m = minutes(start) + minutes(offset);
+    return [`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, show];
+  });
 
 export const SCHEDULE: Schedule = {
   shows: [
@@ -67,42 +92,17 @@ export const SCHEDULE: Schedule = {
     },
   ],
 
-  week: [
-    ...on(EVERY_DAY, [
-      ["16:00", "sally"],
-      ["16:30", "calimero"],
-      ["16:45", "woody"],
-      ["16:55", "gumball"],
-      ["17:10", "remi"],
-      ["17:40", "woody"],
-      ["17:50", "calimero"],
-      ["18:05", "sally"],
-      ["18:35", "gumball"],
-      ["18:50", "remi"],
-      ["19:20", "calimero"],
-      ["19:35", "gumball"],
-      ["19:50", "woody"],
-    ]),
-    ...on(WEEKEND, [
-      ["09:00", "sally"],
-      ["09:30", "calimero"],
-      ["09:45", "gumball"],
-      ["10:00", "woody"],
-      ["10:10", "remi"],
-      ["10:40", "sally"],
-      ["11:10", "calimero"],
-      ["11:25", "gumball"],
-      ["11:40", "woody"],
-    ]),
-  ],
+  week: on(EVERY_DAY, [
+    ...block("08:00", FOUR_HOURS),
+    ...block("12:00", FOUR_HOURS),
+    ...block("16:00", FOUR_HOURS),
+    ...block("20:00", LAST_THREE_HOURS),
+  ]),
 
   promos: [
     { show: "sally", kick: "مسلسل الأسبوع", days: "كل يوم", at: "الساعة 16:00", star: true },
-    { show: "woody", kick: "موعدكم مع", days: "كل سبت وأحد", at: "الساعة 10:00" },
+    { show: "woody", kick: "موعدكم مع", days: "كل يوم", at: "الساعة 19:50" },
   ],
 
-  hours: [
-    { days: EVERY_DAY, from: "16:00", to: "20:00" },
-    { days: WEEKEND, from: "09:00", to: "12:00" },
-  ],
+  hours: [{ days: EVERY_DAY, from: "08:00", to: "23:00" }],
 };

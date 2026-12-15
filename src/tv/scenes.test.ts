@@ -38,7 +38,7 @@ describe("what the scenes say", () => {
       line: "الساعة 16:30",
       picture: show("calimero").face.poster,
     });
-    expect(lastMinuteBand(SCHEDULE, at(0, "19:59")).line).toBe("غدًا، الساعة 16:00");
+    expect(lastMinuteBand(SCHEDULE, at(0, "22:59")).line).toBe("غدًا، الساعة 08:00");
   });
 
   it("the end credits name the next show, its episode and when, then the two after it, shortly", () => {
@@ -53,15 +53,15 @@ describe("what the scenes say", () => {
   });
 
   it("the end credits say «غدًا» for what comes tomorrow", () => {
-    const card = creditsCard(SCHEDULE, at(0, "19:45"));
+    const card = creditsCard(SCHEDULE, at(0, "22:45"));
     expect(card.next.name).toBe("وودي نقار الخشب");
-    expect(card.then.map((x) => x.at)).toEqual(["غدًا، الساعة 16:00", "غدًا، الساعة 16:30"]);
+    expect(card.then.map((x) => x.at)).toEqual(["غدًا، الساعة 08:00", "غدًا، الساعة 08:30"]);
   });
 
   it("asleep, it says when it wakes", () => {
-    expect(asleepWords(SCHEDULE, at(0, "21:00"))).toBe("نلتقي غدًا، الساعة 16:00");
-    expect(asleepWords(SCHEDULE, at(4, "22:00"))).toBe("نلتقي غدًا، الساعة 09:00");
-    expect(asleepWords(SCHEDULE, at(5, "13:00"))).toBe("نلتقي اليوم، الساعة 16:00");
+    expect(asleepWords(SCHEDULE, at(0, "23:30"))).toBe("نلتقي غدًا، الساعة 08:00");
+    expect(asleepWords(SCHEDULE, at(6, "23:30"))).toBe("نلتقي غدًا، الساعة 08:00"); // Sunday night, into the next week
+    expect(asleepWords(SCHEDULE, at(5, "05:00"))).toBe("نلتقي اليوم، الساعة 08:00");
   });
 
   it("turns the last minute's zeros into ones as it runs out", () => {
