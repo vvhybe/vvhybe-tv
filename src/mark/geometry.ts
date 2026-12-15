@@ -2,6 +2,10 @@
  * The silver mark's geometry, built once (scripts/build-mark.ts) into public/mark.bin: a little-endian Uint32
  * vertex count, then the positions (count × 3 float32), then the normals (the same), in logo units, centred.
  */
+
+/** How deep the mark is extruded, in logo units, as vvhybe.com's hero has it. */
+export const MARK_DEPTH = 360;
+
 export function packMarkBin(position: Float32Array, normal: Float32Array): ArrayBuffer {
   const count = position.length / 3;
   const buf = new ArrayBuffer(4 + count * 24);

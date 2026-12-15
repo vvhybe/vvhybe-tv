@@ -3,6 +3,9 @@ import { defineConfig, devices } from "@playwright/test";
 // PLAYWRIGHT_BASE_URL runs the same suite against a deployed site; without it, against the local build
 const remote = process.env.PLAYWRIGHT_BASE_URL;
 const local = "http://localhost:4178";
+// the stage probe (src/stage/StageProbe.tsx) exists only in development, so its test runs against Vite's dev server
+const dev = "http://localhost:4179";
+const chrome = { ...devices["Desktop Chrome"], colorScheme: "dark" as const }; // the television is always night
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -10,12 +13,24 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
-  use: {
-    baseURL: remote ?? local,
-    // the television is always night
-    colorScheme: "dark",
-    trace: "on-first-retry",
-  },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], colorScheme: "dark" } }],
-  webServer: remote ? undefined : { command: "pnpm preview", url: local, reuseExistingServer: !process.env.CI },
+  use: { baseURL: remote ?? local, colorScheme: "dark", trace: "on-first-retry" },
+  projects: [
+    { name: "chromium", testIgnore: /stage3d/, use: chrome },
+    ...(remote
+      ? []
+      : [
+          {
+            name: "stage",
+            testMatch: /stage3d/,
+            use: { ...chrome, baseURL: dev, viewport: { width: 1920, height: 1080 } },
+          },
+        ]),
+  ],
+  webServer: remote
+    ? undefined
+    : [
+        { command: "pnpm preview", url: local, reuseExistingServer: !process.env.CI },
+        // --bypass-lock: Vite allows one dev server per project, and one may already be running for development
+        { command: "pnpm dev --port 4179 --strictPort --bypass-lock", url: dev, reuseExistingServer: !process.env.CI },
+      ],
 });

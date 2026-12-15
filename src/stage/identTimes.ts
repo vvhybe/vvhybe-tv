@@ -26,3 +26,6 @@ export const DROP = (() => {
 
 /** When each ident's word shows, in seconds from its start. */
 export const IDENT_WORD: Record<Ident, number> = { drop: 2.9, spin: 3.3, draw: 4.6 };
+
+/** When each ident starts to leave, in seconds from its start. */
+export const IDENT_OUT: Record<Ident, number> = { drop: 5.6, spin: 5.6, draw: 6.0 };

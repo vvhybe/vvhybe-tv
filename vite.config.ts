@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { onRequestGet } from "./functions/api/time";
+import { onRequestGet } from "./functions/api/time.ts";
 
 // answers /api/time in dev and preview the way the Pages Function does in production
 function timeApi(): Plugin {

@@ -1,0 +1,42 @@
+// The bug: the silver mark, live, in the band's corner, turning a little and catching the light now and then.
+import * as THREE from "three";
+import { ease } from "../lib/motion";
+import { loadMark, markMesh } from "./markMesh";
+import { studio } from "./studio";
+
+export type Bug = { frame(t: number): void; resize(scale: number): void; dispose(): void };
+
+export const BUG_W = 64;
+export const BUG_H = 84;
+
+export async function createBug(canvas: HTMLCanvasElement): Promise<Bug> {
+  const geometry = await loadMark();
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  const scene = new THREE.Scene();
+  scene.environment = studio(renderer);
+  const mark = markMesh(geometry);
+  scene.add(mark);
+  const cam = new THREE.PerspectiveCamera(18, BUG_W / BUG_H, 0.1, 50);
+  cam.position.set(0, 0, 11.2);
+  cam.lookAt(0, 0, 0);
+  return {
+    frame(t) {
+      mark.rotation.set(0, 0.42 * Math.sin(t * 0.55), 0);
+      const glint = t % 9 < 1.2 ? ease.inOut((t % 9) / 1.2) * 1.4 : 0; // the light sweeps it every nine seconds
+      scene.environmentRotation.set(0, 0.6 * Math.sin(t * 0.21) + glint, 0);
+      renderer.render(scene, cam);
+    },
+    resize(scale) {
+      const pr = Math.min(devicePixelRatio || 1, 2) * 1.5; // small, so drawn sharper than the stage
+      renderer.setPixelRatio(1);
+      renderer.setSize(Math.round(BUG_W * scale * pr), Math.round(BUG_H * scale * pr), false);
+    },
+    dispose() {
+      (mark.material as THREE.Material).dispose();
+      scene.environment?.dispose();
+      renderer.dispose();
+    },
+  };
+}

@@ -3,10 +3,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import * as THREE from "three";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { packMarkBin } from "../src/mark/geometry.ts";
+import { MARK_DEPTH as DEPTH, packMarkBin } from "../src/mark/geometry.ts";
 import { MARK_H, MARK_OUTLINE, MARK_W } from "../src/mark/mark.ts";
-
-export const DEPTH = 360;
 
 const parts = MARK_OUTLINE.map((poly) => {
   const toV = ([x, y]: readonly [number, number]) => new THREE.Vector2(x - MARK_W / 2, y - MARK_H / 2);
