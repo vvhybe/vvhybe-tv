@@ -23,6 +23,8 @@ export function fakeYouTube() {
     mute: rec("mute"),
     unMute: rec("unMute"),
     setVolume: rec("setVolume"),
+    setOption: rec("setOption"),
+    unloadModule: rec("unloadModule"),
   };
   const make: MakePlayer = (_host, e) => {
     events = e;

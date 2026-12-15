@@ -14,6 +14,8 @@ export type YTPlayerLike = {
   mute(): void;
   unMute(): void;
   setVolume(volume: number): void;
+  setOption(module: string, option: string, value: unknown): void;
+  unloadModule(module: string): void;
 };
 
 export type PlayerEvents = { onReady(): void; onStateChange(state: number): void; onError(code: number): void };
@@ -38,6 +40,7 @@ type YTNamespace = {
         onReady(): void;
         onStateChange(e: { data: number }): void;
         onError(e: { data: number }): void;
+        onApiChange(): void;
       };
     },
   ) => YTPlayerLike;
@@ -71,7 +74,7 @@ export const youTubeMaker =
   (host, events) => {
     const el = document.createElement("div");
     host.append(el);
-    return new YT.Player(el, {
+    const player: YTPlayerLike = new YT.Player(el, {
       host: HOST,
       width: 640,
       height: 360,
@@ -80,8 +83,15 @@ export const youTubeMaker =
         onReady: () => events.onReady(),
         onStateChange: (e) => events.onStateChange(e.data),
         onError: (e) => events.onError(e.data),
+        // captions are never drawn over the picture: YouTube loads its captions module with a video, even one whose
+        // uploader turned them on, and the channel takes them off and unloads the module each time it does
+        onApiChange: () => {
+          player.setOption("captions", "track", {});
+          player.unloadModule("captions");
+        },
       },
     });
+    return player;
   };
 
 /** Moves and sizes a player: the only things the channel ever changes about it. */
