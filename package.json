@@ -5,7 +5,9 @@
   "type": "module",
   "packageManager": "pnpm@10.33.2",
   "scripts": {
+    "predev": "node scripts/build-mark.ts",
     "dev": "vite",
+    "prebuild": "node scripts/build-mark.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview --port 4178 --strictPort",
     "lint": "eslint .",
