@@ -1,0 +1,88 @@
+// The episode's player. It changes only its size and place, plays only while it shows, and is cued, never playing,
+// while hidden. It is never smaller than YouTube's 200×200 real pixels.
+import type { Rect } from "../break/timeline";
+import { MIN_PX, placePlayer, STATE, type MakePlayer, type YTPlayerLike } from "./youtube";
+
+export class EpisodePlayer {
+  private player: YTPlayerLike;
+  private ready = false;
+  private visible = false;
+  private pending: { video: string; at: number } | null = null;
+  private ended: () => void = () => {};
+  private failed: (code: number) => void = () => {};
+
+  constructor(
+    private host: HTMLElement,
+    make: MakePlayer,
+  ) {
+    host.style.visibility = "hidden";
+    this.player = make(host, {
+      onReady: () => {
+        this.ready = true;
+        if (this.pending) this.cue(this.pending.video, this.pending.at);
+      },
+      onStateChange: (state) => state === STATE.ENDED && this.ended(),
+      onError: (code) => this.failed(code),
+    });
+  }
+
+  /** false, and nothing changes, for a place under 200×200 real pixels */
+  place(rect: Rect, scale: number): boolean {
+    if (rect[2] * scale < MIN_PX || rect[3] * scale < MIN_PX) return false;
+    placePlayer(this.host, this.player, rect);
+    return true;
+  }
+
+  show() {
+    this.visible = true;
+    this.host.style.visibility = "visible";
+  }
+
+  hide() {
+    this.pause();
+    this.visible = false;
+    this.host.style.visibility = "hidden";
+  }
+
+  cue(video: string, at: number) {
+    if (!this.ready) {
+      this.pending = { video, at };
+      return;
+    }
+    this.pending = null;
+    this.player.cueVideoById({ videoId: video, startSeconds: at });
+  }
+
+  /** false while hidden: a player plays only while it is seen */
+  play(): boolean {
+    if (!this.visible || !this.ready) return false;
+    this.player.playVideo();
+    return true;
+  }
+
+  pause() {
+    if (this.ready) this.player.pauseVideo();
+  }
+
+  time(): number {
+    return this.ready ? this.player.getCurrentTime() : 0;
+  }
+
+  state(): number {
+    return this.ready ? this.player.getPlayerState() : STATE.UNSTARTED;
+  }
+
+  mute(on: boolean) {
+    if (!this.ready) return;
+    if (on) this.player.mute();
+    else this.player.unMute();
+  }
+
+  onEnd(cb: () => void) {
+    this.ended = cb;
+  }
+
+  onError(cb: (code: number) => void) {
+    this.failed = cb;
+  }
+}
