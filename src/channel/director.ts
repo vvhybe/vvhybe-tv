@@ -92,6 +92,8 @@ export function createDirector(d: DirectorDeps) {
   let tubeFrom: number | null = null;
   let joined = false;
   let a: Airing | null = null;
+  /** What the channel joined: its slot, or, between slots, the phase (a gap or sleep), so either change rejoins. */
+  let joinedAs: number | Phase | null = null;
   let pts: ReturnType<typeof pointsOf> | null = null;
   let scene: Scene = "off";
   let since = 0; // when the scene began, in the channel's time
@@ -150,6 +152,7 @@ export function createDirector(d: DirectorDeps) {
     failedAt = null;
     const ph = phaseAt(d.schedule, now);
     a = ph.airing;
+    joinedAs = a?.start ?? ph.phase;
     pts = a && pointsOf(a);
     if (!a) {
       d.episode.hide();
@@ -254,7 +257,7 @@ export function createDirector(d: DirectorDeps) {
         return;
       }
       const ph = phaseAt(d.schedule, now);
-      if (!joined || (ph.airing?.start ?? null) !== (a?.start ?? null)) join(now);
+      if (!joined || (ph.airing?.start ?? ph.phase) !== joinedAs) join(now);
       else follow(now);
       show(now, mode);
     },
