@@ -1,0 +1,13 @@
+# generated, or not ours to format
+pnpm-lock.yaml
+dist/
+test-results/
+playwright-report/
+.superpowers/
+public/mark.bin
+
+# the mockup is the reference, kept as it was found
+mockup/
+
+# prose keeps its own line breaks and tables
+*.md

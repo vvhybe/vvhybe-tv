@@ -5,3 +5,13 @@ public/music/*.mp3
 
 # the plan's working notes
 .superpowers/
+
+node_modules/
+dist/
+.vite/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# built from src/mark/mark.ts by scripts/build-mark.ts, before dev and build
+public/mark.bin

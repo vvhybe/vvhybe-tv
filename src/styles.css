@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "@fontsource-variable/funnel-sans";
+@import "@fontsource-variable/funnel-display";
+@import "@fontsource-variable/baloo-bhaijaan-2";
+@import "@fontsource/aref-ruqaa/700.css";
+
+/*
+ * The channel's ground: vvhybe's night, bone for words, and his ink, which has one job: what is live or chosen
+ * (ink on paper, ink-lit on night). The television is always night; there is no light mode on a TV.
+ */
+@theme {
+  --color-*: initial;
+  --color-night: #070708;
+  --color-bone: #ecebe6;
+  --color-paper: #efece4;
+  --color-ink: #1150e3;
+  --color-ink-lit: #4a7cff;
+  --color-dim: #9d9c97;
+  --color-edge: #2e2e33;
+  --color-black: #000;
+  --color-white: #fff;
+
+  --font-*: initial;
+  /* Latin and the clock */
+  --font-sans: "Funnel Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Funnel Display Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Arabic a child can read: open, round letters, the shapes they learn at school */
+  --font-ar: "Baloo Bhaijaan 2 Variable", ui-sans-serif, sans-serif;
+  /* his hand: a stand-in face until his own handwriting is traced into strokes */
+  --font-hand: "Aref Ruqaa", serif;
+
+  --ease-tv: cubic-bezier(0.22, 0.8, 0.2, 1);
+}
