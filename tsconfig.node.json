@@ -13,7 +13,8 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx"
   },
   "include": ["vite.config.ts", "playwright.config.ts", "tests", "scripts", "functions", "src/**/*.test.ts"]
 }

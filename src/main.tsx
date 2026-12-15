@@ -1,6 +1,6 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { Television } from "./tv/Television";
+import { Channel } from "./channel/Channel";
 import "./styles.css";
 
 // development only, and left out of the build: the stage alone at one moment (/?stage=drop@4), a break played live
@@ -20,5 +20,5 @@ const probe = !import.meta.env.DEV ? null : query.has("scene") ? (
 ) : null;
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>{probe ? <Suspense>{probe}</Suspense> : <Television />}</StrictMode>,
+  <StrictMode>{probe ? <Suspense>{probe}</Suspense> : <Channel flat={flat} />}</StrictMode>,
 );

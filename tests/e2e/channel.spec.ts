@@ -1,0 +1,68 @@
+import { expect, test, type Page } from "@playwright/test";
+import { SCHEDULE } from "../../src/content/schedule";
+import { airing } from "../../src/schedule/resolve";
+
+// The channel itself, on the built site, with YouTube faked and the server's time routed: switched on just before
+// a slot, it holds that slot's face, tunes in through the signal, plays, and breaks at the episode's break point,
+// the player hidden for the whole break and back in its on-air place by 44.5 s.
+
+const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#2a6"/></svg>`;
+const MON = Date.UTC(2026, 11, 14);
+const slot = airing(SCHEDULE, MON + (16 * 60 + 30) * 60_000 + 1000)!; // Monday 16:30
+const breakPoint = slot.episode.start + (slot.plan[1].to - slot.plan[1].from);
+
+const place = (page: Page) =>
+  page
+    .locator("[data-player]")
+    .evaluate((el) =>
+      ["left", "top", "width", "height"].map((k) => parseFloat((el as HTMLElement).style[k as "left"])),
+    );
+
+test("switched on before a slot, it tunes in, plays, and breaks at the episode's break point", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.route("https://www.youtube.com/iframe_api", (r) =>
+    r.fulfill({ path: "tests/e2e/fake-youtube.js", contentType: "text/javascript" }),
+  );
+  await page.route("https://i.ytimg.com/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: PICTURE }));
+  // the server's time runs on with the page's clock, from ten seconds before the slot (the channel resyncs every
+  // five minutes, so a time that stood still would pull it back)
+  const browserFrom = Date.parse("2031-03-03T03:03:00Z");
+  await page.clock.install({ time: browserFrom });
+  await page.route("**/api/time", async (r) => {
+    const browserNow = await page.evaluate(() => Date.now());
+    await r.fulfill({ json: { utc: slot.start - 10_000 + (browserNow - browserFrom), offset: 0 } });
+  });
+  await page.goto("/?tier=flat");
+  await page.locator("body[data-ready]").waitFor();
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+
+  await expect(page.locator("[data-off] [data-words]")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await page.clock.runFor(2000);
+  // between slots: the next one's face, under «التالي»
+  await expect(page.locator('[data-say="next"][data-on] [data-hand]')).toHaveText("كاليميرو");
+
+  await page.clock.runFor(9000); // the slot's signal: static, the player hidden
+  await expect(page.locator("[data-signal][data-on]")).toBeVisible();
+  await expect(page.locator("[data-player]")).toBeHidden();
+  await page.clock.runFor(3500); // on air
+  await expect(page.locator("[data-player]")).toBeVisible();
+  expect(await place(page)).toEqual([96, 84, 1728, 972]);
+  await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
+
+  // on towards the break point, then every quarter second through the break
+  await page.clock.fastForward((breakPoint - 8) * 1000);
+  const seen: { t: number; shown: boolean }[] = [];
+  for (let t = 0; t < 60; t += 0.25) {
+    await page.clock.runFor(250);
+    seen.push({ t, shown: await page.locator("[data-player]").isVisible() });
+  }
+  const hidden = seen.filter((s) => !s.shown);
+  const [from, to] = [hidden[0].t, hidden.at(-1)!.t];
+  expect(to - from).toBeGreaterThan(41.5); // hidden from 1.44 s to 43.43 s of the break, without a gap
+  expect(hidden.length).toBeGreaterThanOrEqual((to - from) / 0.25);
+  const episode = page.locator("[data-player] .yt-fake");
+  expect(Number(await episode.getAttribute("data-time"))).toBeCloseTo(breakPoint, 0); // it broke at its own point
+  expect(seen.find((s) => s.t >= from - 1.44 + 44.5)?.shown).toBe(true);
+  expect(await place(page)).toEqual([96, 84, 1728, 972]);
+});

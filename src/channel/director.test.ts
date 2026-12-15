@@ -1,0 +1,168 @@
+import { describe, expect, it } from "vitest";
+import { SCHEDULE } from "../content/schedule";
+import { airing, identFor } from "../schedule/resolve";
+import type { Phase } from "../schedule/types";
+import { createDirector, type Scene, type Screen } from "./director";
+
+const MON = Date.UTC(2026, 11, 14);
+const sally = airing(SCHEDULE, MON + 16 * 3_600_000 + 1000)!;
+const at = (phase: Phase) => sally.start + sally.plan.find((p) => p.phase === phase)!.from * 1000;
+const VIDEO = sally.episode.video;
+
+/** A television, faked to the edges: the clock, the player (whose start an ad can hold back), the screen. */
+function tv(start: number, { ad = 0, scale = 1 } = {}) {
+  let now = start;
+  const log: { scene: Scene; at: number }[] = [];
+  const calls: unknown[][] = [];
+  let failed: (code: number) => void = () => {};
+  const ep = { t: 0, state: -1, visible: false, since: null as number | null, played: false };
+  const episode = {
+    place: (r: readonly number[]) => (calls.push(["place", ...r]), true),
+    show: () => (ep.visible = true),
+    hide: () => {
+      ep.t = episode.time();
+      ep.since = null;
+      ep.visible = false;
+    },
+    cue: (video: string, s: number) => {
+      calls.push(["cue", video, s]);
+      Object.assign(ep, { t: s, state: 5, since: null });
+    },
+    play: () => {
+      if (!ep.visible) return false;
+      calls.push(["play"]);
+      ep.since = now + (ep.played ? 0 : ad); // an ad holds back only its first start
+      ep.played = true;
+      ep.state = 1;
+      return true;
+    },
+    pause: () => {
+      calls.push(["pause"]);
+      ep.t = episode.time();
+      ep.since = null;
+      ep.state = 2;
+    },
+    time: () => (ep.since === null ? ep.t : ep.t + Math.max(0, now - ep.since) / 1000),
+    state: () => ep.state,
+    onError: (cb: (code: number) => void) => (failed = cb),
+  };
+  const screen = new Proxy({} as Screen, {
+    get: (_, k: string) =>
+      k === "scene"
+        ? (s: Scene) => {
+            if (log.at(-1)?.scene !== s) log.push({ scene: s, at: now });
+          }
+        : k === "switchOn"
+          ? (t: number | null) => t !== null && t > 1.3
+          : (...args: unknown[]) => calls.push([k, ...args]),
+  });
+  const stage = {
+    ident: (name: string, t: number) => (calls.push(["stage.ident", name, t]), { word: false, out: false }),
+    still: () => {},
+  };
+  const sound = {
+    wake: () => (calls.push(["wake"]), true),
+    break: (t: number) => calls.push(["sound.break", t]),
+    ident: (name: string) => calls.push(["sound.ident", name]),
+    stop: () => calls.push(["sound.stop"]),
+  };
+  let online = true;
+  const d = createDirector({
+    clock: { now: () => now },
+    schedule: SCHEDULE,
+    episode,
+    stage,
+    sound,
+    screen,
+    scale: () => scale,
+    online: () => online,
+    back: () => calls.push(["back"]),
+  });
+  d.key({ key: "Enter" } as KeyboardEvent);
+  d.frame();
+  return {
+    log,
+    calls,
+    named: (k: string) => calls.filter((c) => c[0] === k),
+    run(ms: number, step = 100) {
+      for (const end = now + ms; now < end;) {
+        now += step;
+        d.frame();
+      }
+    },
+    fail: (code: number) => failed(code),
+    setOnline: (v: boolean) => (online = v),
+    sceneAt: (s: Scene) => log.find((x) => x.scene === s)?.at,
+  };
+}
+
+describe("the director", () => {
+  it("joins a break at its second", () => {
+    const t = tv(at("break") + 12_300);
+    const breakPoint = sally.episode.start + (sally.plan[1].to - sally.plan[1].from);
+    expect(t.named("cue")).toEqual([["cue", VIDEO, breakPoint]]);
+    expect(t.named("play")).toEqual([]);
+    expect(t.log.at(-1)?.scene).toBe("break");
+    t.run(500);
+    const sound = t.named("sound.break");
+    expect(sound).toHaveLength(1); // once, at the second it joined
+    expect(sound[0][1]).toBeCloseTo(12.3);
+    const frames = t.named("breakFrame");
+    expect(frames[0][1]).toBeCloseTo(12.3);
+    expect(frames.at(-1)![1]).toBeCloseTo(12.8);
+  });
+
+  it("ads push the break, credits absorb", () => {
+    const t = tv(at("signal"), { ad: 30_000 });
+    t.run(sally.plan.at(-1)!.to * 1000 - 1000);
+    expect(Math.abs(t.sceneAt("break")! - (at("break") + 30_000))).toBeLessThan(300);
+    expect(Math.abs(t.sceneAt("credits")! - (at("credits") + 30_000))).toBeLessThan(300);
+    expect(Math.abs(t.sceneAt("ident")! - at("ident"))).toBeLessThan(200); // the slot ends at the clock
+    // the episode is cued once, at its start, and never sought forward
+    expect(t.named("cue").filter((c) => c[1] === VIDEO)).toEqual([["cue", VIDEO, sally.episode.start]]);
+    expect(t.named("seekTo")).toEqual([]);
+  });
+
+  it("plays the break where the clock puts it when nothing holds the episode back", () => {
+    const t = tv(at("signal"));
+    t.run(at("ident") - at("signal") + 2000);
+    expect(t.log.map((x) => x.scene)).toEqual(["signal", "onair", "break", "onair", "next", "credits", "ident"]);
+    expect(Math.abs(t.sceneAt("break")! - at("break"))).toBeLessThan(300);
+    expect(t.named("sound.break")).toEqual([["sound.break", 0]]);
+  });
+
+  it("an episode that can't play shows the signal for 5 s, then the next slot's face until it starts", () => {
+    const t = tv(at("onair") + 60_000);
+    t.run(4000);
+    t.fail(150);
+    const failedAt = t.log.at(-1)!.at;
+    t.run(6000);
+    const scenes = t.log.slice(-2);
+    expect(scenes.map((x) => x.scene)).toEqual(["signal", "gap"]);
+    expect(scenes[1].at - failedAt).toBeGreaterThanOrEqual(5000);
+    expect(t.named("breakStart").at(-1)![1]).toMatchObject({ next: { show: { id: "calimero" }, at: "16:30" } });
+    t.run(MON + (16 * 60 + 30) * 60_000 - (at("onair") + 70_000) + 500, 1000);
+    expect(t.log.at(-1)?.scene).toBe("signal"); // the next slot tunes in
+  });
+
+  it("idents follow the schedule's choice, with their sound", () => {
+    const t = tv(at("ident") - 1000);
+    t.run(2000);
+    const name = identFor(SCHEDULE, sally);
+    expect(t.named("sound.ident")).toEqual([["sound.ident", name]]);
+    expect(t.named("stage.ident").every((c) => c[1] === name)).toBe(true);
+  });
+
+  it("offline shows the signal, and back online it rejoins at the clock", () => {
+    const t = tv(at("onair") + 60_000);
+    t.run(4000);
+    t.setOnline(false);
+    t.run(1000);
+    expect(t.log.at(-1)?.scene).toBe("signal");
+    const cues = t.named("cue").length;
+    t.setOnline(true);
+    t.run(200);
+    expect(t.named("cue").length).toBe(cues + 1);
+    expect(t.named("cue").at(-1)![2]).toBeCloseTo(65.2 + (sally.episode.start - 0), 0);
+  });
+});
