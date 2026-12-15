@@ -8,6 +8,7 @@ import {
   FRAME,
   GAP,
   ON_BEATS,
+  ONAIR,
   playerHidden,
   playerRect,
   pictureShown,
@@ -122,5 +123,16 @@ describe("what never touches a picture or a player", () => {
     expect(playerRect(0)).toEqual([96, 84, 1728, 972]);
     expect(playerRect(1.2)).toEqual(SMALL);
     expect(playerRect(46.08)).toEqual([96, 84, 1728, 972]);
+  });
+});
+
+describe("a small screen", () => {
+  it("cuts the player out and back in its on-air place, never through its small place", () => {
+    for (let t = 0; t <= BK.ms / 1000; t += 0.05) {
+      expect(playerRect(t, ONAIR)).toEqual(ONAIR);
+      const st = stateAt(t, ONAIR);
+      const rect = st.corners?.rect ?? st.fold?.rect;
+      expect(rect).not.toEqual(SMALL);
+    }
   });
 });

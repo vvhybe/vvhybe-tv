@@ -3,19 +3,19 @@ import { createRoot } from "react-dom/client";
 import { Television } from "./tv/Television";
 import "./styles.css";
 
-// development only, and left out of the build: the stage alone at one moment (src/stage/StageProbe.tsx)
+// development only, and left out of the build: the stage alone at one moment (/?stage=drop@4), or a break played
+// live (/?break); add &tier=flat for the flat drawing
 const query = new URLSearchParams(location.search);
-const probe = import.meta.env.DEV ? query.get("stage") : null;
-const StageProbe = import.meta.env.DEV ? lazy(() => import("./stage/StageProbe")) : () => null;
+const flat = query.get("tier") === "flat";
+const None = () => null;
+const StageProbe = import.meta.env.DEV ? lazy(() => import("./stage/StageProbe")) : None;
+const BreakProbe = import.meta.env.DEV ? lazy(() => import("./break/BreakProbe")) : None;
+const probe = !import.meta.env.DEV ? null : query.has("break") ? (
+  <BreakProbe flat={flat} />
+) : query.has("stage") ? (
+  <StageProbe spec={query.get("stage")!} flat={flat} />
+) : null;
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    {probe ? (
-      <Suspense>
-        <StageProbe spec={probe} flat={query.get("tier") === "flat"} />
-      </Suspense>
-    ) : (
-      <Television />
-    )}
-  </StrictMode>,
+  <StrictMode>{probe ? <Suspense>{probe}</Suspense> : <Television />}</StrictMode>,
 );

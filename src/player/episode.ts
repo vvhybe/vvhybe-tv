@@ -8,6 +8,7 @@ export class EpisodePlayer {
   private ready = false;
   private visible = false;
   private pending: { video: string; at: number } | null = null;
+  private at: string | null = null; // the place it stands, so a frame that doesn't move it changes nothing
   private ended: () => void = () => {};
   private failed: (code: number) => void = () => {};
 
@@ -29,16 +30,20 @@ export class EpisodePlayer {
   /** false, and nothing changes, for a place under 200×200 real pixels */
   place(rect: Rect, scale: number): boolean {
     if (rect[2] * scale < MIN_PX || rect[3] * scale < MIN_PX) return false;
+    if (this.at === rect.join()) return true;
+    this.at = rect.join();
     placePlayer(this.host, this.player, rect);
     return true;
   }
 
   show() {
+    if (this.visible) return;
     this.visible = true;
     this.host.style.visibility = "visible";
   }
 
   hide() {
+    if (!this.visible) return; // hidden, it can't be playing
     this.pause();
     this.visible = false;
     this.host.style.visibility = "hidden";

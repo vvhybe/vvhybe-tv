@@ -78,6 +78,7 @@
       return this.state;
     }
     setSize(w, h) {
+      this.calls?.push(["setSize", w, h]);
       Object.assign(this.el.style, { width: `${w}px`, height: `${h}px` });
     }
     mute() {

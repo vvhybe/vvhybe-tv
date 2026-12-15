@@ -144,34 +144,37 @@ function closeAt(rect: Rect, q: number, slower = 1): BreakState {
   return { fold: { rect, f }, white: q < 0.15 ? whiteRect(rect, 1 - e(span(q, 0, 0.15))) : null, mark: q >= 0.9 };
 }
 
-/** The player's place: it steps back to its small place at the start and grows back to its on-air place at the end. */
-export function playerRect(t: number): Rect {
+/**
+ * The player's place: it steps back to its small place at the start and grows back to its on-air place at the end.
+ * On a screen too small for the small place, `small` is ONAIR, and the player cuts out and back in where it is.
+ */
+export function playerRect(t: number, small: Rect = SMALL): Rect {
   const k = t < BK.on ? e(span(t, ...BK.shrink)) : 1 - e(span(t, ...BK.grow));
-  return ONAIR.map((v, i) => Math.round(lerp(v, SMALL[i], k))) as unknown as Rect;
+  return ONAIR.map((v, i) => Math.round(lerp(v, small[i], k))) as unknown as Rect;
 }
 
 /** The player hides from the switch-off to the switch-on: it is never seen while paused. */
 export const playerHidden = (t: number) => t >= BK.off && t < BK.on;
 
 /** What the break shows at a second: the corners round the player, a fold, a show's frame, or the mark standing. */
-export function stateAt(t: number): BreakState {
+export function stateAt(t: number, small: Rect = SMALL): BreakState {
   if (t < BK.off)
     return {
-      corners: { rect: playerRect(t), leg: ease.out3(span(t, 0.2, 0.8)), opacity: 1 },
+      corners: { rect: playerRect(t, small), leg: ease.out3(span(t, 0.2, 0.8)), opacity: 1 },
       white: null,
       mark: false,
     };
-  if (t < BK.off + CLOSE * BK.first) return closeAt(SMALL, t - BK.off, BK.first);
+  if (t < BK.off + CLOSE * BK.first) return closeAt(small, t - BK.off, BK.first);
   for (const k of CARD_KEYS) {
     const c = CARD[k];
     if (t >= c.open && t < c.in) return openAt(c.rect, t - c.open);
     if (t >= c.in && t < c.close) return { corners: { rect: c.rect, leg: 1, opacity: 1 }, white: null, mark: false };
     if (t >= c.close && t < c.close + CLOSE) return closeAt(c.rect, t - c.close);
   }
-  if (t >= BK.home && t < BK.on) return openAt(SMALL, t - BK.home);
+  if (t >= BK.home && t < BK.on) return openAt(small, t - BK.home);
   if (t >= BK.on) {
     const opacity = 1 - span(t, BK.grow[1], BK.grow[1] + 0.4);
-    return { corners: { rect: playerRect(t), leg: 1, opacity }, white: null, mark: false };
+    return { corners: { rect: playerRect(t, small), leg: 1, opacity }, white: null, mark: false };
   }
   return { white: null, mark: true };
 }
