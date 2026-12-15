@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vvhybe, the channel (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&family=Funnel+Sans:wght@400;500;600&family=Baloo+Bhaijaan+2:wght@400..800&family=Readex+Pro:wght@300..700&family=Noto+Naskh+Arabic:wght@400..700&family=Aref+Ruqaa:wght@400;700&display=swap">
+<style>
+  :root {
+    --night: #070708; --bone: #ecebe6; --paper: #efece4; --ink: #1150e3; --ink-lit: #4a7cff;
+    --dim-night: #9d9c97; --dim-paper: #5c5a54;
+    --ease: cubic-bezier(.22, .8, .2, 1);
+    --ar: "Baloo Bhaijaan 2"; /* Arabic a child can read: open, rounded, the shapes they learn at school */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "Funnel Sans", sans-serif; color: var(--bone); }
+  [lang="ar"] { font-family: var(--ar), sans-serif; }
+  .num { font-family: "Funnel Display", sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* the television: a 1920×1080 stage, scaled to the window */
+  #tv { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: var(--night); }
+
+  /* the band: the channel's own strip above the picture, never on it */
+  #band { position: absolute; left: 96px; right: 96px; top: 0; height: 84px; display: flex; align-items: center; justify-content: space-between; z-index: 3;
+    --fg: var(--bone); --dim: var(--dim-night); --live: var(--ink-lit); transition: opacity .4s; }
+  [data-scene="break"] #band { opacity: 0; }
+  #bug { display: flex; align-items: center; gap: 18px; min-width: 0; }
+  #bugc { width: 64px; height: 84px; display: block; margin-left: -10px; }
+  .live { width: 12px; height: 12px; border-radius: 50%; background: var(--live); flex: none; animation: live 2.4s ease-in-out infinite; }
+  @keyframes live { 50% { opacity: .3; } }
+  #nextpic { width: 112px; height: 63px; object-fit: cover; display: none; flex: none; }
+  [data-scene="next"] #nextpic { display: block; }
+  #now { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+  #now .name { font-size: 38px; font-weight: 600; color: var(--fg); }
+  #now .name .next { color: var(--live); }
+  #now .line { font-size: 19px; color: var(--dim); }
+  #clock { display: flex; align-items: baseline; gap: 14px; }
+  #clock .day { font-size: 20px; color: var(--dim); }
+  #clock .time { font-size: 36px; font-weight: 500; color: var(--fg); }
+  /* the last minute, counted in zeros and ones along the band's foot */
+  #count { position: absolute; left: 0; right: 0; bottom: -2px; height: 12px; direction: rtl; unicode-bidi: bidi-override; white-space: nowrap; overflow: hidden;
+    font: 500 11px/12px "Funnel Sans", sans-serif; letter-spacing: 1px; opacity: 0; transition: opacity .4s; }
+  #count .on { color: var(--ink-lit); } #count .off { color: #34343a; }
+  [data-scene="next"] #count { opacity: 1; }
+
+  /* YouTube's player: here a still of the episode stands in for it. Only its size and place change */
+  #player { position: absolute; left: 96px; top: 84px; width: 1728px; height: 972px; background: #000; z-index: 2;
+    transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), height .9s var(--ease); }
+  #player img, #player canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+  #snow { image-rendering: pixelated; visibility: hidden; }
+  [data-scene="signal"] #snow { visibility: visible; }
+  [data-scene="signal"] #pic { visibility: hidden; }
+  [data-scene="signal"].tuned #pic { visibility: visible; }
+  [data-scene="signal"].tuned #snow { visibility: hidden; }
+  [data-scene="credits"] #player { left: 96px; top: 318px; width: 896px; height: 504px; }
+  [data-scene="ident"] #player, [data-scene="ident"] #band { visibility: hidden; transition: none; }
+
+  /* the break: his mark opens round each show. The player only shrinks to its small place and grows back (set each
+     frame), and hides while the break plays. Pictures are YouTube's own, whole; his corners stand outside them, and the
+     words beside them, never on them */
+  [data-scene="break"].dark #player { visibility: hidden; }
+  [data-scene="break"] #ident { visibility: visible; z-index: 1; }
+  #bk { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+  [data-scene="break"] #bk { visibility: visible; }
+  /* the white a picture dies to, inside his corners, before it closes to a line */
+  #bk-crt { position: absolute; left: 0; top: 0; background: var(--bone); visibility: hidden; }
+  /* the pictures, placed by their rectangle, whole and still */
+  .pic { position: absolute; display: block; object-fit: cover; background: #000; visibility: hidden; transform-origin: 50% 50%; }
+  /* the show's five seconds: YouTube's own player, in its picture's place; nothing is ever laid on it */
+  #bk-clip { position: absolute; left: 0; top: 0; border: 0; visibility: hidden; }
+  /* his mark as lines: the four corners from its bowls, and the Y, slash and stem; drawn each frame, outside the pictures */
+  #bk-lines { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; visibility: hidden;
+    fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  /* what is said: on the right, the first thing read */
+  .say { position: absolute; right: 120px; top: 130px; width: 660px; height: 540px; display: flex; flex-direction: column; justify-content: center;
+    align-items: flex-start; opacity: 0; transform: translateY(16px); transition: opacity .3s, transform .6s var(--ease); }
+  .say.on { opacity: 1; transform: none; }
+  .say .k { font-size: 64px; font-weight: 800; line-height: 1.15; }
+  .say .d, .say .t { font-size: 46px; font-weight: 600; line-height: 1.3; }
+  .say .c { font-style: normal; font-size: 28px; font-weight: 500; color: var(--dim-night); margin-top: 12px; }
+  #bk-back .k { font-size: 104px; white-space: nowrap; }
+  /* a show's name in his hand, in his ink (a stand-in face until his own handwriting is traced) */
+  .hand { font-family: "Aref Ruqaa", serif; font-weight: 700; color: var(--ink-lit); line-height: 1.3; padding: .04em 0 .14em; }
+  .say .hand { font-size: 124px; margin: 2px 0 6px; }
+  #bk-again { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 150px; font-weight: 800; line-height: 1.2;
+    opacity: 0; transform: translateY(24px); transition: opacity .3s, transform .6s var(--ease); }
+  #bk-again.on { opacity: 1; transform: none; }
+  /* his pick of the week, starred in his ballpoint above its picture, clear of the corner */
+  #bk-star { position: absolute; left: 984px; top: 4px; width: 96px; height: 96px; overflow: visible; transition: opacity .3s; }
+  #bk-star path { fill: none; stroke: var(--ink-lit); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* the end credits: the picture steps aside, what's next takes the screen */
+  #nextcard { position: absolute; left: 1088px; right: 96px; top: 230px; height: 680px; z-index: 2; direction: rtl;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; opacity: 0; transform: translateX(-24px); transition: opacity .4s, transform .8s var(--ease); }
+  [data-scene="credits"] #nextcard { opacity: 1; transform: none; transition-delay: .35s; }
+  #nextcard .k { font-size: 40px; font-weight: 700; color: var(--ink-lit); }
+  #nextcard .bigpic { width: 480px; height: 270px; object-fit: cover; display: block; margin: 10px 0 14px; }
+  #nextcard .n { font-family: "Aref Ruqaa", serif; font-size: 88px; font-weight: 700; line-height: 1.25; color: var(--ink-lit); }
+  #nextcard .e { font-size: 28px; color: var(--dim-night); }
+  #nextcard .then { margin-top: 26px; display: flex; gap: 32px; }
+  #nextcard .then span { display: flex; align-items: center; gap: 14px; }
+  #nextcard .then img { width: 144px; height: 81px; object-fit: cover; display: block; }
+  #nextcard .then b { display: block; font-size: 26px; font-weight: 700; color: var(--bone); line-height: 1.2; }
+  #nextcard .then em { display: block; font-style: normal; font-size: 20px; color: var(--dim-night); }
+
+  /* the ident: the mark, on its floor of zeros and ones */
+  #ident { position: absolute; inset: 0; z-index: 5; visibility: hidden; background: var(--night); }
+  [data-scene="ident"] #ident { visibility: visible; }
+  #stage3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #draw { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
+  #draw svg { position: absolute; left: 50%; top: 50%; height: 560px; transform: translate(-50%, -50%); overflow: visible; }
+  #draw path { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+  #word { position: absolute; left: 0; right: 0; top: 862px; text-align: center; font: 600 76px/1 "Funnel Display", sans-serif; color: var(--bone);
+    letter-spacing: .01em; opacity: 0; transform: translateY(18px); transition: opacity .6s, transform .9s var(--ease); }
+  #word i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--ink-lit); margin-left: 6px; animation: live 2.4s ease-in-out infinite; }
+  #ident.word #word { opacity: 1; transform: none; }
+  #fade { position: absolute; inset: 0; background: var(--night); opacity: 0; transition: opacity .5s; z-index: 6; pointer-events: none; }
+  #ident.out #fade { opacity: 1; }
+
+  /* the remote: for looking at the mockup, outside the television */
+  #remote { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; padding: 8px; border-radius: 14px;
+    background: rgba(20,20,22,.92); font: 500 13px/1 "Funnel Sans", sans-serif; z-index: 10; transition: opacity .4s; direction: ltr; }
+  #remote.hide { opacity: 0; pointer-events: none; }
+  #remote button { font: inherit; color: var(--bone); background: transparent; border: 1px solid #2e2e33; border-radius: 9px; padding: 9px 12px; cursor: pointer; }
+  #remote button[aria-pressed="true"] { border-color: var(--ink-lit); color: #fff; }
+  #remote button:focus-visible { outline: 2px solid var(--ink-lit); outline-offset: 2px; }
+  #remote kbd { font: inherit; color: var(--dim-night); margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="tv" data-scene="onair">
+  <header id="band">
+    <div id="bug">
+      <canvas id="bugc" aria-label="vvhybe" role="img"></canvas>
+      <span class="live" aria-hidden="true"></span>
+      <img id="nextpic" alt="">
+      <div id="now" lang="ar" dir="rtl"><span class="name"></span><span class="line"></span></div>
+    </div>
+    <div id="clock"><span class="day" lang="ar"></span><span class="time num"></span></div>
+    <div id="count" aria-hidden="true"></div>
+  </header>
+
+  <div id="player"><img id="pic" alt=""><canvas id="snow" width="384" height="216"></canvas></div>
+
+  <section id="nextcard" lang="ar">
+    <span class="k">التالي</span><img class="bigpic" alt=""><span class="n"></span><span class="e"></span>
+    <div class="then"></div>
+  </section>
+
+  <div id="ident">
+    <canvas id="stage3d" aria-hidden="true"></canvas>
+    <div id="draw" aria-hidden="true"><svg></svg></div>
+    <div id="word" aria-hidden="true">vvhybe<i></i></div>
+    <div id="bk" lang="ar" dir="rtl">
+      <div id="bk-crt"></div>
+      <img id="bk-next-pic" class="pic" alt=""><img id="bk-la-pic" class="pic" alt=""><img id="bk-lb-pic" class="pic" alt=""><img id="bk-promo-pic" class="pic" alt=""><div id="bk-clip"></div>
+      <svg id="bk-lines" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+      <div id="bk-back" class="say"><b class="k">سنعود بعد قليل</b></div>
+      <div id="bk-next" class="say"><span class="k">التالي</span><span class="hand"></span><span class="t"></span><i class="c"></i></div>
+      <div id="bk-la" class="say"><span class="k">لاحقًا</span><span class="hand"></span><span class="t"></span><i class="c"></i></div>
+      <div id="bk-lb" class="say"><span class="k">لاحقًا</span><span class="hand"></span><span class="t"></span><i class="c"></i></div>
+      <div id="bk-promo" class="say"><span class="k"></span><span class="hand"></span><span class="d"></span><span class="t"></span><i class="c"></i></div>
+      <svg id="bk-star" viewBox="-24 -24 48 48" aria-hidden="true"></svg>
+      <div id="bk-again">عدنا</div>
+    </div>
+    <div id="fade"></div>
+  </div>
+</div>
+
+<nav id="remote" aria-label="mockup remote">
+  <button data-go="onair"><kbd>1</kbd>On air</button>
+  <button data-go="break"><kbd>2</kbd>Break</button>
+  <button data-go="next"><kbd>3</kbd>Last minute</button>
+  <button data-go="credits"><kbd>4</kbd>End credits</button>
+  <button data-go="ident"><kbd>5</kbd>Ident</button>
+  <button data-go="signal"><kbd>6</kbd>Signal</button>
+  <button id="loop" aria-pressed="true"><kbd>Space</kbd>Play the channel</button>
+  <button id="font"><kbd>F</kbd><span>Baloo Bhaijaan 2</span></button>
+  <button id="sound" aria-pressed="true"><kbd>S</kbd>Sound</button>
+</nav>
+
+<script src="three.js"></script>
+<script src="mark.js"></script>
+<script src="channel.js"></script>
+</body>
+</html>

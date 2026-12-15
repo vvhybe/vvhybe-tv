@@ -1,0 +1,7 @@
+# "Fun is Fun" (Aylex, Free To Use): its licence forbids passing the file on, so it never enters the repository;
+# the mockup's other track is unused now and stays out too (CC0, in mockup/music/CREDITS.md)
+mockup/music/*.mp3
+public/music/*.mp3
+
+# the plan's working notes
+.superpowers/
