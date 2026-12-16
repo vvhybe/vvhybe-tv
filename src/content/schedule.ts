@@ -1127,6 +1127,9 @@ export const SCHEDULE: Schedule = {
       from: "واحة أوسكار",
       // a provisional face: an episode's thumbnail and a moment of it
       face: { poster: "6MnivBkMXyc", clip: { video: "6MnivBkMXyc", start: 60 } },
+      // its opening, from the first episode on the official channel (its logo holds till 16.83 s, the episode's title is
+      // up at 17.13 s)
+      intro: { video: "agHhSBqWlNM", start: 0, end: 16.95 },
       episodes: [
         { video: "6MnivBkMXyc", label: "أوسكار يريد الذرة، الجزء الأول", start: 0, end: 1680 },
         { video: "6MnivBkMXyc", label: "أوسكار يريد الذرة، الجزء الثاني", start: 1680, end: 3360 },
@@ -1257,6 +1260,9 @@ export const SCHEDULE: Schedule = {
       from: "مستر بين",
       // a provisional face: an episode's thumbnail and a moment of it
       face: { poster: "519R9Zm9wJ8", clip: { video: "519R9Zm9wJ8", start: 60 } },
+      // the first season's opening, from an episode on the official Mr Bean channel (black by 13.05 s, the episode's
+      // own card up at 13.29 s)
+      intro: { video: "bf11g_i8-3w", start: 0, end: 13.1 },
       episodes: [
         { video: "519R9Zm9wJ8", label: "مغامرات التخييم، الجزء الأول", start: 0, end: 1680 },
         { video: "519R9Zm9wJ8", label: "مغامرات التخييم، الجزء الثاني", start: 1680, end: 3360 },
