@@ -8,7 +8,7 @@ import { airing } from "../../src/schedule/resolve";
 
 const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#2a6"/></svg>`;
 const MON = Date.UTC(2026, 11, 14);
-const slot = airing(SCHEDULE, MON + (16 * 60 + 5) * 60_000 + 1000)!; // Monday 16:05, Calimero
+const slot = airing(SCHEDULE, MON + (13 * 60 + 45) * 60_000 + 1000)!; // Monday 13:45, Calimero
 const breakPoint = slot.episode.start + (slot.plan[1].to - slot.plan[1].from);
 
 const place = (page: Page) =>
@@ -91,7 +91,7 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
 test("from the gap before a slot, it tunes in on time", async ({ page }) => {
   test.setTimeout(120_000);
   const TUE = Date.UTC(2026, 11, 15);
-  const calimero = airing(SCHEDULE, TUE + (21 * 60 + 5) * 60_000 + 1000)!; // Tuesday 21:05, after Woody's 20:55
+  const calimero = airing(SCHEDULE, TUE + (13 * 60 + 45) * 60_000 + 1000)!; // Tuesday 13:45, after Gumball's 13:30
   await page.route("https://www.youtube.com/iframe_api", (r) =>
     r.fulfill({ path: "tests/e2e/fake-youtube.js", contentType: "text/javascript" }),
   );
@@ -115,7 +115,7 @@ test("from the gap before a slot, it tunes in on time", async ({ page }) => {
 
 test("an episode that can't play hands its slot to the show's next episode after 5 s of signal", async ({ page }) => {
   test.setTimeout(120_000);
-  const calimero = airing(SCHEDULE, MON + (16 * 60 + 5) * 60_000 + 1000)!; // Monday 16:05
+  const calimero = airing(SCHEDULE, MON + (13 * 60 + 45) * 60_000 + 1000)!; // Monday 13:45
   const standIn = calimero.show.episodes[(calimero.index + 1) % calimero.show.episodes.length];
   await page.route("https://www.youtube.com/iframe_api", (r) =>
     r.fulfill({ path: "tests/e2e/fake-youtube.js", contentType: "text/javascript" }),

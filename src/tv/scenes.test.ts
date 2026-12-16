@@ -50,8 +50,8 @@ describe("what the scenes say", () => {
         line: `${label}، الساعة 17:45`,
       },
       then: [
-        { name: "ماشا", picture: show("masha").face.poster, at: "18:00" },
-        { name: "سوبر وينغز", picture: show("superwings").face.poster, at: "18:10" },
+        { name: "بن 10", picture: show("ben10").face.poster, at: "18:00" },
+        { name: "سبونج بوب", picture: show("spongebob").face.poster, at: "19:00" },
       ],
     });
   });

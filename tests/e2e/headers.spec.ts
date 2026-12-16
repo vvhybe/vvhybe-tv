@@ -38,7 +38,7 @@ async function underPolicy(page: Page) {
 }
 
 const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#2a6"/></svg>`;
-const slot = airing(SCHEDULE, Date.UTC(2026, 11, 14) + (16 * 60 + 30) * 60_000 + 1000)!; // Monday 16:30
+const slot = airing(SCHEDULE, Date.UTC(2026, 11, 14) + (13 * 60 + 45) * 60_000 + 1000)!; // Monday 13:45, after a gap
 
 test("the channel loads YouTube and its pictures without the policy refusing anything", async ({ page }) => {
   const refused = await underPolicy(page);
