@@ -7,6 +7,24 @@ is on, at the second it has reached.
 The design is in [`docs/superpowers/specs/2026-12-14-the-channel-design.md`](docs/superpowers/specs/2026-12-14-the-channel-design.md),
 and [`mockup/`](mockup/) is where it was found.
 
+## Why I'm building it
+
+I grew up in front of Spacetoon, MBC3, Jeem and Cartoon Network in Arabic. You switched the TV on and a show was
+already playing. Between shows the channel had its own face, and you always knew what was on and what came next.
+Nobody had to choose anything, and nobody had to watch over you.
+
+Children now watch the same cartoons on YouTube, and that comes with a job for their parents. Every video ends in
+a wall of recommendations, one tap away from whatever the algorithm serves next, so someone has to sit beside the
+child and watch the screen with them.
+
+I want to give families the clean cartoons we grew up on, without that burden. vvhybe is a channel, not an app: no
+feed, no search, no picking, just a show, a break and the next show. Every episode is chosen by hand, from its
+rights holder's official channel. It runs on the family TV, full screen, in the TV's own browser, old ones included.
+A parent switches it on and walks away.
+
+And it should be made with the care of a real production team. Its identity, its breaks, its sound and its Arabic
+are built for its audience: children of 3 to 10, most of whom can't read yet.
+
 ## Run it
 
 ```sh
@@ -35,9 +53,11 @@ licence is settled.
 
 ## What it keeps
 
-- **YouTube's rules.** The cartoons play in YouTube's own IFrame player, in privacy-enhanced mode
-  (`youtube-nocookie.com`), from their rights holders' official channels. Nothing is ever drawn over the player: it
-  only changes size and place, is never smaller than 200×200, and plays only while it can be seen.
+- **Official sources.** The cartoons play in YouTube's own IFrame player, in privacy-enhanced mode
+  (`youtube-nocookie.com`), from their rights holders' official channels, checked one by one.
+- **Old TVs.** One build serves every browser, down to a 2018 smart TV's (Chromium 56): old JavaScript with its
+  polyfills, and Tailwind's layers flattened (see `vite.config.ts`). `/check/` shows what a TV's browser can do,
+  YouTube's player included.
 - **Privacy.** No analytics, no cookies or storage of its own, and no third party but YouTube; fonts, scripts, the
   mark and the sounds are served from the channel itself. `public/_headers` sets a content security policy that
   allows nothing else.
