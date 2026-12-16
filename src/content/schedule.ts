@@ -1,7 +1,8 @@
 // a draft week: the owner drafts the real one (spec, Open 3)
 //
-// Every episode checked with yt-dlp on 2026-12-15: public, embeddable, no age limit, from its verified channel. Lengths are the uploads' own
-// (yt-dlp metadata); cut and credits points are his to find (spec, Open 8).
+// Every episode checked with yt-dlp on 2026-12-15, Disney Junior's and Nickelodeon's on 2026-12-16: public, embeddable,
+// no age limit, from its rights holder's channel. Nickelodeon's are compilations of an hour or more, aired an hour at a
+// time. Lengths are the uploads' own (yt-dlp metadata); cut and credits points are his to find (spec, Open 8).
 import type { Day, Schedule, Slot } from "../schedule/types";
 
 const on = (days: Day[], lineup: [time: string, show: string][]): Slot[] =>
@@ -11,45 +12,55 @@ const EVERY_DAY: Day[] = [1, 2, 3, 4, 5, 6, 7];
 const ANCHOR = "2026-12-14";
 
 /**
- * Two and a half hours of the channel, each show at its offset from the block's start. The day plays six of them,
- * from 08:00 to 23:00, and each block has a half hour of its own at 1:45, so no two look alike.
+ * The day, from 08:00 to 23:00: the mornings are the little ones', an hour of Nickelodeon comes at midday and in the
+ * evening, and the classics keep 17:15 (see the week).
  */
-const BLOCK: [offset: string, show: string][] = [
-  ["0:00", "masha"],
-  ["0:10", "superwings"],
-  ["0:25", "woody"],
-  ["0:35", "calimero"],
-  ["0:50", "life"],
-  ["1:20", "woody"],
-  ["1:30", "gumball"],
-  ["2:15", "gumball"],
+const DAY: [time: string, show: string][] = [
+  ["08:00", "masha"],
+  ["08:10", "superwings"],
+  ["08:25", "mickey"],
+  ["08:50", "woody"],
+  ["09:00", "sofia"],
+  ["09:25", "calimero"],
+  ["09:40", "spidey"],
+  ["10:05", "gumball"],
+  ["10:20", "ola"],
+  ["10:50", "woody"],
+  ["11:00", "spongebob"],
+  ["12:00", "masha"],
+  ["12:10", "superwings"],
+  ["12:25", "mickey"],
+  ["12:50", "woody"],
+  ["13:00", "loud"],
+  ["14:00", "sofia"],
+  ["14:25", "calimero"],
+  ["14:40", "spidey"],
+  ["15:05", "gumball"],
+  ["15:20", "woody"],
+  ["15:30", "masha"],
+  ["15:40", "superwings"],
+  ["15:55", "woody"],
+  ["16:05", "calimero"],
+  ["16:20", "life"],
+  ["16:50", "woody"],
+  ["17:00", "gumball"],
+  ["17:45", "gumball"],
+  ["18:00", "masha"],
+  ["18:10", "superwings"],
+  ["18:25", "woody"],
+  ["18:35", "mickey"],
+  ["19:00", "spongebob"],
+  ["20:00", "calimero"],
+  ["20:15", "gumball"],
+  ["20:30", "masha"],
+  ["20:40", "superwings"],
+  ["20:55", "woody"],
+  ["21:05", "calimero"],
+  ["21:20", "loud"],
+  ["22:20", "woody"],
+  ["22:30", "superwings"],
+  ["22:45", "gumball"],
 ];
-const STARTS = ["08:00", "10:30", "13:00", "15:30", "18:00", "20:30"];
-/** Each block's own half hour, by block; the fourth is the classics', by day (see the week). */
-const HALF_HOUR: [offset: string, show: string][][] = [
-  [["1:45", "ola"]],
-  [
-    ["1:45", "superwings"],
-    ["2:00", "calimero"],
-  ],
-  [["1:45", "ola"]],
-  [],
-  [
-    ["1:45", "calimero"],
-    ["2:00", "superwings"],
-  ],
-  [
-    ["1:45", "calimero"],
-    ["2:00", "superwings"],
-  ],
-];
-
-const minutes = (hm: string) => Number(hm.split(":")[0]) * 60 + Number(hm.split(":")[1]);
-const block = (start: string, lineup: [offset: string, show: string][]): [time: string, show: string][] =>
-  lineup.map(([offset, show]) => {
-    const m = minutes(start) + minutes(offset);
-    return [`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, show];
-  });
 
 export const SCHEDULE: Schedule = {
   shows: [
@@ -384,13 +395,172 @@ export const SCHEDULE: Schedule = {
       ],
       anchor: { date: ANCHOR, episode: 0 },
     },
+    {
+      id: "mickey",
+      name: "ميكي ينادي يحيا النادي",
+      short: "ميكي",
+      from: "ديزني جونيور بالعربي",
+      // a provisional face: an episode's thumbnail and its first seconds
+      face: { poster: "aiDrBYnILJ8", clip: { video: "aiDrBYnILJ8", start: 30 } },
+      episodes: [
+        { video: "aiDrBYnILJ8", label: "حفل العشاء الأمثل في النادي!", start: 0, end: 1382 },
+        { video: "d4kCuwjsAdA", label: "ميني تحصل على ناديها الخاص!", start: 0, end: 1382 },
+        { video: "xAThFfjhetw", label: "حلقة كاملة", start: 0, end: 1382 },
+        { video: "dQwypNsVvmc", label: "عش كوكبة الجديد للدجاج", start: 0, end: 1382 },
+        { video: "E2Gv0IfpaQ0", label: "حلقة كاملة", start: 0, end: 1382 },
+        { video: "4hso2TM6L5I", label: "حلقة كاملة", start: 0, end: 1206 },
+        { video: "I31ewsdPGwE", label: "حلقة كاملة", start: 0, end: 1382 },
+        { video: "MQHQI_o1kYg", label: "حلقة كاملة", start: 0, end: 1381 },
+        { video: "5ITPt_UOlws", label: "مساعد ميكي الجديد", start: 0, end: 1382 },
+        { video: "0ycG58K_yuo", label: "حلقة كاملة", start: 0, end: 1382 },
+        { video: "x2CEVkyWdOY", label: "حلقة كاملة", start: 0, end: 1382 },
+        { video: "lI3G2Z6FdA4", label: "أفضل الأغاني", start: 0, end: 1214 },
+      ],
+      anchor: { date: ANCHOR, episode: 0 },
+    },
+    {
+      id: "sofia",
+      name: "صوفيا الأولى",
+      from: "ديزني جونيور بالعربي",
+      // a provisional face: an episode's thumbnail and its first seconds
+      face: { poster: "XyFQswO4WM0", clip: { video: "XyFQswO4WM0", start: 30 } },
+      episodes: [
+        { video: "XyFQswO4WM0", label: "سحر ملكي", start: 0, end: 1276 },
+        { video: "7DfalOTdIFg", label: "سحر ملكي", start: 0, end: 1382 },
+        { video: "5n0--vISePc", label: "سحر ملكي", start: 0, end: 1383 },
+        { video: "c7xwL1NXRME", label: "حلقة كاملة", start: 0, end: 1296 },
+        { video: "yvafYvsXu9E", label: "سحر ملكي", start: 0, end: 1384 },
+        { video: "zg94nHZu9tY", label: "سحر ملكي", start: 0, end: 1364 },
+        { video: "g_1LqxXUV4A", label: "سحر ملكي", start: 0, end: 1338 },
+        { video: "EG2Mpv2iue4", label: "سحر ملكي", start: 0, end: 1214 },
+        { video: "eRWNEZEP5t4", label: "سحر ملكي", start: 0, end: 1320 },
+        { video: "H81Q7VWwKkY", label: "سحر ملكي", start: 0, end: 1383 },
+        { video: "EphFlqrLFq8", label: "سحر ملكي", start: 0, end: 1212 },
+        { video: "Jc9oWG1RuGE", label: "سحر ملكي", start: 0, end: 1375 },
+        { video: "NkgMahPuH98", label: "سحر ملكي", start: 0, end: 1377 },
+        { video: "7u0yb8OYVuY", label: "سحر ملكي", start: 0, end: 1218 },
+        { video: "WX3BpPPoQU8", label: "سحر ملكي", start: 0, end: 1382 },
+        { video: "rQXAskyuuqg", label: "سحر ملكي", start: 0, end: 1383 },
+        { video: "rGQYxVptjVo", label: "حلقة كاملة", start: 0, end: 1323 },
+        { video: "CGNbBJrFa3o", label: "حلقة كاملة", start: 0, end: 1325 },
+        { video: "7pUN7PpdVmE", label: "حلقة كاملة", start: 0, end: 1266 },
+        { video: "641d9VcIW5Y", label: "حلقة كاملة", start: 0, end: 1266 },
+        { video: "kmIqdm5FtHA", label: "حلقة كاملة", start: 0, end: 1323 },
+        { video: "iKBXDGoiBNY", label: "حلقة كاملة", start: 0, end: 1323 },
+        { video: "DyR92YwTYvM", label: "حلقة كاملة", start: 0, end: 1293 },
+        { video: "NwvsF_2R2GU", label: "حلقة كاملة", start: 0, end: 1266 },
+        { video: "gdToekCPi4Y", label: "حلقة كاملة", start: 0, end: 1267 },
+        { video: "_dUsr__tEOo", label: "حلقة كاملة", start: 0, end: 1266 },
+        { video: "uUkUP5954u8", label: "حلقة كاملة", start: 0, end: 1323 },
+        { video: "g5fAyit-Zv0", label: "حلقة كاملة", start: 0, end: 1323 },
+        { video: "PKXWGdl-KRI", label: "حلقة كاملة", start: 0, end: 1266 },
+        { video: "kc9Cdz_AgEU", label: "حلقة كاملة", start: 0, end: 1267 },
+      ],
+      anchor: { date: ANCHOR, episode: 0 },
+    },
+    {
+      id: "spidey",
+      name: "سبايدي وأصدقائه المذهلون",
+      short: "سبايدي",
+      from: "ديزني جونيور بالعربي",
+      // a provisional face: an episode's thumbnail and its first seconds
+      face: { poster: "b5OmeB9HLrg", clip: { video: "b5OmeB9HLrg", start: 30 } },
+      episodes: [
+        { video: "b5OmeB9HLrg", label: "حلقة كاملة", start: 0, end: 1384 },
+        { video: "WCNUjXBkLnc", label: "حلقة كاملة", start: 0, end: 1274 },
+        { video: "Tb39yJc7dOQ", label: "حلقة كاملة", start: 0, end: 1384 },
+        { video: "EYAT2tjkFbc", label: "حلقة كاملة", start: 0, end: 1384 },
+        { video: "l5CgMr_dmds", label: "حلقة كاملة", start: 0, end: 1279 },
+        { video: "f4wZukZxAwc", label: "حلقة كاملة", start: 0, end: 1383 },
+        { video: "YPX3mzCjvwM", label: "حلقة كاملة", start: 0, end: 1354 },
+        { video: "gHN1x4eOBHQ", label: "حلقة كاملة", start: 0, end: 1383 },
+        { video: "KZ5G215sMJ0", label: "حلقة كاملة", start: 0, end: 1384 },
+        { video: "myR-AoIUhzw", label: "حلقة كاملة", start: 0, end: 1433 },
+        { video: "NKaBNCoahzU", label: "حلقة كاملة", start: 0, end: 1383 },
+        { video: "H0WDIta03p4", label: "حلقة كاملة", start: 0, end: 1324 },
+        { video: "VpGuw1htU-Q", label: "حلقة كاملة", start: 0, end: 1384 },
+        { video: "hihnyxzFkT0", label: "حلقة كاملة", start: 0, end: 1427 },
+        { video: "eVCgw6m7TUY", label: "حلقة كاملة", start: 0, end: 1377 },
+        { video: "m5hXFSK2av4", label: "حلقة كاملة", start: 0, end: 1281 },
+      ],
+      anchor: { date: ANCHOR, episode: 0 },
+    },
+    {
+      id: "spongebob",
+      name: "سبونج بوب",
+      from: "نيكلوديون العربية",
+      // a provisional face: an episode's thumbnail and its first seconds
+      face: { poster: "70b0ptN76Vk", clip: { video: "70b0ptN76Vk", start: 30 } },
+      episodes: [
+        { video: "70b0ptN76Vk", label: "سبونج بوب الكلاسيكي، الجزء الأول", start: 0, end: 3540 },
+        { video: "70b0ptN76Vk", label: "سبونج بوب الكلاسيكي، الجزء الثاني", start: 3540, end: 7080 },
+        { video: "70b0ptN76Vk", label: "سبونج بوب الكلاسيكي، الجزء الثالث", start: 7080, end: 10620 },
+        { video: "70b0ptN76Vk", label: "سبونج بوب الكلاسيكي، الجزء الرابع", start: 10620, end: 14160 },
+        { video: "qhayRB60K_M", label: "أكثر لحظات سبونج بوب إضحاكًا من الموسم 3", start: 0, end: 3540 },
+        { video: "TnMpaO1O4pw", label: "بلانكتون في دلو الطعم", start: 0, end: 3540 },
+        { video: "ekqyaud00ac", label: "أسوأ لحظات الحظ في كامب كورال", start: 0, end: 3540 },
+        { video: "Z39216jmxrU", label: "سبونج بوب وشفيق في قاع الهامور، الجزء الأول", start: 0, end: 3540 },
+        { video: "Z39216jmxrU", label: "سبونج بوب وشفيق في قاع الهامور، الجزء الثاني", start: 3540, end: 7080 },
+        { video: "Z39216jmxrU", label: "سبونج بوب وشفيق في قاع الهامور، الجزء الثالث", start: 7080, end: 10620 },
+        { video: "Z39216jmxrU", label: "سبونج بوب وشفيق في قاع الهامور، الجزء الرابع", start: 10620, end: 14160 },
+        { video: "axsS5I_q5XY", label: "سكويدوارد منزعج", start: 0, end: 3540 },
+        { video: "vovJWegeDxY", label: "أكثر لحظات سبونج بوب مضحكةً مع باتريك", start: 0, end: 3540 },
+        { video: "a_qMPsS3Ilk", label: "سبونج بوب يطبخ سلطع برجر", start: 0, end: 3540 },
+        { video: "sVvgAJMjQ6w", label: "أفضل لحظات شفيق مع سلطع برجر، الجزء الأول", start: 0, end: 3540 },
+        { video: "sVvgAJMjQ6w", label: "أفضل لحظات شفيق مع سلطع برجر، الجزء الثاني", start: 3540, end: 7080 },
+        { video: "PWuf9LEctJ0", label: "أفضل لحظات سبونج بوب في كامب كورال", start: 0, end: 3540 },
+        { video: "jZCuksPL9F0", label: "سبونج بوب وبسيط كجيران مزعجين", start: 0, end: 3540 },
+        { video: "Iao5Zdn_Jlg", label: "أذكى لحظات بسيط", start: 0, end: 3540 },
+        { video: "CqaIXZsqUFk", label: "كوارث سبونج بوب في مدرسة القيادة", start: 0, end: 3540 },
+        { video: "1tGpnrAKQQE", label: "أقوى المخيمين في مخيم كورايل", start: 0, end: 3540 },
+        { video: "VAt1HpWdSHI", label: "سبونج بوب في أكوان بديلة", start: 0, end: 3540 },
+        { video: "zrBcoh09ja8", label: "كارين عبر السنين", start: 0, end: 3540 },
+        { video: "ti0WLa7uyZg", label: "أكثر لحظات سبونج بوب بطولية", start: 0, end: 3540 },
+        { video: "YyxYTgpdRUY", label: "تجديدات المنازل الفاشلة مع سبونج بوب", start: 0, end: 3540 },
+        { video: "Mi7cBmXbEmE", label: "بلانكتون يثير الشغب في كامب كورال", start: 0, end: 3540 },
+        { video: "2IfxMhR4NnY", label: "أغرب لحظات برنامج بسيط نجم", start: 0, end: 3540 },
+        { video: "CC0qccxjp6A", label: "أفضل لحظات باتريك في الموسم الثاني", start: 0, end: 3540 },
+        { video: "1epf12qasvY", label: "مغامرات سبونج بوب خارج بيكيني بوتوم", start: 0, end: 3540 },
+        { video: "4CFqbouWsw0", label: "مرح سبونج بوب تحت الشمس في كامب كورال", start: 0, end: 3540 },
+        { video: "Md7tIPQnVPM", label: "أكثر مغامرات سبونج بوب الصيفية إضحاكًا", start: 0, end: 3540 },
+        { video: "pGyPZUGrRDw", label: "مواقف انقلبت رأسًا على عقب في كامب كورال", start: 0, end: 3540 },
+      ],
+      anchor: { date: ANCHOR, episode: 0 },
+    },
+    {
+      id: "loud",
+      name: "منزل لاود",
+      from: "نيكلوديون العربية",
+      // a provisional face: an episode's thumbnail and its first seconds
+      face: { poster: "-JhGiBHUegg", clip: { video: "-JhGiBHUegg", start: 30 } },
+      episodes: [
+        { video: "-JhGiBHUegg", label: "عائلة لاود الأسطورية", start: 0, end: 3540 },
+        { video: "9ViHRCcYezQ", label: "عائلة لاود تحلّ مشاكل كبيرة، الجزء الأول", start: 0, end: 3540 },
+        { video: "9ViHRCcYezQ", label: "عائلة لاود تحلّ مشاكل كبيرة، الجزء الثاني", start: 3540, end: 7080 },
+        { video: "zke1nLA0n80", label: "أكثر لحظات منزل لاود فوضى", start: 0, end: 3540 },
+        { video: "KSKNw432SsA", label: "المنافسات الملحمية في المدرسة", start: 0, end: 3540 },
+        { video: "3b4ARolCK34", label: "أفضل لحظات منزل لاود", start: 0, end: 3540 },
+        { video: "w5d4NmclWlA", label: "عائلة لاود أقوى معًا", start: 0, end: 3540 },
+        { video: "1Q422k_HnwY", label: "أضحك لحظات منزل لاود", start: 0, end: 3540 },
+        { video: "LhETzUnGrGo", label: "أحدث وأروع لحظات منزل لاود", start: 0, end: 3540 },
+        { video: "us_pWGgv3Ig", label: "أكثر لحظات عائلة لاود جنونًا، الجزء الأول", start: 0, end: 3540 },
+        { video: "us_pWGgv3Ig", label: "أكثر لحظات عائلة لاود جنونًا، الجزء الثاني", start: 3540, end: 7080 },
+        { video: "QHH_edfnSLs", label: "مغامرات في الهواء الطلق", start: 0, end: 3540 },
+        { video: "ZlfiBEZJPgE", label: "أطرف إخفاقات عائلة لاود", start: 0, end: 3540 },
+        { video: "cx2vsiXe6qs", label: "المرح في الهواء الطلق مع عائلة لاود", start: 0, end: 3540 },
+        { video: "Du7MICQgDPI", label: "أفضل لحظات الصيف مع عائلة لاود", start: 0, end: 3540 },
+        { video: "9SqSeua1JbY", label: "أسوأ قرارات عائلة لاود", start: 0, end: 3540 },
+        { video: "j-vOu7LzKpk", label: "لا مسؤولية عائلة لاود، الجزء الأول", start: 0, end: 3540 },
+        { video: "j-vOu7LzKpk", label: "لا مسؤولية عائلة لاود، الجزء الثاني", start: 3540, end: 7080 },
+        { video: "Wmti7DwTB90", label: "الفوضى والانهيارات في منزل لاود", start: 0, end: 3540 },
+        { video: "OP2UGEiqdHc", label: "ليلي لاود تسيطر", start: 0, end: 3540 },
+      ],
+      anchor: { date: ANCHOR, episode: 0 },
+    },
   ],
 
   week: [
-    ...on(
-      EVERY_DAY,
-      STARTS.flatMap((start, b) => block(start, [...BLOCK, ...HALF_HOUR[b]])),
-    ),
+    ...on(EVERY_DAY, DAY),
     // the classics have two episodes each, so each airs twice a week
     ...on([1, 5], [["17:15", "sally"]]),
     ...on([2, 6], [["17:15", "remi"]]),
@@ -400,6 +570,7 @@ export const SCHEDULE: Schedule = {
   promos: [
     { show: "sally", kick: "مسلسل الأسبوع", days: "كل اثنين وجمعة", at: "الساعة 17:15", star: true },
     { show: "woody", kick: "موعدكم مع", days: "كل يوم", at: "الساعة 18:25" },
+    { show: "spongebob", kick: "ساعة كاملة مع", days: "كل يوم", at: "الساعة 19:00" },
   ],
 
   hours: [{ days: EVERY_DAY, from: "08:00", to: "23:00" }],
