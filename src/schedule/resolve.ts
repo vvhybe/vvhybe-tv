@@ -118,8 +118,9 @@ const fitting = (shows: Show[], room: number) =>
 
 /**
  * The short that plays after `last` (a slot's episode, or a short before it in its gap), the same on every television:
- * of the shows either side of the gap, or failing them of the shows on within three hours of it that day, the longest
- * short that fits (those within half a minute of it taking turns, day by day), so what is left of the gap is a moment.
+ * of the show that just aired, so its half hour stays its own, then of the next slot's show, or failing them of the
+ * shows on within three hours of it that day, the longest short that fits (those within half a minute of it taking
+ * turns, day by day), so what is left of the gap is a moment.
  * One the day hasn't `aired` yet if one fits. None in what is left of a gap when that is a minute and a half or less,
  * and none once the day's last slot is over.
  */
@@ -133,7 +134,7 @@ function shortAfter(s: Schedule, last: Airing, aired: ReadonlySet<string>): Airi
   const nearby = s.week
     .filter((x) => x.day === dowOf(day) && Math.abs(slotStart(day, x) - from) <= NEARBY_MS)
     .map((x) => showOf(s, x.show));
-  const pools = [fitting([last.show, next.show], room), fitting(nearby, room)];
+  const pools = [fitting([last.show], room), fitting([next.show], room), fitting(nearby, room)];
   const fresh = pools.map((pool) => pool.filter((f) => !aired.has(f.episode.video)));
   const fits = [...fresh, ...pools].find((pool) => pool.length);
   if (!fits) return null;

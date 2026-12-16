@@ -207,6 +207,18 @@ describe("a gap between slots", () => {
     expect(phaseAt(withC(S, [ep("c1", 200)]), at(0, "16:24")).airing?.episode.video).toBe("c1");
   });
 
+  it("fills the rest of a show's half hour with its own shorts first, then the next show's", () => {
+    const S3: Schedule = {
+      ...S,
+      shows: S.shows.map((show) =>
+        show.id === "a" ? { ...show, shorts: [ep("x1", 100)] } : { ...show, shorts: [ep("y1", 200)] },
+      ),
+    };
+    const own = phaseAt(S3, at(0, "16:24")).airing!;
+    expect(own.episode.video).toBe("x1");
+    expect(phaseAt(S3, endOf(own) + 5000).airing?.episode.video).toBe("y1");
+  });
+
   it("prefers the shows either side of the gap", () => {
     expect(phaseAt(withC(S2, [ep("c1", 300)]), at(0, "16:24")).airing?.episode.video).toBe("s1");
   });
