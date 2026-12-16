@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BreakLayer, type BreakView } from "../break/BreakLayer";
 import { createClock, fetchTime, keepInSync } from "../clock/clock";
+import { keepAwake } from "../tv/awake";
 import { SCHEDULE } from "../content/schedule";
 import { ClipPlayer } from "../player/clip";
 import { EpisodePlayer } from "../player/episode";
@@ -71,6 +72,7 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
     let stage: Stage | null = null;
     let bug: Bug | null = null;
     let stopSync = () => {};
+    let stopAwake: (() => void) | null = null;
     let onKey: (e: KeyboardEvent) => void = () => {};
     const host = playerHost.current!;
     const layer = stageLayer.current!;
@@ -100,7 +102,10 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
         online: () => navigator.onLine,
         back: () => history.back(),
       });
-      onKey = (e) => director.key(e);
+      onKey = (e) => {
+        stopAwake ??= keepAwake(); // switched on: it stays awake like a television
+        director.key(e);
+      };
       addEventListener("keydown", onKey);
 
       const born = performance.now();
@@ -129,6 +134,7 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
       cancelAnimationFrame(raf);
       removeEventListener("keydown", onKey);
       stopSync();
+      stopAwake?.();
       stage?.dispose();
       bug?.dispose();
       host.replaceChildren();

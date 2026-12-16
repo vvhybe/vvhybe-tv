@@ -66,3 +66,28 @@ test("switched on before a slot, it tunes in, plays, and breaks at the episode's
   expect(seen.find((s) => s.t >= from - 1.44 + 44.5)?.shown).toBe(true);
   expect(await place(page)).toEqual([96, 84, 1728, 972]);
 });
+
+test("from the gap before a slot, it tunes in on time", async ({ page }) => {
+  test.setTimeout(120_000);
+  const TUE = Date.UTC(2026, 11, 15);
+  const calimero = airing(SCHEDULE, TUE + (21 * 60 + 5) * 60_000 + 1000)!; // Tuesday 21:05, after Woody's 20:55
+  await page.route("https://www.youtube.com/iframe_api", (r) =>
+    r.fulfill({ path: "tests/e2e/fake-youtube.js", contentType: "text/javascript" }),
+  );
+  await page.route("https://i.ytimg.com/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: PICTURE }));
+  const browserFrom = Date.parse("2031-03-03T03:03:00Z");
+  await page.clock.install({ time: browserFrom });
+  await page.route("**/api/time", async (r) => {
+    const browserNow = await page.evaluate(() => Date.now());
+    await r.fulfill({ json: { utc: calimero.start - 60_000 + (browserNow - browserFrom), offset: 0 } });
+  });
+  await page.goto("/?tier=flat");
+  await page.locator("body[data-ready]").waitFor();
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+  await page.keyboard.press("Enter");
+  await page.clock.runFor(2000);
+  await expect(page.locator('[data-say="next"][data-on] [data-hand]')).toHaveText("كاليميرو");
+  await page.clock.runFor(60_000 + 6000); // past 21:05 and its signal
+  await expect(page.locator("[data-player]")).toBeVisible();
+  await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
+});

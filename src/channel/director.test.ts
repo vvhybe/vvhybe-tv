@@ -10,7 +10,7 @@ const at = (phase: Phase) => sally.start + sally.plan.find((p) => p.phase === ph
 const VIDEO = sally.episode.video;
 
 /** A television, faked to the edges: the clock, the player (whose start an ad can hold back), the screen. */
-function tv(start: number, { ad = 0, scale = 1 } = {}) {
+function tv(start: number, { ad = 0, scale = 1, refused = 0 } = {}) {
   let now = start;
   const log: { scene: Scene; at: number }[] = [];
   const calls: unknown[][] = [];
@@ -31,6 +31,7 @@ function tv(start: number, { ad = 0, scale = 1 } = {}) {
     play: () => {
       if (!ep.visible) return false;
       calls.push(["play"]);
+      if (refused-- > 0) return true; // asked, but it stays where it was
       ep.since = now + (ep.played ? 0 : ad); // an ad holds back only its first start
       ep.played = true;
       ep.state = 1;
@@ -152,6 +153,15 @@ describe("the director", () => {
     expect(t.log.map((x) => x.scene)).toContain("gap");
     expect(t.log.at(-1)?.scene).toBe("asleep");
     expect(t.sceneAt("asleep")! - close).toBeLessThanOrEqual(1000);
+  });
+
+  it("an episode that doesn't start playing is asked again, until it plays", () => {
+    const t = tv(at("signal"), { refused: 2 });
+    t.run(4000 + 8000);
+    expect(t.log.map((x) => x.scene)).toContain("onair");
+    expect(t.named("play").length).toBeGreaterThanOrEqual(3);
+    const ep = t.named("cue").at(-1)!;
+    expect(ep[1]).toBe(VIDEO);
   });
 
   it("idents follow the schedule's choice, with their sound", () => {

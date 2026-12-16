@@ -59,6 +59,9 @@ export type DirectorDeps = {
 /** An episode that can't play: removed, not embeddable, or blocked here. */
 const UNPLAYABLE = new Set([100, 101, 150]);
 const FAILED_SIGNAL_S = 5;
+/** How long a shown episode may stand still (paused, cued, refused its autoplay) before it is asked to play again. */
+const STALL_S = 3;
+const RUNNING: ReadonlySet<number> = new Set([STATE.PLAYING, STATE.BUFFERING, STATE.ENDED]);
 const CREDITS_MOVE_S = 0.9;
 /** the gap's view: the break held where its first card is open, the name written, before its clip */
 const GAP_T = WRITE.next[1] + 0.01;
@@ -100,6 +103,7 @@ export function createDirector(d: DirectorDeps) {
   let breakDone = false;
   let failedAt: number | null = null;
   let identName: Ident = "drop";
+  let askedAt = 0; // when the episode was last asked to play
 
   const enter = (s: Scene, at: number) => {
     scene = s;
@@ -203,6 +207,13 @@ export function createDirector(d: DirectorDeps) {
       d.episode.play();
       enter(v >= pts.nextAt ? "next" : "onair", now);
     } else if (scene === "next" && v >= pts.creditsAt) enter("credits", now);
+    // a television keeps playing: an episode that stands still on screen is asked again
+    if ((scene === "onair" || scene === "next" || scene === "credits") && !RUNNING.has(d.episode.state())) {
+      if (now - askedAt >= STALL_S * 1000) {
+        d.episode.play();
+        askedAt = now;
+      }
+    } else askedAt = now;
   }
 
   /** What each scene puts on screen this frame. */

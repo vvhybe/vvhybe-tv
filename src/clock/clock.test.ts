@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createClock, keepInSync, RESYNC_MS } from "./clock";
+import { createClock, JUMP_MS, keepInSync, RESYNC_MS } from "./clock";
 
 // a monotonic counter the test moves, standing in for performance.now()
 const fakePerf = (start = 1000) => {
@@ -88,7 +88,12 @@ describe("keeping in sync", () => {
     vi.useFakeTimers();
     const sync = vi.fn(async () => {});
     const target = new EventTarget();
-    const stop = keepInSync({ sync }, target);
+    const stop = keepInSync({ sync }, target, {
+      page: new EventTarget(),
+      visible: () => true,
+      wall: () => 0,
+      perf: () => 0,
+    });
     vi.advanceTimersByTime(RESYNC_MS);
     expect(sync).toHaveBeenCalledTimes(1);
     target.dispatchEvent(new Event("online"));
@@ -98,5 +103,49 @@ describe("keeping in sync", () => {
     target.dispatchEvent(new Event("online"));
     expect(sync).toHaveBeenCalledTimes(2);
     expect(RESYNC_MS).toBe(5 * 60_000);
+  });
+
+  it("resyncs as soon as the page is seen again", () => {
+    vi.useFakeTimers();
+    const sync = vi.fn(async () => {});
+    const page = new EventTarget();
+    let visible = false;
+    const stop = keepInSync({ sync }, new EventTarget(), {
+      page,
+      visible: () => visible,
+      wall: () => 0,
+      perf: () => 0,
+    });
+    page.dispatchEvent(new Event("visibilitychange")); // hidden: nothing to do
+    expect(sync).toHaveBeenCalledTimes(0);
+    visible = true;
+    page.dispatchEvent(new Event("visibilitychange"));
+    expect(sync).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("resyncs when the wall clock jumps past the counter, as after the computer slept", () => {
+    vi.useFakeTimers();
+    const sync = vi.fn(async () => {});
+    let wall = 0;
+    let perf = 0;
+    const stop = keepInSync({ sync }, new EventTarget(), {
+      page: new EventTarget(),
+      visible: () => true,
+      wall: () => wall,
+      perf: () => perf,
+    });
+    for (let i = 0; i < 5; i++) {
+      wall += 1000;
+      perf += 1000;
+      vi.advanceTimersByTime(1000);
+    }
+    expect(sync).toHaveBeenCalledTimes(0); // both run together: no jump
+    wall += 12 * 60_000; // twelve minutes asleep, which the counter never saw
+    perf += 1000;
+    vi.advanceTimersByTime(1000);
+    expect(sync).toHaveBeenCalledTimes(1);
+    expect(JUMP_MS).toBeLessThanOrEqual(2000);
+    stop();
   });
 });
