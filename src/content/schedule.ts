@@ -35,7 +35,7 @@ const MIDDAY: [time: string, show: string][] = [
   ["13:45", "calimero"],
   ["14:00", "loud"],
   ["15:00", "daltons"],
-  ["15:30", "oggy"],
+  ["15:30", "cn"],
   ["16:00", "shaun"],
   ["16:30", "tomjerry"],
 ];
@@ -902,6 +902,24 @@ export const SCHEDULE: Schedule = {
         { video: "_X-N947rGCk", label: "الصيف في الغابة، الجزء الأول", start: 0, end: 1740 },
         { video: "_X-N947rGCk", label: "الصيف في الغابة، الجزء الثاني", start: 1740, end: 3480 },
         { video: "fUXJBSipW3k", label: "رحلة استكشاف في الغابات مع صغار الكاتوري", start: 0, end: 1740 },
+      ],
+      anchor: { date: ANCHOR, episode: 0 },
+    },
+    {
+      id: "cn",
+      name: "كرتون نتورك",
+      from: "كرتون نتورك بالعربية",
+      // its shows' compilations of more than a half hour, a half hour each; a provisional face
+      face: { poster: "2NWyY4mW3Ko", clip: { video: "2NWyY4mW3Ko", start: 60 } },
+      episodes: [
+        { video: "2NWyY4mW3Ko", label: "فلافيلو فلوغز، جميع حلقات الموسم الأول", start: 0, end: 1740 },
+        { video: "_mEfecMEi4o", label: "فلافيلو فلوغز، جميع حلقات الموسم الثاني", start: 0, end: 1740 },
+        { video: "EABpovLE4Uk", label: "فلافيلو فلوغز، جميع حلقات الموسم الثالث", start: 0, end: 1740 },
+        { video: "wjD3a6n0DGE", label: "فلافيلو فلوغز، جميع حلقات الموسم الرابع", start: 0, end: 1740 },
+        { video: "Hf5RfIVRreI", label: "فلافيلو فلوغز، جميع حلقات الموسم الخامس", start: 0, end: 1740 },
+        { video: "PlTETP64bfY", label: "العرض العادي، من هما ماسل مان وسكيبس؟", start: 0, end: 1740 },
+        { video: "_WhY3oUYjhc", label: "العرض العادي، ريجبي: بوريتو وفوضى عارمة", start: 0, end: 1740 },
+        { video: "617KKg-azus", label: "كريغ من الجدول، الحلقة الأولى والأخيرة من الموسم الخامس", start: 0, end: 1740 },
       ],
       anchor: { date: ANCHOR, episode: 0 },
     },
