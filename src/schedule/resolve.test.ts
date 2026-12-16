@@ -172,12 +172,27 @@ describe("a gap between slots", () => {
     expect([monday, tuesday].sort()).toEqual(["s1", "s4"]);
   });
 
+  it("fills a long gap with shorts one after another, till what's left is a moment", () => {
+    const S3 = withShorts(ep("s1", 240), ep("s4", 100));
+    const first = phaseAt(S3, at(0, "16:24")).airing!;
+    expect(first.episode.video).toBe("s1");
+    const second = phaseAt(S3, endOf(first) + 5000).airing!;
+    expect(second.episode.video).toBe("s4");
+    expect(second.start).toBe(endOf(first));
+    expect(at(0, "16:30") - endOf(second)).toBeGreaterThanOrEqual(20_000);
+  });
+
   it("doesn't air a short twice in a day while another fits", () => {
-    const S3 = withShorts(ep("s2", 150), ep("s5", 140)); // both fit the gaps after 16:00 and after 16:30
+    const S3 = withShorts(ep("s2", 150), ep("s5", 140), ep("s6", 145));
     for (const day of [0, 1]) {
-      const first = phaseAt(S3, at(day, "16:24")).airing?.episode.video;
-      const second = phaseAt(S3, at(day, "16:37")).airing?.episode.video;
-      expect([first, second].sort()).toEqual(["s2", "s5"]);
+      const aired = new Map<number, string>(); // each short's start, and what it was
+      for (let t = at(day, "16:00"); t < at(day, "17:10"); t += 5000) {
+        const a = phaseAt(S3, t).airing;
+        if (a && a.show.shorts?.includes(a.episode as never) === false && a.episode.video.startsWith("s"))
+          aired.set(a.start, a.episode.video);
+      }
+      expect(aired.size).toBe(3);
+      expect(new Set(aired.values()).size).toBe(3);
     }
   });
 

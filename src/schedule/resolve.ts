@@ -117,10 +117,11 @@ const fitting = (shows: Show[], room: number) =>
     .filter(({ episode }) => lengthOf(episode) + SHORT_EXTRA_S <= room - LEAVE_S);
 
 /**
- * The short that fills the gap after `last`, the same on every television: of the shows either side of the gap, or
- * failing them of the shows on within three hours of it that day, the longest short that fits (those within half a
- * minute of it taking turns, day by day), so what is left of the gap is a moment. One the day hasn't `aired` yet if one
- * fits. None in a gap of a minute and a half or less, and none once the day's last slot is over.
+ * The short that plays after `last` (a slot's episode, or a short before it in its gap), the same on every television:
+ * of the shows either side of the gap, or failing them of the shows on within three hours of it that day, the longest
+ * short that fits (those within half a minute of it taking turns, day by day), so what is left of the gap is a moment.
+ * One the day hasn't `aired` yet if one fits. None in what is left of a gap when that is a minute and a half or less,
+ * and none once the day's last slot is over.
  */
 function shortAfter(s: Schedule, last: Airing, aired: ReadonlySet<string>): Airing | null {
   const from = endOf(last);
@@ -165,10 +166,15 @@ function shortsOf(s: Schedule, day: number): Airing[] {
   const shorts: Airing[] = [];
   const aired = new Set<string>();
   for (const slot of sorted(s).filter((x) => x.day === dowOf(day))) {
-    const short = shortAfter(s, airingOf(s, slot, slotStart(day, slot)), aired);
-    if (!short) continue;
-    shorts.push(short);
-    aired.add(short.episode.video);
+    // short after short, till what is left of the gap is too little for one
+    for (
+      let last = airingOf(s, slot, slotStart(day, slot)), short;
+      (short = shortAfter(s, last, aired));
+      last = short
+    ) {
+      shorts.push(short);
+      aired.add(short.episode.video);
+    }
   }
   memo.set(day, shorts);
   return shorts;
@@ -176,11 +182,12 @@ function shortsOf(s: Schedule, day: number): Airing[] {
 
 // what is on at `at`, a slot's episode or a gap's short, and the last thing that was
 function onAt(s: Schedule, at: number): { on: Airing | null; last: Airing | null } {
-  const last = latest(s, at);
+  let last = latest(s, at);
   if (!last || at < endOf(last)) return { on: last, last };
-  const short = shortsOf(s, dayOf(last.start)).find((x) => x.start === endOf(last));
-  if (!short) return { on: null, last };
-  return at < endOf(short) ? { on: short, last: short } : { on: null, last: short };
+  const shorts = shortsOf(s, dayOf(last.start));
+  for (let short; (short = shorts.find((x) => x.start === endOf(last!))); last = short)
+    if (at < endOf(short)) return { on: short, last: short };
+  return { on: null, last };
 }
 
 export function airing(s: Schedule, at: number): Airing | null {
