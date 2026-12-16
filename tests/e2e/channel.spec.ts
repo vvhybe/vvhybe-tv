@@ -88,10 +88,14 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
   expect(await place(page)).toEqual([96, 84, 1728, 972]);
 });
 
-test("from the gap before a slot, it tunes in on time", async ({ page }) => {
+test("a short fills the gap before a slot, and the slot still starts on time", async ({ page }) => {
   test.setTimeout(120_000);
   const TUE = Date.UTC(2026, 11, 15);
   const calimero = airing(SCHEDULE, TUE + (13 * 60 + 45) * 60_000 + 1000)!; // Tuesday 13:45, after Gumball's 13:30
+  let last = calimero.start - 1000;
+  while (!airing(SCHEDULE, last)) last -= 1000;
+  const short = airing(SCHEDULE, last)!; // what airs last before it: a short, in the gap
+  expect(short.show.shorts?.map((x) => x.video)).toContain(short.episode.video);
   await page.route("https://www.youtube.com/iframe_api", (r) =>
     r.fulfill({ path: "tests/e2e/fake-youtube.js", contentType: "text/javascript" }),
   );
@@ -100,15 +104,19 @@ test("from the gap before a slot, it tunes in on time", async ({ page }) => {
   await page.clock.install({ time: browserFrom });
   await page.route("**/api/time", async (r) => {
     const browserNow = await page.evaluate(() => Date.now());
-    await r.fulfill({ json: { utc: calimero.start - 60_000 + (browserNow - browserFrom), offset: 0 } });
+    await r.fulfill({ json: { utc: short.start + 10_000 + (browserNow - browserFrom), offset: 0 } });
   });
   await page.goto("/?tier=flat");
   await page.locator("body[data-ready]").waitFor();
+  const channelNow = async () => short.start + 10_000 + (await page.evaluate(() => Date.now())) - browserFrom;
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
   await page.keyboard.press("Enter");
-  await page.clock.runFor(2000);
+  await page.clock.runFor(4000); // past its signal
+  await expect(page.locator("[data-player]")).toBeVisible(); // the short plays, as the show's
+  await expect(page.locator("[data-band] [data-name]")).toHaveText(short.show.name);
+  await page.clock.runFor(calimero.start - 10_000 - (await channelNow())); // the moment it leaves
   await expect(page.locator('[data-say="next"][data-on] [data-hand]')).toHaveText("كاليميرو");
-  await page.clock.runFor(60_000 + 6000); // past 21:05 and its signal
+  await page.clock.runFor(16_000); // past 13:45 and its signal
   await expect(page.locator("[data-player]")).toBeVisible();
   await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
 });

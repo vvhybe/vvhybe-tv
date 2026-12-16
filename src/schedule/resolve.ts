@@ -60,18 +60,19 @@ export function planOf(ep: Episode, ident: Ident): Airing["plan"] {
 
 /**
  * The schedule with each episode that can't play stood in for by its show's next one that can, wrapping round. Every
- * other airing keeps its episode. A show none of whose episodes can play is left as it is.
+ * other airing keeps its episode. A show none of whose episodes can play is left as it is. Shorts that can't play go.
  */
 export function standIns(s: Schedule, cannot: ReadonlySet<string>): Schedule {
   if (!cannot.size) return s;
   const shows = s.shows.map((show) => {
     const n = show.episodes.length;
+    const shorts = show.shorts?.filter((ep) => !cannot.has(ep.video)); // a gap takes another short
     if (!show.episodes.some((ep) => cannot.has(ep.video)) || show.episodes.every((ep) => cannot.has(ep.video)))
-      return show;
+      return shorts ? { ...show, shorts } : show;
     const next = (i: number) => {
       for (let k = 1; ; k++) if (!cannot.has(show.episodes[(i + k) % n].video)) return show.episodes[(i + k) % n];
     };
-    return { ...show, episodes: show.episodes.map((ep, i) => (cannot.has(ep.video) ? next(i) : ep)) };
+    return { ...show, shorts, episodes: show.episodes.map((ep, i) => (cannot.has(ep.video) ? next(i) : ep)) };
   });
   return { ...s, shows };
 }
@@ -95,9 +96,92 @@ function latest(s: Schedule, at: number): Airing | null {
 
 const endOf = (a: Airing) => a.start + a.plan[a.plan.length - 1].to * 1000;
 
+/** A gap longer than this gets a short (see shortAfter). */
+export const FILL_OVER_S = 90;
+/** What a short leaves of its gap, at least: the next slot's card, a moment before the slot starts. */
+const LEAVE_S = 20;
+/** A short's time beyond its clip: its signal and the longest ident. */
+const SHORT_EXTRA_S = SIGNAL_S + Math.max(...Object.values(IDENT_S));
+const lengthOf = (ep: Episode) => ep.end - ep.start;
+
+/** How far from a gap a show may air and lend it a short, when the shows either side have none: its part of the day. */
+const NEARBY_MS = 3 * 3600_000;
+
+// the shorts of `shows` that fit `room` seconds
+const fitting = (shows: Show[], room: number) =>
+  [...new Set(shows)]
+    .flatMap((show) => (show.shorts ?? []).map((episode, index) => ({ show, episode, index })))
+    .filter(({ episode }) => lengthOf(episode) + SHORT_EXTRA_S <= room - LEAVE_S);
+
+/**
+ * The short that fills the gap after `last`, the same on every television: of the shows either side of the gap, or
+ * failing them of the shows on within three hours of it that day, the longest short that fits (those within half a
+ * minute of it taking turns, day by day), so what is left of the gap is a moment. One the day hasn't `aired` yet if one
+ * fits. None in a gap of a minute and a half or less, and none once the day's last slot is over.
+ */
+function shortAfter(s: Schedule, last: Airing, aired: ReadonlySet<string>): Airing | null {
+  const from = endOf(last);
+  const [next] = upcoming(s, from, 1);
+  const day = dayOf(from);
+  if (!next || dayOf(next.start) !== day || !inHours(s, from)) return null;
+  const room = (next.start - from) / 1000;
+  if (room <= FILL_OVER_S) return null;
+  const nearby = s.week
+    .filter((x) => x.day === dowOf(day) && Math.abs(slotStart(day, x) - from) <= NEARBY_MS)
+    .map((x) => showOf(s, x.show));
+  const pools = [fitting([last.show, next.show], room), fitting(nearby, room)];
+  const fresh = pools.map((pool) => pool.filter((f) => !aired.has(f.episode.video)));
+  const fits = [...fresh, ...pools].find((pool) => pool.length);
+  if (!fits) return null;
+  const longest = Math.max(...fits.map((f) => lengthOf(f.episode)));
+  const turns = fits.filter((f) => lengthOf(f.episode) >= longest - 30);
+  const pick = turns[day % turns.length];
+  const episode = { ...pick.episode, credits: pick.episode.credits ?? pick.episode.end }; // a short has no credits
+  const slot: Slot = {
+    day: dowOf(day) as Day,
+    time: new Date(from).toISOString().slice(11, 16),
+    show: pick.show.id,
+  };
+  return {
+    slot,
+    show: pick.show,
+    episode,
+    index: pick.index,
+    start: from,
+    plan: planOf(episode, identAt(s, slot, from)),
+  };
+}
+
+// a day's shorts, worked out once for each schedule: its gaps in order, each filled knowing what the day has aired
+const shortsByDay = new WeakMap<Schedule, Map<number, Airing[]>>();
+function shortsOf(s: Schedule, day: number): Airing[] {
+  const memo = shortsByDay.get(s) ?? new Map<number, Airing[]>();
+  shortsByDay.set(s, memo);
+  const known = memo.get(day);
+  if (known) return known;
+  const shorts: Airing[] = [];
+  const aired = new Set<string>();
+  for (const slot of sorted(s).filter((x) => x.day === dowOf(day))) {
+    const short = shortAfter(s, airingOf(s, slot, slotStart(day, slot)), aired);
+    if (!short) continue;
+    shorts.push(short);
+    aired.add(short.episode.video);
+  }
+  memo.set(day, shorts);
+  return shorts;
+}
+
+// what is on at `at`, a slot's episode or a gap's short, and the last thing that was
+function onAt(s: Schedule, at: number): { on: Airing | null; last: Airing | null } {
+  const last = latest(s, at);
+  if (!last || at < endOf(last)) return { on: last, last };
+  const short = shortsOf(s, dayOf(last.start)).find((x) => x.start === endOf(last));
+  if (!short) return { on: null, last };
+  return at < endOf(short) ? { on: short, last: short } : { on: null, last: short };
+}
+
 export function airing(s: Schedule, at: number): Airing | null {
-  const a = latest(s, at);
-  return a && at < endOf(a) ? a : null;
+  return onAt(s, at).on;
 }
 
 const inHours = (s: Schedule, at: number) => {
@@ -106,13 +190,13 @@ const inHours = (s: Schedule, at: number) => {
 };
 
 export function phaseAt(s: Schedule, at: number): { phase: Phase; t: number; airing: Airing | null; videoAt?: number } {
-  const last = latest(s, at);
-  if (last && at < endOf(last)) {
-    const sec = (at - last.start) / 1000;
-    const i = last.plan.findIndex((p) => sec < p.to);
-    const step = last.plan[i];
+  const { on, last } = onAt(s, at);
+  if (on) {
+    const sec = (at - on.start) / 1000;
+    const i = on.plan.findIndex((p) => sec < p.to);
+    const step = on.plan[i];
     const t = sec - step.from;
-    return { phase: step.phase, t, airing: last, videoAt: videoAt(last, i, t) };
+    return { phase: step.phase, t, airing: on, videoAt: videoAt(on, i, t) };
   }
   const phase = inHours(s, at) ? "gap" : "asleep";
   return { phase, t: phase === "gap" && last ? (at - endOf(last)) / 1000 : 0, airing: null };

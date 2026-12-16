@@ -40,6 +40,12 @@ describe("the static check", () => {
     expect(fails(checkStatic(s, NOW))).toHaveLength(1);
   });
 
+  it("fails a short without a label, as it fails an episode", () => {
+    const s = base();
+    s.shows[1] = { ...s.shows[1], shorts: [{ ...ep("bs", 200), label: " " }] };
+    expect(fails(checkStatic(s, NOW))).toEqual([expect.objectContaining({ where: expect.stringMatching(/bs/) })]);
+  });
+
   it("fails a slot that runs into the next", () => {
     const s = base();
     s.week[1].time = "16:20"; // a 22-minute episode from 16:00
@@ -122,6 +128,12 @@ describe("the video check", () => {
     const p = checkVideos(one(), v);
     expect(fails(p)).toHaveLength(1);
     expect(p[0].where).toMatch(/a1/);
+  });
+
+  it("fails a short YouTube won't play here, as it fails an episode", () => {
+    const s = { ...one(), shows: [{ ...show("a"), shorts: [ep("as", 200)] }] };
+    const v = [...all(), { ...ok("as"), embeddable: false }];
+    expect(fails(checkVideos(s, v))).toEqual([expect.objectContaining({ where: expect.stringMatching(/as/) })]);
   });
 
   it("fails a clip whose five seconds fall past its end, and a video YouTube no longer has", () => {

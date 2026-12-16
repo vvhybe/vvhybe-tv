@@ -148,6 +148,17 @@ describe("the director", () => {
     expect(from as number).toBeGreaterThan(60); // joined a minute and more into the slot, as the clock has it
   });
 
+  it("in the ident before a gap's short, readies the short, not the slot after it", () => {
+    const gumball = airing(SCHEDULE, MON + (13 * 60 + 30) * 60_000 + 1000)!; // Monday 13:30
+    const ident = gumball.plan.at(-1)!;
+    const short = airing(SCHEDULE, gumball.start + ident.to * 1000)!;
+    expect(short.show.shorts?.map((x) => x.video)).toContain(short.episode.video);
+    const t = tv(gumball.start + ident.from * 1000 - 2000);
+    t.run(3000);
+    expect(t.log.at(-1)?.scene).toBe("ident");
+    expect(t.named("cue").at(-1)![1]).toBe(short.episode.video);
+  });
+
   it("an episode refused the moment it's asked to play goes to its stand-in, never on air", () => {
     const t = tv(at("signal"), { failing: new Set([VIDEO]) });
     t.run(4000 + 10_000);

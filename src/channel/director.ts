@@ -155,9 +155,9 @@ export function createDirector(d: DirectorDeps) {
     d.episode.hide();
     identName = identFor(schedule, a!);
     if (t < 0.5) d.sound.ident(identName);
-    // the next slot's episode, cued and hidden, so it is ready when its signal ends
+    // what airs next, a gap's short or the next slot's episode, cued and hidden, so it is ready when its signal ends
     const [next] = upcoming(schedule, now, 1);
-    const coming = next && airing(schedule, next.start);
+    const coming = airing(schedule, a!.start + a!.plan.at(-1)!.to * 1000) ?? (next && airing(schedule, next.start));
     if (coming) cue(coming.episode.video, coming.episode.start);
     enter("ident", now - t * 1000);
   }

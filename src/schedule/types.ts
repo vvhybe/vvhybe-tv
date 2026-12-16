@@ -16,6 +16,8 @@ export type Show = {
   from: string; // the channel it comes from, in «من قناة … على يوتيوب»
   face: { poster: string; clip: { video: string; start: number } };
   episodes: Episode[];
+  /** clips of a minute or a few, to fill a gap between slots near the show's own (see resolve's shortAfter) */
+  shorts?: Episode[];
   anchor: { date: string; episode: number }; // its nth airing on or after date plays episode + n
 };
 
@@ -38,7 +40,7 @@ export type Airing = {
   slot: Slot;
   show: Show;
   episode: Episode;
-  index: number;
+  index: number; // of the episode in the show's episodes, or, for a gap's short, in its shorts
   start: number; // ms of channel time
   plan: { phase: Phase; from: number; to: number }[]; // seconds from start
 };

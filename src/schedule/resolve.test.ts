@@ -130,3 +130,69 @@ describe("episodes that can't play", () => {
     expect(airing(standIns(S, new Set(["b0"])), at(0, "16:30", 5))!.episode.video).toBe("b0");
   });
 });
+
+describe("a gap between slots", () => {
+  // b's shorts: two that fit the seven minutes after a's 16:00 airing, one that fits nothing
+  const withShorts = (...shorts: ReturnType<typeof ep>[]): Schedule => ({
+    ...S,
+    shows: S.shows.map((show) => (show.id === "b" ? { ...show, shorts } : show)),
+  });
+  const S2 = withShorts(ep("s1", 240, "مقطع"), ep("s2", 150, "مقطع"), ep("s3", 600, "مقطع"));
+  const endOf = (a: { start: number; plan: { to: number }[] }) => a.start + a.plan.at(-1)!.to * 1000;
+
+  it("over a minute and a half, plays the longest short that fits, of the shows either side of it", () => {
+    const ph = phaseAt(S2, at(0, "16:24"));
+    expect(ph.airing?.show.id).toBe("b");
+    expect(ph.airing?.episode.video).toBe("s1");
+    expect(airing(S2, at(0, "16:24"))).toEqual(ph.airing); // the same short, whoever asks
+  });
+
+  it("leaves the next slot's card a moment before it starts", () => {
+    const short = phaseAt(S2, at(0, "16:24")).airing!;
+    expect(at(0, "16:30") - endOf(short)).toBeGreaterThanOrEqual(20_000);
+    expect(phaseAt(S2, at(0, "16:30") - 10_000).phase).toBe("gap");
+  });
+
+  it("stays a gap when no short fits", () => {
+    expect(phaseAt(withShorts(ep("s3", 600)), at(0, "16:24")).phase).toBe("gap");
+  });
+
+  it("isn't filled once the day's last slot is over", () => {
+    expect(phaseAt(S2, at(0, "17:05")).phase).toBe("gap"); // open till 17:10, the next slot tomorrow
+  });
+
+  it("goes to another short when one can't play", () => {
+    expect(phaseAt(standIns(S2, new Set(["s1"])), at(0, "16:24")).airing?.episode.video).toBe("s2");
+  });
+
+  it("isn't the same short in the same gap two days running, when two take turns", () => {
+    const S3 = withShorts(ep("s1", 240), ep("s4", 230));
+    const monday = phaseAt(S3, at(0, "16:24")).airing?.episode.video;
+    const tuesday = phaseAt(S3, at(1, "16:24")).airing?.episode.video;
+    expect([monday, tuesday].sort()).toEqual(["s1", "s4"]);
+  });
+
+  it("doesn't air a short twice in a day while another fits", () => {
+    const S3 = withShorts(ep("s2", 150), ep("s5", 140)); // both fit the gaps after 16:00 and after 16:30
+    for (const day of [0, 1]) {
+      const first = phaseAt(S3, at(day, "16:24")).airing?.episode.video;
+      const second = phaseAt(S3, at(day, "16:37")).airing?.episode.video;
+      expect([first, second].sort()).toEqual(["s2", "s5"]);
+    }
+  });
+
+  // c airs at 17:00, within three hours of the gap after a's 16:00
+  const withC = (s: Schedule, cShorts: ReturnType<typeof ep>[]): Schedule => ({
+    ...s,
+    shows: [...s.shows, { ...S.shows[1], id: "c", name: "جيم", episodes: [ep("c0", 300)], shorts: cShorts }],
+    week: [...s.week, ...[1, 2, 3, 4, 5, 6, 7].map((day) => ({ day: day as 1, time: "17:00", show: "c" }))],
+  });
+
+  it("takes a short of a show on within three hours, when the shows either side have none", () => {
+    expect(phaseAt(withC(S, [ep("c1", 200)]), at(0, "16:24")).airing?.episode.video).toBe("c1");
+  });
+
+  it("prefers the shows either side of the gap", () => {
+    expect(phaseAt(withC(S2, [ep("c1", 300)]), at(0, "16:24")).airing?.episode.video).toBe("s1");
+  });
+});

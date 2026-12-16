@@ -33,8 +33,10 @@ export function checkStatic(s: Schedule, now = Date.now()): Problem[] {
   const shows = new Map(s.shows.map((x) => [x.id, x]));
 
   for (const show of s.shows)
-    show.episodes.forEach((ep, i) => {
-      const where = `${show.id}, episode ${i + 1} (${ep.video})`;
+    [...show.episodes, ...(show.shorts ?? [])].forEach((ep, i) => {
+      const n = show.episodes.length;
+      const where =
+        i < n ? `${show.id}, episode ${i + 1} (${ep.video})` : `${show.id}, short ${i - n + 1} (${ep.video})`;
       const credits = ep.credits ?? ep.end - CREDITS_DEFAULT;
       if (!ep.label.trim()) problems.push(fail(where, "has no label"));
       if (!(ep.start >= 0 && ep.start < ep.end)) problems.push(fail(where, "ends before it starts"));
@@ -93,6 +95,9 @@ function uses(s: Schedule) {
   for (const show of s.shows.filter((x) => onAir.has(x.id))) {
     show.episodes.forEach((ep, i) =>
       out.push({ id: ep.video, where: `${show.id}, episode ${i + 1} (${ep.video})`, kind: "episode", until: ep.end }),
+    );
+    show.shorts?.forEach((ep, i) =>
+      out.push({ id: ep.video, where: `${show.id}, short ${i + 1} (${ep.video})`, kind: "episode", until: ep.end }),
     );
     const { clip, poster } = show.face;
     out.push({ id: clip.video, where: `${show.id}, clip (${clip.video})`, kind: "clip", until: clip.start + CLIP_S });
