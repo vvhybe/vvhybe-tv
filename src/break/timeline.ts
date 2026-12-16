@@ -21,8 +21,8 @@ export const CLIP_S = 5;
 
 /** The one frame every show opens in; the words stand on its right, where an Arabic reader starts. */
 export const FRAME: Rect = [120, 130, 960, 540];
-/** The player on air, under the band. */
-export const ONAIR: Rect = [96, 84, 1728, 972];
+/** The player on air: the whole screen, the band on it. */
+export const ONAIR: Rect = [0, 0, 1920, 1080];
 /** Where the player steps back to as the break starts, and grows back from at its end. */
 export const SMALL: Rect = [560, 200, 800, 450];
 

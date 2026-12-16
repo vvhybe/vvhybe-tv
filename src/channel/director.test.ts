@@ -11,7 +11,10 @@ const VIDEO = sally.episode.video;
 const OTHER = sally.show.episodes.find((e) => e.video !== VIDEO)!.video; // Sally has two
 
 /** A television, faked to the edges: the clock, the player (whose start an ad can hold back), the screen. */
-function tv(start: number, { ad = 0, scale = 1, refused = 0, failing = new Set<string>(), schedule = SCHEDULE } = {}) {
+function tv(
+  start: number,
+  { ad = 0, scale = 1, refused = 0, failing = new Set<string>(), schedule = SCHEDULE, pressed = true } = {},
+) {
   let now = start;
   const log: { scene: Scene; at: number }[] = [];
   const calls: unknown[][] = [];
@@ -48,6 +51,7 @@ function tv(start: number, { ad = 0, scale = 1, refused = 0, failing = new Set<s
     time: () => (ep.since === null ? ep.t : ep.t + Math.max(0, now - ep.since) / 1000),
     state: () => ep.state,
     onError: (cb: (code: number) => void) => (failed = cb),
+    mute: (on: boolean) => calls.push(["mute", on]),
   };
   const screen = new Proxy({} as Screen, {
     get: (_, k: string) =>
@@ -81,7 +85,7 @@ function tv(start: number, { ad = 0, scale = 1, refused = 0, failing = new Set<s
     online: () => online,
     back: () => calls.push(["back"]),
   });
-  d.key({ key: "Enter" } as KeyboardEvent);
+  if (pressed) d.key({ key: "Enter" } as KeyboardEvent);
   d.frame();
   return {
     log,
@@ -94,6 +98,7 @@ function tv(start: number, { ad = 0, scale = 1, refused = 0, failing = new Set<s
       }
     },
     fail: (code: number) => failed(code),
+    press: (key: string) => d.key({ key } as KeyboardEvent),
     setOnline: (v: boolean) => (online = v),
     sceneAt: (s: Scene) => log.find((x) => x.scene === s)?.at,
   };
@@ -146,6 +151,17 @@ describe("the director", () => {
     expect(video).toBe(OTHER);
     expect(t.log.findLast((x) => x.scene === "onair")!.at - failedAt).toBeGreaterThanOrEqual(5000); // after 5 s of signal
     expect(from as number).toBeGreaterThan(60); // joined a minute and more into the slot, as the clock has it
+  });
+
+  it("tunes in by itself, the sound off until the first key turns it on", () => {
+    const t = tv(at("onair") + 60_000, { pressed: false });
+    t.run(4000);
+    expect(t.log.at(-1)?.scene).toBe("onair");
+    expect(t.named("wake")).toEqual([]);
+    t.press("Enter");
+    t.press("Enter");
+    expect(t.named("wake")).toHaveLength(1);
+    expect(t.named("mute")).toEqual([["mute", false]]);
   });
 
   describe("a show with an intro", () => {

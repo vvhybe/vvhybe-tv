@@ -33,6 +33,7 @@ export const WORDS = {
   from: (from: string) => `من قناة ${from} على يوتيوب`,
   // the screens around the channel
   switchedOff: "اضغط على أي زر لتشغيل القناة",
+  soundOff: "اضغط على أي زر لتشغيل الصوت",
   tooSmall: "افتحوا القناة على شاشة أكبر",
   asleep: (time: string, when: When) =>
     `نلتقي ${when === "today" ? "اليوم" : when === "tomorrow" ? "غدًا" : `يوم ${DAYS[when]}`}، الساعة ${time}`,

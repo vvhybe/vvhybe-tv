@@ -9,26 +9,25 @@ describe("the remote", () => {
     for (const k of ["Enter", "a", "ArrowUp", " "]) expect(isBack(key(k))).toBe(false);
   });
 
-  it("switches on at the first key, and afterwards does nothing but go back", () => {
-    const switchOn = vi.fn();
+  it("turns the sound on at the first key, and afterwards does nothing but go back", () => {
+    const wake = vi.fn();
     const back = vi.fn();
-    const press = createRemote({ switchOn, back, mayStart: () => true });
+    const press = createRemote({ wake, back });
     press(key("ArrowDown"));
     press(key("Enter"));
     press(key("a"));
-    expect(switchOn).toHaveBeenCalledTimes(1);
+    expect(wake).toHaveBeenCalledTimes(1);
     expect(back).not.toHaveBeenCalled();
     press(key("GoBack"));
     expect(back).toHaveBeenCalledTimes(1);
   });
 
-  it("goes back even before switching on, and never switches on a screen too small", () => {
-    const switchOn = vi.fn();
+  it("goes back before any other key, without turning the sound on", () => {
+    const wake = vi.fn();
     const back = vi.fn();
-    const press = createRemote({ switchOn, back, mayStart: () => false });
-    press(key("Enter"));
-    expect(switchOn).not.toHaveBeenCalled();
+    const press = createRemote({ wake, back });
     press(key("Escape"));
     expect(back).toHaveBeenCalledTimes(1);
+    expect(wake).not.toHaveBeenCalled();
   });
 });

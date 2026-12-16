@@ -1,10 +1,12 @@
 // The channel: every layer mounted once, the stage, the players, the sound and the clock made, and the director
-// run each frame. Switched off until a key; the first two seconds also tell whether this television can carry the
-// 3D (it drops to the flat drawing under 30 frames a second, or without WebGL).
+// run each frame. It comes on by itself, its sound off until the first key or touch, which also asks for the whole
+// screen (as every later one does, if it was left); the first two seconds also tell whether this television can
+// carry the 3D (it drops to the flat drawing under 30 frames a second, or without WebGL).
 import { useEffect, useRef, useState } from "react";
 import { BreakLayer, type BreakView } from "../break/BreakLayer";
 import { createClock, fetchTime, keepInSync } from "../clock/clock";
 import { keepAwake } from "../tv/awake";
+import { isBack } from "../tv/remote";
 import { SCHEDULE } from "../content/schedule";
 import { ClipPlayer } from "../player/clip";
 import { EpisodePlayer } from "../player/episode";
@@ -20,6 +22,7 @@ import { Band } from "../tv/Band";
 import { EndCredits } from "../tv/EndCredits";
 import { IdentWord } from "../tv/IdentWord";
 import { Signal } from "../tv/Signal";
+import { SoundHint } from "../tv/SoundHint";
 import { SwitchOn } from "../tv/SwitchOn";
 import { Television, useStageScale } from "../tv/Television";
 import { TooSmall } from "../tv/TooSmall";
@@ -27,6 +30,15 @@ import { createDirector } from "./director";
 import { createScreen, type Views } from "./screen";
 
 const MEASURE_S = 2;
+
+// the whole screen, where the browser allows it after a key (older TV browsers name it with a prefix)
+function fullScreen() {
+  const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+  const doc = document as Document & { webkitFullscreenElement?: Element | null };
+  if (doc.fullscreenElement ?? doc.webkitFullscreenElement) return;
+  if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  else el.webkitRequestFullscreen?.();
+}
 
 const webgl = () => {
   try {
@@ -47,6 +59,7 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
   const svg = useRef<SVGSVGElement>(null);
   const stageLayer = useRef<HTMLDivElement>(null);
   const playerHost = useRef<HTMLDivElement>(null);
+  const soundHint = useRef<HTMLParagraphElement>(null);
   // each view hands itself over once, before this component's own effect runs (children's effects run first)
   const [views] = useState(() => ({}) as Views);
   const [take] = useState(() => {
@@ -75,6 +88,7 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
     let stopSync = () => {};
     let stopAwake: (() => void) | null = null;
     let onKey: (e: KeyboardEvent) => void = () => {};
+    let onTouch: () => void = () => {};
     const host = playerHost.current!;
     const layer = stageLayer.current!;
 
@@ -103,11 +117,16 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
         online: () => navigator.onLine,
         back: () => history.back(),
       });
+      stopAwake = keepAwake(); // on: it stays awake like a television
       onKey = (e) => {
-        stopAwake ??= keepAwake(); // switched on: it stays awake like a television
         director.key(e);
+        if (isBack(e)) return;
+        soundHint.current?.setAttribute("data-gone", ""); // the sound is on
+        fullScreen();
       };
+      onTouch = () => onKey({ key: "Unidentified" } as KeyboardEvent); // a click or a touch, as any key
       addEventListener("keydown", onKey);
+      addEventListener("pointerdown", onTouch);
 
       const born = performance.now();
       let frames = 0;
@@ -134,6 +153,7 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
       gone = true;
       cancelAnimationFrame(raf);
       removeEventListener("keydown", onKey);
+      removeEventListener("pointerdown", onTouch);
       stopSync();
       stopAwake?.();
       stage?.dispose();
@@ -162,6 +182,7 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
       <Asleep onView={take.asleep} />
       <SwitchOn onView={take.off} />
       <TooSmall onView={take.tooSmall} />
+      <SoundHint ref={soundHint} />
     </>
   );
 }

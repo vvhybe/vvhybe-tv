@@ -25,7 +25,16 @@ export type MakePlayer = (host: HTMLElement, events: PlayerEvents) => YTPlayerLi
 
 export const STATE = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 } as const;
 export const HOST = "https://www.youtube-nocookie.com";
-export const PLAYER_VARS = { controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0 } as const;
+// muted from the start: before a key, a browser plays a video by itself only without sound
+export const PLAYER_VARS = {
+  controls: 0,
+  disablekb: 1,
+  rel: 0,
+  playsinline: 1,
+  iv_load_policy: 3,
+  fs: 0,
+  mute: 1,
+} as const;
 /** YouTube's smallest player, in real pixels. */
 export const MIN_PX = 200;
 

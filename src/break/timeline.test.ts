@@ -62,7 +62,7 @@ describe("the break's times, on the music's bars", () => {
 
 describe("what never touches a picture or a player", () => {
   it("keeps the corners outside every picture, the player and its small place", () => {
-    for (const rect of [FRAME, SMALL, [96, 84, 1728, 972] as Rect]) {
+    for (const rect of [FRAME, SMALL, [96, 84, 1728, 972] as Rect, ONAIR]) {
       for (const pts of Object.values(cornersOf(rect))) {
         for (let i = 0; i < pts.length - 1; i++) {
           for (let k = 0; k <= 10; k++) {
@@ -119,10 +119,10 @@ describe("what never touches a picture or a player", () => {
     expect(stateAt(45).mark).toBe(false);
   });
 
-  it("brings the player back to its exact on-air place", () => {
-    expect(playerRect(0)).toEqual([96, 84, 1728, 972]);
+  it("brings the player back to its exact on-air place, the whole screen", () => {
+    expect(playerRect(0)).toEqual([0, 0, 1920, 1080]);
     expect(playerRect(1.2)).toEqual(SMALL);
-    expect(playerRect(46.08)).toEqual([96, 84, 1728, 972]);
+    expect(playerRect(46.08)).toEqual([0, 0, 1920, 1080]);
   });
 });
 

@@ -1,6 +1,6 @@
 // A stand-in for YouTube's IFrame API, routed in by the e2e tests for https://www.youtube.com/iframe_api, so the
 // channel can be driven without the network and its players watched. Each player is a plain <div class="yt-fake">
-// in the iframe's place, whose data-state, data-video and data-time say what it is doing. window.ytFake lets a
+// in the iframe's place, whose data-state, data-video, data-time and data-muted say what it is doing. window.ytFake lets a
 // test slow a start down (an ad, a slow network) or fail a video.
 (() => {
   const fake = (window.ytFake = { players: [], adMs: 0, failing: new Set() });
@@ -12,7 +12,7 @@
       this.video = null;
       this.t = 0;
       this.since = null; // performance.now() when it started playing
-      this.muted = false;
+      this.muted = Boolean(opts.playerVars?.mute); // as YouTube's, muted from the start if asked
       this.calls = [];
       this.el = document.createElement("div");
       this.el.className = "yt-fake";
@@ -25,7 +25,12 @@
       setTimeout(() => opts.events?.onReady?.({ target: this }), 0);
     }
     show() {
-      Object.assign(this.el.dataset, { state: String(this.state), video: this.video ?? "", time: String(this.t) });
+      Object.assign(this.el.dataset, {
+        state: String(this.state),
+        video: this.video ?? "",
+        time: String(this.t),
+        muted: String(this.muted),
+      });
     }
     set(state) {
       this.state = state;
@@ -83,9 +88,11 @@
     }
     mute() {
       this.muted = true;
+      this.show();
     }
     unMute() {
       this.muted = false;
+      this.show();
     }
     isMuted() {
       return this.muted;

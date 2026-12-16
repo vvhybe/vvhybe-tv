@@ -5,7 +5,7 @@ import { placePlayer, youTubeMaker, type PlayerEvents } from "./youtube";
 /** YouTube's Player class, faked: it keeps what it was given and records the calls made on it. */
 function fakeYT() {
   const calls: unknown[][] = [];
-  const given: { events?: Record<string, (e?: unknown) => void> } = {};
+  const given: { events?: Record<string, (e?: unknown) => void>; playerVars?: Record<string, number> } = {};
   class Player {
     constructor(_el: unknown, o: typeof given) {
       Object.assign(given, o);
@@ -37,6 +37,17 @@ describe("YouTube's player", () => {
       ["unloadModule", "captions"],
     ];
     expect(calls).toEqual([...off, ...off]);
+  });
+});
+
+describe("a player made", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("starts muted: before a key, a browser plays a video by itself only without sound", () => {
+    vi.stubGlobal("document", { createElement: () => ({}) });
+    const { YT, given } = fakeYT();
+    youTubeMaker(YT)({ append() {} } as never, events);
+    expect(given.playerVars?.mute).toBe(1);
   });
 });
 

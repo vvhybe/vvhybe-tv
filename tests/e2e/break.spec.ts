@@ -6,7 +6,7 @@ import { reach } from "../../src/player/youtube";
 
 const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#2a6"/></svg>`;
 const FRAME = { left: 120, top: 130, width: 960, height: 540 };
-const ONAIR = [96, 84, 1728, 972];
+const ONAIR = [0, 0, 1920, 1080]; // the whole screen
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://www.youtube.com/iframe_api", (r) =>

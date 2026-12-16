@@ -19,7 +19,8 @@ const place = (page: Page) =>
     );
 
 // How the picture holds the player: how far the player reaches past it above and below, in stage pixels, whether it
-// clips that and lets a pointer through, and whether it wears the channel's bug.
+// clips that and lets a pointer through, whether the band (the channel's live mark, the show, the clock) lies on it,
+// and whether it wears a second, flat mark of its own.
 const picture = (page: Page) =>
   page.locator("[data-player]").evaluate((el) => {
     const host = el.getBoundingClientRect();
@@ -31,7 +32,11 @@ const picture = (page: Page) =>
       below: Math.round((player.bottom - host.bottom) / scale),
       clips: style.overflow,
       pointer: style.pointerEvents,
-      bug: getComputedStyle(el, "::after").backgroundImage.startsWith('url("data:image/svg+xml'),
+      band: (() => {
+        const b = document.querySelector("[data-band]")!.getBoundingClientRect();
+        return b.top >= host.top && b.bottom <= host.bottom && b.left >= host.left && b.right <= host.right;
+      })(),
+      flatBug: getComputedStyle(el, "::after").backgroundImage.startsWith("url("),
     };
   });
 
@@ -55,9 +60,7 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
   await page.locator("body[data-ready]").waitFor();
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
 
-  await expect(page.locator("[data-off] [data-words]")).toBeVisible();
-  await page.keyboard.press("Enter");
-  await page.clock.runFor(2000);
+  await page.clock.runFor(2000); // on by itself, no key
   // between slots: the next one's face, under «التالي»
   await expect(page.locator('[data-say="next"][data-on] [data-hand]')).toHaveText("كاليميرو");
 
@@ -66,10 +69,17 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
   await expect(page.locator("[data-player]")).toBeHidden();
   await page.clock.runFor(3500); // on air
   await expect(page.locator("[data-player]")).toBeVisible();
-  expect(await place(page)).toEqual([96, 84, 1728, 972]);
+  expect(await place(page)).toEqual([0, 0, 1920, 1080]);
   await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
   // YouTube draws its title along the player's top and its logo along its foot: both fall outside the picture
-  expect(await picture(page)).toEqual({ above: 117, below: 117, clips: "hidden", pointer: "none", bug: true });
+  expect(await picture(page)).toEqual({
+    above: 130,
+    below: 130,
+    clips: "hidden",
+    pointer: "none",
+    band: true,
+    flatBug: false,
+  });
 
   // on towards the break point, then every quarter second through the break
   await page.clock.fastForward((breakPoint - 8) * 1000);
@@ -85,7 +95,7 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
   const episode = page.locator("[data-player] .yt-fake");
   expect(Number(await episode.getAttribute("data-time"))).toBeCloseTo(breakPoint, 0); // it broke at its own point
   expect(seen.find((s) => s.t >= from - 1.44 + 44.5)?.shown).toBe(true);
-  expect(await place(page)).toEqual([96, 84, 1728, 972]);
+  expect(await place(page)).toEqual([0, 0, 1920, 1080]);
 });
 
 test("a short fills the gap before a slot, and the slot still starts on time", async ({ page }) => {
@@ -157,4 +167,30 @@ test("an episode that can't play hands its slot to the show's next episode after
   expect(seen.filter((s) => s.t >= from).every((s) => s.video === standIn.video)).toBe(true);
   await expect(page.locator("[data-player] .yt-fake")).toHaveAttribute("data-state", "1");
   await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
+});
+
+test("it comes on by itself, its sound off and saying so; the first key turns it on; then only Back does anything", async ({
+  page,
+}) => {
+  await page.route("https://www.youtube.com/iframe_api", (r) =>
+    r.fulfill({ path: "tests/e2e/fake-youtube.js", contentType: "text/javascript" }),
+  );
+  await page.route("https://i.ytimg.com/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: PICTURE }));
+  await page.route("**/api/time", (r) => r.fulfill({ json: { utc: slot.start + 60_000, offset: 0 } }));
+  await page.goto("/about");
+  await page.goto("/?tier=flat");
+  await page.locator("body[data-ready]").waitFor();
+  const episode = page.locator("[data-player] .yt-fake");
+  const hint = page.locator("[data-sound-hint]");
+  await expect(page.locator("[data-player]")).toBeVisible({ timeout: 10_000 }); // tuned in, no key pressed
+  await expect(episode).toHaveAttribute("data-state", "1");
+  await expect(episode).toHaveAttribute("data-muted", "true");
+  await expect(hint).toHaveText("اضغط على أي زر لتشغيل الصوت");
+  await page.keyboard.press("Enter");
+  await expect(episode).toHaveAttribute("data-muted", "false");
+  await expect(hint).toBeHidden();
+  await page.keyboard.press("a");
+  await expect(page).toHaveURL(/\/\?tier=flat$/);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/about$/);
 });

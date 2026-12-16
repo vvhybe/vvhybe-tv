@@ -46,7 +46,10 @@ export type Screen = {
 export type DirectorDeps = {
   clock: { now(): number };
   schedule: Schedule;
-  episode: Pick<EpisodePlayer, "place" | "show" | "hide" | "cue" | "play" | "pause" | "time" | "state" | "onError">;
+  episode: Pick<
+    EpisodePlayer,
+    "place" | "show" | "hide" | "cue" | "play" | "pause" | "time" | "state" | "onError" | "mute"
+  >;
   stage: Pick<Stage, "ident" | "still">;
   sound: Pick<SoundEngine, "wake" | "break" | "ident" | "stop">;
   screen: Screen;
@@ -91,8 +94,8 @@ function cardsAt(s: Schedule, now: number): Record<CardKey, Card> {
 }
 
 export function createDirector(d: DirectorDeps) {
-  let on = false;
-  let tubeFrom: number | null = null;
+  /** on from the start, the way a tube television comes on (see SwitchOn) */
+  let tubeFrom: number | null = d.clock.now();
   let joined = false;
   let a: Airing | null = null;
   /** What the channel joined: its slot, or, between slots, the phase (a gap or sleep), so either change rejoins. */
@@ -139,13 +142,11 @@ export function createDirector(d: DirectorDeps) {
   });
 
   const remote = createRemote({
-    switchOn: () => {
-      on = true;
-      tubeFrom = d.clock.now();
+    wake: () => {
       d.sound.wake();
+      d.episode.mute(false);
     },
     back: () => d.back(),
-    mayStart: () => smallMode(d.scale()) !== "too-small",
   });
 
   function startBreak(now: number, t: number, cards = cardsAt(schedule, now)) {
@@ -282,11 +283,10 @@ export function createDirector(d: DirectorDeps) {
     frame() {
       const now = d.clock.now();
       const mode = smallMode(d.scale());
-      if (mode === "too-small" || !on) {
+      if (mode === "too-small") {
         d.episode.hide();
         d.stage.still("standing", now / 1000);
-        d.screen.scene(mode === "too-small" ? "too-small" : "off");
-        if (mode !== "too-small") d.screen.switchOn(null);
+        d.screen.scene("too-small");
         return;
       }
       if (tubeFrom !== null && d.screen.switchOn((now - tubeFrom) / 1000)) tubeFrom = null;

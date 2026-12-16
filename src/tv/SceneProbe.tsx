@@ -74,10 +74,12 @@ function Probe({ scene: asked, flat }: { scene: string; flat: boolean }) {
     const layer = (flat ? svg.current : canvas.current)!;
     let scene = asked;
     let pressedAt: number | null = null;
+    // the probe still draws the switched-off screen it asks for (?scene=off), and its first key switches it on
     const press = createRemote({
-      switchOn: () => (pressedAt = performance.now()),
+      wake: () => {
+        if (smallMode(scaleNow.current) !== "too-small") pressedAt = performance.now();
+      },
       back: () => history.back(),
-      mayStart: () => smallMode(scaleNow.current) !== "too-small",
     });
     const onKey = (e: KeyboardEvent) => press(e);
     addEventListener("keydown", onKey);

@@ -1,6 +1,7 @@
-// The band: the channel's own strip above the picture, never on it. On the left the bug, the live dot, and the
-// show's name over its line (in the last minute, what's next, with its picture); on the right the day and the
-// clock in the channel's time; along its foot, the last minute counted in zeros turning to ones.
+// The band: the channel's own strip, lying on the picture's top as a television's does, over a fade that keeps it
+// legible on any picture. On the left the bug (the live silver mark), the live dot, and the show's name over its line
+// (in the last minute, what's next, with its picture); on the right the day and the clock in the channel's time;
+// along its foot, the last minute counted in zeros turning to ones.
 import { memo, useEffect, useRef } from "react";
 import { MARK_H, MARK_PATH, MARK_W } from "../mark/mark";
 
@@ -37,7 +38,7 @@ export const Band = memo(function Band({ flat, onView }: { flat: boolean; onView
     <header
       ref={root}
       data-band
-      className="invisible absolute top-0 right-24 left-24 z-3 flex h-[84px] items-center justify-between opacity-0 transition-[opacity,visibility] duration-400 data-on:visible data-on:opacity-100"
+      className="invisible absolute top-10 right-24 left-24 z-3 flex h-[84px] items-center justify-between opacity-0 transition-[opacity,visibility] duration-400 [text-shadow:0_2px_10px_rgb(0_0_0/55%)] before:pointer-events-none before:absolute before:-inset-x-24 before:-top-10 before:-z-1 before:h-[260px] before:bg-linear-to-b before:from-black/85 before:via-black/55 before:to-transparent data-on:visible data-on:opacity-100"
     >
       <div className="flex min-w-0 items-center gap-[18px]">
         {flat ? (

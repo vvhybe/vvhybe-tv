@@ -4,7 +4,7 @@ import { airing } from "../../src/schedule/resolve";
 import type { Phase } from "../../src/schedule/types";
 
 // The scenes around the break, in the development probe (/?scene=…) with YouTube faked and the server's time
-// routed: the band, the last minute, the end credits, switching on, sleeping, and small screens. The browser's own
+// routed: the band, the last minute, the end credits, sleeping, and small screens. The browser's own
 // clock is set years away, so every hour on screen has to come from the server. The director's own scenes, played
 // from the channel's clock, are tested with it.
 
@@ -82,24 +82,6 @@ test("in the end credits, the player steps aside for what's next", async ({ page
   await expect(card.locator("[data-hand]")).toHaveText("عالم غامبول المدهش الغريب");
 });
 
-test("switched off until a key, which tunes the channel in; then only Back does anything", async ({ page }) => {
-  await page.route("**/api/time", (r) => r.fulfill({ json: { utc: at("17:21"), offset: 0 } }));
-  await page.goto("/?scene=asleep&tier=flat");
-  await open(page, "off", at("17:21"));
-  const off = page.locator("[data-off] [data-words]");
-  await expect(off).toHaveText("اضغط على أي زر لتشغيل القناة");
-  await expect(off).toBeVisible();
-  await page.keyboard.press("Enter");
-  await page.clock.runFor(2000);
-  await expect(page.locator("[data-signal][data-on]")).toBeVisible();
-  await expect(off).toBeHidden();
-  await page.keyboard.press("a");
-  await page.clock.runFor(500);
-  expect(page.url()).toContain("scene=off");
-  await page.keyboard.press("Escape");
-  await expect(page).toHaveURL(/scene=asleep/);
-});
-
 test("outside its hours, it sleeps until the next opening", async ({ page }) => {
   await open(page, "asleep", at("23:30"));
   await expect(page.locator("[data-asleep] [data-words]")).toHaveText("نلتقي غدًا، الساعة 08:00");
@@ -114,7 +96,7 @@ test.describe("small screens cut instead of shrinking", () => {
     test.use({ viewport: { width: 800, height: 450 } });
     test("the credits keep the player in its place, and only the band says what's next", async ({ page }) => {
       await open(page, "credits", phaseStart("credits") + 2000);
-      await expect.poll(() => place(page)).toEqual([96, 84, 1728, 972]);
+      await expect.poll(() => place(page)).toEqual([0, 0, 1920, 1080]);
       await expect(page.locator("[data-credits][data-on]")).toHaveCount(0);
       await expect(page.locator("[data-band] [data-name]")).toHaveText("التالي: عالم غامبول المدهش الغريب");
     });
