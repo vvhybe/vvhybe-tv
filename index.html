@@ -30,6 +30,15 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- the screen's black before the styles, which come with the script, and a height for browsers without dvh -->
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #000;
+      }
+    </style>
   </head>
   <body class="m-0 h-dvh overflow-hidden bg-black text-bone antialiased">
     <div id="root"></div>

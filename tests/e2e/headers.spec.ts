@@ -17,7 +17,13 @@ const directives = new Map(
 
 test("_headers sets the channel's content security policy", () => {
   expect(directives.get("frame-src")).toEqual(["https://www.youtube-nocookie.com"]);
-  expect(directives.get("script-src")).toEqual(["'self'", "https://www.youtube.com", "https://s.ytimg.com"]);
+  // the one inline script, by its hash: the legacy build's System.import of the page's entry (vite.config.ts)
+  expect(directives.get("script-src")).toEqual([
+    "'self'",
+    "'sha256-tQjf8gvb2ROOMapIxFvFAYBeUJ0v1HCbOcSmDNXGtDo='",
+    "https://www.youtube.com",
+    "https://s.ytimg.com",
+  ]);
   expect(directives.get("img-src")).toEqual(["'self'", "https://i.ytimg.com", "data:"]);
   expect(directives.get("connect-src")).toEqual(["'self'"]);
   expect(directives.get("media-src")).toEqual(["'self'"]);

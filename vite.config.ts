@@ -1,4 +1,6 @@
+import cascadeLayers from "@csstools/postcss-cascade-layers";
 import tailwindcss from "@tailwindcss/vite";
+import legacy from "@vitejs/plugin-legacy";
 import react from "@vitejs/plugin-react";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
@@ -20,7 +22,21 @@ function timeApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), timeApi()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    // one build for every browser, down to a 2018 Samsung TV's (Chromium 56, no module scripts): old JavaScript, its
+    // polyfills, SystemJS for the chunks, and the CSS lowered to match; each page's styles ride in its script. Not a
+    // second, modern build beside it: that one guards its chunks with a data: import, which the content security
+    // policy refuses (public/_headers)
+    legacy({ targets: ["chrome >= 56"], renderModernChunks: false }),
+    timeApi(),
+  ],
+  css: {
+    // Tailwind 4 puts its styles in cascade layers, which a browser before Chromium 99 skips whole: flattened, with
+    // the same order kept by specificity
+    postcss: { plugins: [cascadeLayers()] },
+  },
   // two pages: the channel, and its about page (privacy and credits), which wears the apps' frame
   build: {
     rolldownOptions: { input: { channel: "index.html", about: "about/index.html" } },
