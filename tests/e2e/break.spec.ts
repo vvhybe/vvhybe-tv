@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { reach } from "../../src/player/youtube";
 
 // The break, played live in the development probe (/?break) with YouTube's API faked and the page's clock held,
 // so every frame can be checked. The director's own breaks, joined from the channel's clock, are tested with it.
@@ -148,7 +149,7 @@ test.describe("the break", () => {
         .filter((p) => p.el.closest("[data-clip]"))
         .flatMap((p) => p.calls),
     );
-    expect(calls).toContainEqual(["setSize", 960, 540]);
+    expect(calls).toContainEqual(["setSize", 960, 540 + 2 * reach(540)]); // reaching past its picture, as the episode does
     expect(calls.some((c) => c[0] === "play")).toBe(true);
     await expect(page.locator('[data-pic="next"]')).toBeHidden();
   });

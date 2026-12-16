@@ -85,7 +85,10 @@ export const BreakLayer = memo(function BreakLayer({ onView }: { onView: (view: 
           style={{ left: x, top: y, width: w, height: h }}
         />
       ))}
-      <div data-clip className="invisible absolute" />
+      <div
+        data-clip
+        className="pointer-events-none invisible absolute flex items-center justify-center overflow-hidden"
+      />
       <svg
         data-lines
         viewBox="0 0 1920 1080"

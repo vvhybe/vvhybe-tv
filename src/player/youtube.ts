@@ -1,5 +1,6 @@
 // YouTube's IFrame API, as the channel uses it: privacy-enhanced mode, no controls, nothing of YouTube's own drawn
-// over the picture. Only the calls the channel makes are typed here.
+// over the picture: no captions, and its title and logo clipped off (see reach). Only the calls the channel makes
+// are typed here.
 import type { Rect } from "../break/timeline";
 
 export type YTPlayerLike = {
@@ -94,8 +95,15 @@ export const youTubeMaker =
     return player;
   };
 
+/**
+ * How far a player reaches past its picture, above and below: YouTube draws its title along the player's top and its
+ * logo along its foot, both outside the picture then, which its host clips (the host centres the player and hides what
+ * overflows). A 16:9 video still fills the picture exactly: YouTube fits it to the width and letterboxes the rest.
+ */
+export const reach = (h: number) => Math.round(Math.max(h * 0.12, 72));
+
 /** Moves and sizes a player: the only things the channel ever changes about it. */
 export function placePlayer(host: HTMLElement, player: YTPlayerLike, [x, y, w, h]: Rect) {
-  player.setSize(w, h);
+  player.setSize(w, h + 2 * reach(h));
   Object.assign(host.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
 }

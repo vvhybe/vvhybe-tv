@@ -18,7 +18,26 @@ const place = (page: Page) =>
       ["left", "top", "width", "height"].map((k) => parseFloat((el as HTMLElement).style[k as "left"])),
     );
 
-test("switched on before a slot, it tunes in, plays, and breaks at the episode's break point", async ({ page }) => {
+// How the picture holds the player: how far the player reaches past it above and below, in stage pixels, whether it
+// clips that and lets a pointer through, and whether it wears the channel's bug.
+const picture = (page: Page) =>
+  page.locator("[data-player]").evaluate((el) => {
+    const host = el.getBoundingClientRect();
+    const player = el.querySelector(".yt-fake")!.getBoundingClientRect();
+    const scale = host.width / parseFloat((el as HTMLElement).style.width);
+    const style = getComputedStyle(el);
+    return {
+      above: Math.round((host.top - player.top) / scale),
+      below: Math.round((player.bottom - host.bottom) / scale),
+      clips: style.overflow,
+      pointer: style.pointerEvents,
+      bug: getComputedStyle(el, "::after").backgroundImage.startsWith('url("data:image/svg+xml'),
+    };
+  });
+
+test("switched on before a slot, it tunes in, plays with YouTube's title and logo clipped off, and breaks at the episode's break point", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await page.route("https://www.youtube.com/iframe_api", (r) =>
     r.fulfill({ path: "tests/e2e/fake-youtube.js", contentType: "text/javascript" }),
@@ -49,6 +68,8 @@ test("switched on before a slot, it tunes in, plays, and breaks at the episode's
   await expect(page.locator("[data-player]")).toBeVisible();
   expect(await place(page)).toEqual([96, 84, 1728, 972]);
   await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
+  // YouTube draws its title along the player's top and its logo along its foot: both fall outside the picture
+  expect(await picture(page)).toEqual({ above: 117, below: 117, clips: "hidden", pointer: "none", bug: true });
 
   // on towards the break point, then every quarter second through the break
   await page.clock.fastForward((breakPoint - 8) * 1000);

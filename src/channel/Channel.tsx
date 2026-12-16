@@ -8,6 +8,7 @@ import { keepAwake } from "../tv/awake";
 import { SCHEDULE } from "../content/schedule";
 import { ClipPlayer } from "../player/clip";
 import { EpisodePlayer } from "../player/episode";
+import { Picture } from "../player/Picture";
 import { loadYouTube, youTubeMaker } from "../player/youtube";
 import { createSound } from "../sound/engine";
 import { createBug, type Bug } from "../stage/bug";
@@ -154,7 +155,7 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
         <BreakLayer onView={take.brk} />
       </div>
       <Band flat={flat} onView={take.band} />
-      <div data-player ref={playerHost} className="absolute z-2 bg-black" />
+      <Picture ref={playerHost} />
       <Signal onView={take.signal} />
       <EndCredits onView={take.credits} />
       <IdentWord onView={take.ident} />

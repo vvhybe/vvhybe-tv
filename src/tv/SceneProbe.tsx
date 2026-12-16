@@ -7,6 +7,7 @@ import { ONAIR } from "../break/timeline";
 import { createClock, fetchTime } from "../clock/clock";
 import { SCHEDULE } from "../content/schedule";
 import { EpisodePlayer } from "../player/episode";
+import { Picture } from "../player/Picture";
 import { loadYouTube, youTubeMaker } from "../player/youtube";
 import { airing, IDENT_S, phaseAt } from "../schedule/resolve";
 import type { Ident } from "../schedule/types";
@@ -178,7 +179,7 @@ function Probe({ scene: asked, flat }: { scene: string; flat: boolean }) {
         )}
       </div>
       <Band flat={flat} onView={take.band} />
-      <div data-player ref={playerHost} className="absolute z-2 bg-black" />
+      <Picture ref={playerHost} />
       <Signal onView={take.signal} />
       <EndCredits onView={take.credits} />
       <IdentWord onView={take.ident} />

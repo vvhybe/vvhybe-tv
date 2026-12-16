@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { youTubeMaker, type PlayerEvents } from "./youtube";
+import { fakeYouTube } from "./fake.test-helpers";
+import { placePlayer, youTubeMaker, type PlayerEvents } from "./youtube";
 
 /** YouTube's Player class, faked: it keeps what it was given and records the calls made on it. */
 function fakeYT() {
@@ -36,5 +37,21 @@ describe("YouTube's player", () => {
       ["unloadModule", "captions"],
     ];
     expect(calls).toEqual([...off, ...off]);
+  });
+});
+
+describe("placing the player", () => {
+  it("reaches past its picture above and below, where YouTube draws its title and its logo", () => {
+    const yt = fakeYouTube();
+    placePlayer(yt.host, yt.make(yt.host, events), [96, 84, 1728, 972]);
+    expect(yt.calls).toEqual([["setSize", 1728, 972 + 2 * 117]]); // 12% of the picture's height, each side
+    expect(yt.host.style).toMatchObject({ left: "96px", top: "84px", width: "1728px", height: "972px" });
+  });
+
+  it("reaches at least 72 px on a small picture, where YouTube's title is no smaller", () => {
+    const yt = fakeYouTube();
+    placePlayer(yt.host, yt.make(yt.host, events), [560, 200, 800, 450]);
+    expect(yt.calls).toEqual([["setSize", 800, 450 + 2 * 72]]);
+    expect(yt.host.style).toMatchObject({ width: "800px", height: "450px" });
   });
 });

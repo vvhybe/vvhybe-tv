@@ -17,7 +17,7 @@
       this.el = document.createElement("div");
       this.el.className = "yt-fake";
       this.el.id = el.id;
-      this.el.style.cssText = "position:absolute;inset:0;background:#123";
+      this.el.style.cssText = "flex:none;background:#123"; // sized and laid out as YouTube's iframe is
       el.replaceWith(this.el);
       this.setSize(opts.width ?? 640, opts.height ?? 360);
       this.show();

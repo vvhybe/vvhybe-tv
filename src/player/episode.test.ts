@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { EpisodePlayer } from "./episode";
 import { fakeYouTube } from "./fake.test-helpers";
+import { reach } from "./youtube";
 
 const setUp = () => {
   const yt = fakeYouTube();
@@ -34,7 +35,7 @@ describe("the episode's player", () => {
     yt.clear();
     const before = { ...yt.host.style };
     expect(player.place([96, 84, 1728, 972], 1)).toBe(true);
-    expect(yt.calls).toEqual([["setSize", 1728, 972]]);
+    expect(yt.calls).toEqual([["setSize", 1728, 972 + 2 * reach(972)]]); // reaching past the picture (see reach)
     const changed = Object.keys(yt.host.style).filter((k) => yt.host.style[k] !== before[k]);
     expect(changed.sort()).toEqual(["height", "left", "top", "width"]);
     expect([yt.host.style.left, yt.host.style.top]).toEqual(["96px", "84px"]);
@@ -45,7 +46,7 @@ describe("the episode's player", () => {
     yt.clear();
     expect(player.place([560, 200, 800, 450], 0.4)).toBe(false); // 320 × 180 real px
     expect(player.place([560, 200, 800, 450], 0.45)).toBe(true); // 360 × 202.5
-    expect(yt.calls).toEqual([["setSize", 800, 450]]);
+    expect(yt.calls).toEqual([["setSize", 800, 450 + 2 * reach(450)]]);
   });
 
   it("cues an episode at its second, holding it until the player is ready", () => {

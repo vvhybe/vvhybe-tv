@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { SCHEDULE } from "../content/schedule";
 import { ClipPlayer } from "../player/clip";
 import { EpisodePlayer } from "../player/episode";
+import { Picture } from "../player/Picture";
 import { loadYouTube, youTubeMaker } from "../player/youtube";
 import { createSound } from "../sound/engine";
 import { createFlatStage } from "../stage/flat";
@@ -76,7 +77,7 @@ function Probe({ flat }: { flat: boolean }) {
 
   return (
     <>
-      <div data-player ref={playerHost} className="absolute z-2 bg-black" />
+      <Picture ref={playerHost} />
       <div className="absolute inset-0 z-1">
         {flat ? (
           <svg ref={svg} className="absolute inset-0 h-[1080px] w-[1920px]" />
