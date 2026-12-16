@@ -18,6 +18,8 @@ export type Show = {
   episodes: Episode[];
   /** clips of a minute or a few, to fill a gap between slots near the show's own (see resolve's shortAfter) */
   shorts?: Episode[];
+  /** played after the signal, before each of its episodes */
+  intro?: Intro;
   anchor: { date: string; episode: number }; // its nth airing on or after date plays episode + n
 };
 
@@ -32,7 +34,10 @@ export type Schedule = {
   hours: { days: number[]; from: string; to: string }[];
 };
 
-export type Phase = "signal" | "onair" | "break" | "next" | "credits" | "ident" | "gap" | "asleep";
+export type Phase = "signal" | "intro" | "onair" | "break" | "next" | "credits" | "ident" | "gap" | "asleep";
+
+/** a stretch of a video, seconds from its start: a show's opening titles */
+export type Intro = { video: string; start: number; end: number };
 
 export type Ident = "drop" | "spin" | "draw";
 
@@ -41,6 +46,7 @@ export type Airing = {
   show: Show;
   episode: Episode;
   index: number; // of the episode in the show's episodes, or, for a gap's short, in its shorts
+  intro?: Intro; // the show's, before the episode; a gap's short has none
   start: number; // ms of channel time
   plan: { phase: Phase; from: number; to: number }[]; // seconds from start
 };

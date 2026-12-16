@@ -7,7 +7,7 @@ import { ONAIR, WRITE, type CardKey, type Rect } from "../break/timeline";
 import { lerp, ease, span } from "../lib/motion";
 import type { EpisodePlayer } from "../player/episode";
 import { STATE } from "../player/youtube";
-import { airing, identFor, phaseAt, SIGNAL_S, BREAK_S, standIns, upcoming } from "../schedule/resolve";
+import { airing, identFor, phaseAt, SIGNAL_S, BREAK_S, standIns, upcoming, videoOf } from "../schedule/resolve";
 import type { Airing, Ident, Phase, Schedule } from "../schedule/types";
 import type { SoundEngine } from "../sound/engine";
 import type { Stage } from "../stage/stage";
@@ -101,6 +101,8 @@ export function createDirector(d: DirectorDeps) {
   let scene: Scene = "off";
   let since = 0; // when the scene began, in the channel's time
   let breakDone = false;
+  /** Whether the player holds the show's intro, before the episode. */
+  let inIntro = false;
   let failedAt: number | null = null;
   let identName: Ident = "drop";
   let askedAt = 0; // when the episode was last asked to play
@@ -158,7 +160,7 @@ export function createDirector(d: DirectorDeps) {
     // what airs next, a gap's short or the next slot's episode, cued and hidden, so it is ready when its signal ends
     const [next] = upcoming(schedule, now, 1);
     const coming = airing(schedule, a!.start + a!.plan.at(-1)!.to * 1000) ?? (next && airing(schedule, next.start));
-    if (coming) cue(coming.episode.video, coming.episode.start);
+    if (coming) cue(videoOf(coming, "signal"), coming.intro?.start ?? coming.episode.start);
     enter("ident", now - t * 1000);
   }
 
@@ -185,13 +187,15 @@ export function createDirector(d: DirectorDeps) {
     }
     if (ph.phase === "ident") return startIdent(now, ph.t);
     d.episode.hide();
-    cue(a.episode.video, ph.videoAt ?? a.episode.start);
+    inIntro = videoOf(a, ph.phase) !== a.episode.video;
+    cue(videoOf(a, ph.phase), ph.videoAt ?? a.episode.start);
     if (ph.phase === "break") {
       d.sound.break(ph.t);
       return startBreak(now, ph.t);
     }
     // on air, the last minute or the credits: the episode loads at the clock's second behind the signal
-    breakDone = ph.phase !== "signal" && ph.phase !== "onair" ? true : (pts!.breakAt ?? Infinity) < (ph.videoAt ?? 0);
+    breakDone =
+      inIntro || ph.phase === "signal" ? false : ph.phase !== "onair" || (pts!.breakAt ?? Infinity) < (ph.videoAt ?? 0);
     enter("signal", ph.phase === "signal" ? now - ph.t * 1000 : now);
   }
 
@@ -214,7 +218,12 @@ export function createDirector(d: DirectorDeps) {
       d.episode.place(ONAIR, d.scale());
       d.episode.show();
       if (!playing()) return; // refused there and then: the signal it failed to
-      enter(v >= pts.creditsAt ? "credits" : v >= pts.nextAt ? "next" : "onair", now);
+      enter(inIntro ? "onair" : v >= pts.creditsAt ? "credits" : v >= pts.nextAt ? "next" : "onair", now);
+    } else if (scene === "onair" && inIntro) {
+      if (v < a.intro!.end) return;
+      inIntro = false; // the intro is over: the episode, from its start, in the same picture
+      cue(a.episode.video, a.episode.start);
+      playing();
     } else if (scene === "onair") {
       if (!breakDone && pts.breakAt !== undefined && v >= pts.breakAt) {
         d.episode.pause();

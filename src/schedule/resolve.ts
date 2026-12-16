@@ -1,5 +1,5 @@
 import { DAY_MS, MONDAY, dayOf, dowOf, msOfDate, secs, slotStart, sorted } from "./time";
-import type { Airing, Day, Episode, Ident, Phase, Schedule, Show, Slot, When } from "./types";
+import type { Airing, Day, Episode, Ident, Intro, Phase, Schedule, Show, Slot, When } from "./types";
 
 export const IDENT_S: Record<Ident, number> = { drop: 6.2, spin: 6.2, draw: 6.6 };
 export const SIGNAL_S = 2.7;
@@ -39,12 +39,13 @@ function identAt(s: Schedule, slot: Slot, start: number): Ident {
   return IDENTS[((n % 3) + 3) % 3];
 }
 
-export function planOf(ep: Episode, ident: Ident): Airing["plan"] {
+export function planOf(ep: Episode, ident: Ident, intro?: Intro): Airing["plan"] {
   const len = ep.end - ep.start;
   const credits = ep.credits ?? ep.end - CREDITS_DEFAULT;
   const next = Math.max(ep.start, credits - NEXT_S);
   const brk = len < NO_BREAK_UNDER ? undefined : (ep.break ?? ep.start + len / 2);
   const steps: [Phase, number][] = [["signal", SIGNAL_S]];
+  if (intro) steps.push(["intro", intro.end - intro.start]);
   if (brk === undefined) steps.push(["onair", next - ep.start]);
   else steps.push(["onair", brk - ep.start], ["break", BREAK_S], ["onair", next - brk]);
   steps.push(["next", credits - next], ["credits", ep.end - credits], ["ident", IDENT_S[ident]]);
@@ -67,12 +68,13 @@ export function standIns(s: Schedule, cannot: ReadonlySet<string>): Schedule {
   const shows = s.shows.map((show) => {
     const n = show.episodes.length;
     const shorts = show.shorts?.filter((ep) => !cannot.has(ep.video)); // a gap takes another short
+    const intro = show.intro && !cannot.has(show.intro.video) ? show.intro : undefined; // the episode goes on without
     if (!show.episodes.some((ep) => cannot.has(ep.video)) || show.episodes.every((ep) => cannot.has(ep.video)))
-      return shorts ? { ...show, shorts } : show;
+      return { ...show, shorts, intro };
     const next = (i: number) => {
       for (let k = 1; ; k++) if (!cannot.has(show.episodes[(i + k) % n].video)) return show.episodes[(i + k) % n];
     };
-    return { ...show, shorts, episodes: show.episodes.map((ep, i) => (cannot.has(ep.video) ? next(i) : ep)) };
+    return { ...show, shorts, intro, episodes: show.episodes.map((ep, i) => (cannot.has(ep.video) ? next(i) : ep)) };
   });
   return { ...s, shows };
 }
@@ -81,7 +83,8 @@ function airingOf(s: Schedule, slot: Slot, start: number): Airing {
   const show = showOf(s, slot.show);
   const index = episodeIndex(s, show, start);
   const episode = show.episodes[index];
-  return { slot, show, episode, index, start, plan: planOf(episode, identAt(s, slot, start)) };
+  const { intro } = show;
+  return { slot, show, episode, index, intro, start, plan: planOf(episode, identAt(s, slot, start), intro) };
 }
 
 // the last slot to start at or before `at`, within a week back
@@ -202,13 +205,19 @@ export function phaseAt(s: Schedule, at: number): { phase: Phase; t: number; air
   return { phase, t: phase === "gap" && last ? (at - endOf(last)) / 1000 : 0, airing: null };
 }
 
-// where in its video the episode is, at t seconds into step i; the break holds it at its break point
+/** The video an airing plays in a phase: its intro's, from its signal to the intro's end, else its episode's. */
+export const videoOf = (a: Airing, phase: Phase) =>
+  a.intro && (phase === "signal" || phase === "intro") ? a.intro.video : a.episode.video;
+
+// where in its video (see videoOf) the airing is, at t seconds into step i; the break holds it at its break point
 function videoAt(a: Airing, i: number, t: number): number | undefined {
   const step = a.plan[i];
   if (step.phase === "ident") return undefined;
-  if (step.phase === "signal") return a.episode.start;
+  if (step.phase === "signal") return a.intro?.start ?? a.episode.start;
+  if (step.phase === "intro") return a.intro!.start + t;
   let played = 0;
-  for (const p of a.plan.slice(0, i)) if (p.phase !== "signal" && p.phase !== "break") played += p.to - p.from;
+  for (const p of a.plan.slice(0, i))
+    if (p.phase === "onair" || p.phase === "next" || p.phase === "credits") played += p.to - p.from;
   return a.episode.start + played + (step.phase === "break" ? 0 : t);
 }
 

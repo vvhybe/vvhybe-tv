@@ -11,7 +11,7 @@ const VIDEO = sally.episode.video;
 const OTHER = sally.show.episodes.find((e) => e.video !== VIDEO)!.video; // Sally has two
 
 /** A television, faked to the edges: the clock, the player (whose start an ad can hold back), the screen. */
-function tv(start: number, { ad = 0, scale = 1, refused = 0, failing = new Set<string>() } = {}) {
+function tv(start: number, { ad = 0, scale = 1, refused = 0, failing = new Set<string>(), schedule = SCHEDULE } = {}) {
   let now = start;
   const log: { scene: Scene; at: number }[] = [];
   const calls: unknown[][] = [];
@@ -72,7 +72,7 @@ function tv(start: number, { ad = 0, scale = 1, refused = 0, failing = new Set<s
   let online = true;
   const d = createDirector({
     clock: { now: () => now },
-    schedule: SCHEDULE,
+    schedule,
     episode,
     stage,
     sound,
@@ -146,6 +146,48 @@ describe("the director", () => {
     expect(video).toBe(OTHER);
     expect(t.log.findLast((x) => x.scene === "onair")!.at - failedAt).toBeGreaterThanOrEqual(5000); // after 5 s of signal
     expect(from as number).toBeGreaterThan(60); // joined a minute and more into the slot, as the clock has it
+  });
+
+  describe("a show with an intro", () => {
+    const INTRO = { video: "intro", start: 4, end: 34 };
+    const withIntro = {
+      ...SCHEDULE,
+      shows: SCHEDULE.shows.map((x) => (x.id === sally.show.id ? { ...x, intro: INTRO } : x)),
+    };
+    const cues = (t: ReturnType<typeof tv>) => t.named("cue").map((c) => c.slice(1));
+
+    it("plays the intro after the signal, then the episode from its start, on air throughout", () => {
+      const t = tv(sally.start, { schedule: withIntro });
+      t.run((SIGNAL_S + 1) * 1000);
+      expect(cues(t)).toEqual([[INTRO.video, INTRO.start]]);
+      t.run(30_000);
+      expect(cues(t)).toEqual([
+        [INTRO.video, INTRO.start],
+        [VIDEO, sally.episode.start],
+      ]);
+      expect(t.log.map((x) => x.scene)).toEqual(["signal", "onair"]);
+    });
+
+    it("switched on in the intro, joins it where the clock has it, and the episode still breaks", () => {
+      const t = tv(sally.start + (SIGNAL_S + 10) * 1000, { schedule: withIntro });
+      const [video, from] = cues(t)[0];
+      expect(video).toBe(INTRO.video);
+      expect(from as number).toBeCloseTo(INTRO.start + 10);
+      const toBreak = sally.plan.find((x) => x.phase === "break")!.from - SIGNAL_S; // of the episode
+      t.run((SIGNAL_S + 20 + toBreak + 5) * 1000, 500);
+      expect(t.named("sound.break")).toHaveLength(1);
+    });
+
+    it("in the ident before it, readies the intro", () => {
+      let last = sally.start - 1000;
+      while (!airing(withIntro, last)) last -= 1000;
+      const before = airing(withIntro, last)!; // what airs last before Sally's 17:15
+      const ident = before.plan.at(-1)!;
+      const t = tv(before.start + ident.from * 1000 - 2000, { schedule: withIntro });
+      t.run(3000);
+      expect(t.log.at(-1)?.scene).toBe("ident");
+      expect(cues(t).at(-1)).toEqual([INTRO.video, INTRO.start]);
+    });
   });
 
   it("in the ident before a gap's short, readies the short, not the slot after it", () => {

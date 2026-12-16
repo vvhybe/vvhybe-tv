@@ -46,6 +46,12 @@ describe("the static check", () => {
     expect(fails(checkStatic(s, NOW))).toEqual([expect.objectContaining({ where: expect.stringMatching(/bs/) })]);
   });
 
+  it("fails a slot whose intro runs it into the next", () => {
+    const s = base();
+    s.shows[0] = { ...s.shows[0], intro: { video: "ai", start: 0, end: 600 } }; // 22 min, and 10 more of intro
+    expect(fails(checkStatic(s, NOW))).toEqual([expect.objectContaining({ what: expect.stringMatching(/runs into/) })]);
+  });
+
   it("fails a slot that runs into the next", () => {
     const s = base();
     s.week[1].time = "16:20"; // a 22-minute episode from 16:00
@@ -134,6 +140,12 @@ describe("the video check", () => {
     const s = { ...one(), shows: [{ ...show("a"), shorts: [ep("as", 200)] }] };
     const v = [...all(), { ...ok("as"), embeddable: false }];
     expect(fails(checkVideos(s, v))).toEqual([expect.objectContaining({ where: expect.stringMatching(/as/) })]);
+  });
+
+  it("fails an intro YouTube won't play here, as it fails an episode", () => {
+    const s = { ...one(), shows: [{ ...show("a"), intro: { video: "ai", start: 0, end: 30 } }] };
+    const v = [...all(), { ...ok("ai"), embeddable: false }];
+    expect(fails(checkVideos(s, v))).toEqual([expect.objectContaining({ where: expect.stringMatching(/intro/) })]);
   });
 
   it("fails a clip whose five seconds fall past its end, and a video YouTube no longer has", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { airing, identFor, nextOpening, phaseAt, standIns, upcoming } from "./resolve";
+import { airing, identFor, nextOpening, phaseAt, SIGNAL_S, standIns, upcoming } from "./resolve";
 import type { Schedule } from "./types";
 
 // Monday 2026-12-14 is channel day 20436 (days since 1970-01-01, a Thursday)
@@ -194,5 +194,35 @@ describe("a gap between slots", () => {
 
   it("prefers the shows either side of the gap", () => {
     expect(phaseAt(withC(S2, [ep("c1", 300)]), at(0, "16:24")).airing?.episode.video).toBe("s1");
+  });
+});
+
+describe("a show's intro", () => {
+  // a plays half a minute of its intro's video, from 5 s in, after its signal and before each episode
+  const SI: Schedule = {
+    ...S,
+    shows: S.shows.map((show) => (show.id === "a" ? { ...show, intro: { video: "ia", start: 5, end: 35 } } : show)),
+  };
+  const a = airing(SI, at(0, "16:00", 1))!;
+  const after = (sec: number) => phaseAt(SI, a.start + sec * 1000);
+
+  it("plays after the signal, from its own start", () => {
+    expect(after(SIGNAL_S + 10)).toMatchObject({ phase: "intro", videoAt: 15 });
+  });
+
+  it("then the episode, from the episode's start", () => {
+    expect(after(SIGNAL_S + 30 + 1).phase).toBe("onair");
+    expect(after(SIGNAL_S + 30 + 1).videoAt).toBeCloseTo(a.episode.start + 1);
+  });
+
+  it("makes the airing longer by its length, and leaves the episode whole", () => {
+    const plain = airing(S, at(0, "16:00", 1))!;
+    expect(a.plan.at(-1)!.to - plain.plan.at(-1)!.to).toBeCloseTo(30);
+    const onair = (x: typeof a) => x.plan.filter((p) => p.phase !== "signal" && p.phase !== "intro");
+    expect(onair(a).map((p) => p.to - p.from)).toEqual(onair(plain).map((p) => p.to - p.from));
+  });
+
+  it("goes when it can't play, and the episode follows the signal", () => {
+    expect(phaseAt(standIns(SI, new Set(["ia"])), a.start + (SIGNAL_S + 10) * 1000).phase).toBe("onair");
   });
 });

@@ -23,8 +23,8 @@ const fail = (where: string, what: string): Problem => ({ level: "fail", where, 
 const warn = (where: string, what: string): Problem => ({ level: "warn", where, what });
 const slotName = (x: { day: number; time: string; show: string }) => `slot ${x.day} ${x.time} (${x.show})`;
 
-// the longest a show's slot can run: its longest episode, its break, the signal and the longest ident
-const longest = (show: Show) => Math.max(...show.episodes.map((ep) => planOf(ep, "draw").at(-1)!.to));
+// the longest a show's slot can run: its longest episode, its break, the signal, its intro and the longest ident
+const longest = (show: Show) => Math.max(...show.episodes.map((ep) => planOf(ep, "draw", show.intro).at(-1)!.to));
 
 const aired = (s: Schedule) => new Set(s.week.map((x) => x.show));
 
@@ -96,6 +96,10 @@ function uses(s: Schedule) {
     show.episodes.forEach((ep, i) =>
       out.push({ id: ep.video, where: `${show.id}, episode ${i + 1} (${ep.video})`, kind: "episode", until: ep.end }),
     );
+    if (show.intro) {
+      const { video, end } = show.intro;
+      out.push({ id: video, where: `${show.id}, intro (${video})`, kind: "episode", until: end });
+    }
     show.shorts?.forEach((ep, i) =>
       out.push({ id: ep.video, where: `${show.id}, short ${i + 1} (${ep.video})`, kind: "episode", until: ep.end }),
     );
