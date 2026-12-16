@@ -57,8 +57,8 @@ describe("what the scenes say", () => {
   });
 
   it("the end credits say «غدًا» for what comes tomorrow", () => {
-    const card = creditsCard(SCHEDULE, at(0, "22:40"));
-    expect(card.next.name).toBe("عالم غامبول المدهش الغريب");
+    const card = creditsCard(SCHEDULE, at(0, "22:20")); // the night's last show next, then the morning's
+    expect(card.next.name).toBe("تشيب وديل: حياة الحديقة");
     expect(card.then.map((x) => x.at)).toEqual(["غدًا، الساعة 08:00", "غدًا، الساعة 08:10"]);
   });
 
