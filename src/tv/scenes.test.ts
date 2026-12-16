@@ -14,6 +14,14 @@ const show = (id: string) => SCHEDULE.shows.find((s) => s.id === id)!;
 describe("what the scenes say", () => {
   it("counts from a Monday", () => expect(dowOf(dayOf(MON))).toBe(1));
 
+  it("on air, a short of another show of the same channel names that show", () => {
+    const now = at(0, "17:21", 30);
+    const a = airing(SCHEDULE, now)!;
+    const short = { ...a, episode: { ...a.episode, name: "فتيات القوة", label: "أوكتي" } };
+    expect(onAirBand(short, now).name).toBe("فتيات القوة");
+    expect(onAirBand(short, now).line).toBe(WORDS.line("أوكتي", a.show.from));
+  });
+
   it("on air, the band names the show, its episode and its channel, with the channel's day and time", () => {
     const now = at(0, "17:21", 30);
     const a = airing(SCHEDULE, now)!;

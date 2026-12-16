@@ -3,6 +3,7 @@ export type Day = 1 | 2 | 3 | 4 | 5 | 6 | 7; // 1 = Monday
 export type Episode = {
   video: string;
   label: string; // written by hand: «الحلقة الأولى», or a title
+  name?: string; // a short of another show of the same channel: that show's name, for the band
   start: number; // seconds into the video
   end: number;
   break?: number; // default: the middle; none under NO_BREAK_UNDER

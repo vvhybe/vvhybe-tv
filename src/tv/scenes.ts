@@ -12,7 +12,7 @@ export const dayName = (now: number) => DAYS[dowOf(dayOf(now)) as Day];
 export type BandText = { name: string; line: string; day: string; time: string };
 
 export const onAirBand = (a: Airing, now: number): BandText => ({
-  name: a.show.name,
+  name: a.episode.name ?? a.show.name,
   line: WORDS.line(a.episode.label, a.show.from),
   day: dayName(now),
   time: clockOf(now),
