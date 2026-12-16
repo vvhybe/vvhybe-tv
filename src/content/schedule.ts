@@ -1,8 +1,10 @@
 // a draft week: the owner drafts the real one (spec, Open 3)
 //
 // Every episode checked with yt-dlp on 2026-12-15, the rest on 2026-12-16: public, embeddable, no age limit, from its
-// rights holder's channel. Compilations air in parts of exactly a half hour or an hour, so their slots run full.
-// Lengths are the uploads' own (yt-dlp metadata); cut and credits points are his to find (spec, Open 8).
+// rights holder's channel; Spacetoon's Tom Sawyer, Cocotama and Katouri through YouTube's oEmbed (public, embeddable;
+// it can't tell an age limit) when YouTube stopped answering yt-dlp. Compilations air in parts of exactly a half hour
+// or an hour, so their slots run full. Lengths are the uploads' own; cut and credits points are his to find (spec,
+// Open 8).
 import type { Day, Schedule, Slot } from "../schedule/types";
 
 const on = (days: Day[], lineup: [time: string, show: string][]): Slot[] =>
@@ -18,12 +20,12 @@ const MORNING: [time: string, show: string][] = [
   ["08:25", "mickey"],
   ["08:50", "woody"],
   ["09:00", "shaun"],
-  ["09:30", "oggy"],
+  ["09:30", "katouri"],
   ["10:00", "sofia"],
   ["10:25", "spidey"],
   ["10:50", "masha"],
-  ["11:00", "tomjerry"],
-  ["11:30", "ola"],
+  ["11:00", "oggy"],
+  ["11:30", "cocotama"],
 ];
 /** Midday is for laughing: the comedies, an hour of SpongeBob and one of the Loud House. */
 const MIDDAY: [time: string, show: string][] = [
@@ -37,7 +39,7 @@ const MIDDAY: [time: string, show: string][] = [
   ["16:00", "shaun"],
   ["16:30", "tomjerry"],
 ];
-/** The evenings are the bigger children's: the classics at 17:15 (see the week), the heroes, the hour shows. */
+/** The evenings are the bigger children's: the classics at 17:15 (see the week) and 22:00, the heroes, the hours. */
 const EVENING: [time: string, show: string][] = [
   ["17:00", "calimero"],
   ["17:45", "gumball"],
@@ -46,7 +48,7 @@ const EVENING: [time: string, show: string][] = [
   ["20:00", "pink"],
   ["20:30", "daltons"],
   ["21:00", "loud"],
-  ["22:00", "phineas"],
+  ["22:00", "sawyer"],
   ["22:30", "calimero"],
   ["22:45", "gumball"],
 ];
@@ -801,6 +803,105 @@ export const SCHEDULE: Schedule = {
         { video: "vm2uqpqxpw8", label: "إنه وقت الصيف!، الجزء الأول", start: 0, end: 3540 },
         { video: "vm2uqpqxpw8", label: "إنه وقت الصيف!، الجزء الثاني", start: 3540, end: 7080 },
         { video: "vm2uqpqxpw8", label: "إنه وقت الصيف!، الجزء الثالث", start: 7080, end: 10620 },
+      ],
+      anchor: { date: ANCHOR, episode: 0 },
+    },
+    {
+      id: "sawyer",
+      name: "مغامرات توم سوير",
+      short: "توم سوير",
+      from: "سبيستون",
+      // a provisional face: the first episode's thumbnail and a moment of it
+      face: { poster: "CpOEXI7Puno", clip: { video: "CpOEXI7Puno", start: 60 } },
+      episodes: [
+        { video: "CpOEXI7Puno", label: "الحلقة 1", start: 0, end: 1519 },
+        { video: "MyUIz88IvL8", label: "الحلقة 2", start: 0, end: 1546 },
+        { video: "F4sXxnNv414", label: "الحلقة 3", start: 0, end: 1545 },
+        { video: "J8c9K1u-dXA", label: "الحلقة 5", start: 0, end: 1546 },
+        { video: "xE4ZIpHsCjE", label: "الحلقة 6", start: 0, end: 1546 },
+        { video: "WMO6Mx_gMSM", label: "الحلقة 7", start: 0, end: 1546 },
+        { video: "gDsvrKPvvEc", label: "الحلقة 11", start: 0, end: 1546 },
+        { video: "OP3vhI9isb8", label: "الحلقة 12", start: 0, end: 1546 },
+        { video: "kZIVnAcow8M", label: "الحلقة 13", start: 0, end: 1547 },
+        { video: "hwpM8l18gEU", label: "الحلقة 14", start: 0, end: 1546 },
+        { video: "wI1rlqfwfDg", label: "الحلقة 15", start: 0, end: 1547 },
+        { video: "Gl7PDFhs4vQ", label: "الحلقة 16", start: 0, end: 1542 },
+        { video: "dlMvT31c-LA", label: "الحلقة 17", start: 0, end: 1546 },
+        { video: "dWMumpGf2-Y", label: "الحلقة 18", start: 0, end: 1548 },
+        { video: "VfPDbPKohLo", label: "الحلقة 19", start: 0, end: 1548 },
+        { video: "bVWv_I6-Rzs", label: "الحلقة 20", start: 0, end: 1548 },
+        { video: "QR-fLFq553Q", label: "الحلقة 21", start: 0, end: 1548 },
+        { video: "boNwxPvnKxw", label: "الحلقة 22", start: 0, end: 1547 },
+        { video: "YNx7waYhc5s", label: "الحلقة 23", start: 0, end: 1548 },
+        { video: "jGcvFMkz4Fs", label: "الحلقة 24", start: 0, end: 1443 },
+        { video: "T4yE-RzzhlE", label: "الحلقة 25", start: 0, end: 1548 },
+        { video: "KsDfqUU5Ceg", label: "الحلقة 26", start: 0, end: 1548 },
+        { video: "JoJJJgxAO8c", label: "الحلقة 27", start: 0, end: 1549 },
+        { video: "ysL8UCBKq8A", label: "الحلقة 28", start: 0, end: 1548 },
+        { video: "KIxAdr8tfeo", label: "الحلقة 29", start: 0, end: 1548 },
+        { video: "-xzZqt6VQGw", label: "الحلقة 30", start: 0, end: 1548 },
+        { video: "FDpuHYNksvc", label: "الحلقة 31", start: 0, end: 1549 },
+        { video: "HMNu5SNg02E", label: "الحلقة 32", start: 0, end: 1549 },
+        { video: "81ZAmAs3GZ0", label: "الحلقة 33", start: 0, end: 1549 },
+        { video: "tH-ddGPKypA", label: "الحلقة 34", start: 0, end: 1547 },
+        { video: "yh2B8yDclKw", label: "الحلقة 35", start: 0, end: 1548 },
+        { video: "ZPRLmIJuprY", label: "الحلقة 36", start: 0, end: 1548 },
+        { video: "zuIGkYDyp38", label: "الحلقة 37", start: 0, end: 1548 },
+      ],
+      anchor: { date: ANCHOR, episode: 0 },
+    },
+    {
+      id: "cocotama",
+      name: "كوكوتاما",
+      from: "سبيستون",
+      // a provisional face: an episode's thumbnail and a moment of it
+      face: { poster: "jhAoPgqRn1k", clip: { video: "jhAoPgqRn1k", start: 60 } },
+      episodes: [
+        { video: "jhAoPgqRn1k", label: "مسابقةٌ لصنع أفضل خطميّ", start: 0, end: 1473 },
+        { video: "ln9-py5CanY", label: "الكوكوتاما تحتفل بمهرجان الحبوب", start: 0, end: 1470 },
+        { video: "Roq2khjNnSM", label: "أختي الأفضل وتستحق الأفضل", start: 0, end: 1470 },
+        { video: "VXX73hdAYSA", label: "التعاون أول خطوات النجاح", start: 0, end: 1474 },
+        { video: "_JVgdt3BFR0", label: "خدعة لوريل وهاردي", start: 0, end: 1476 },
+        { video: "C7AbiBGChuo", label: "أكول ضائع في الثلوج", start: 0, end: 1478 },
+        { video: "kvhv1udGIcQ", label: "خُدعة الجوكر باسل", start: 0, end: 1475 },
+        { video: "BxXizmqV2CQ", label: "السعي لتحقيق الحلم", start: 0, end: 1458 },
+        { video: "8ctWNQUKhoI", label: "رابطة المشجعين", start: 0, end: 1442 },
+        { video: "niB6xhKIRKs", label: "طيَ صفحة الخلاف", start: 0, end: 1466 },
+        { video: "GicrwR2LIGg", label: "التعاون سرُّ النجاح", start: 0, end: 1479 },
+        { video: "-njMgs1Ic-M", label: "عرض على مسرح المدينة الزرقاء", start: 0, end: 1470 },
+        { video: "nE6mmMkyrsM", label: "فِلم كوكوتامي", start: 0, end: 1472 },
+        { video: "zVAXx7jCMkM", label: "أسبوع الكوكوتاما السري", start: 0, end: 1470 },
+        { video: "GlzLwh4K47M", label: "صدى صداقة في الذاكرة", start: 0, end: 1473 },
+        { video: "UJU2BhywG2E", label: "مثالٌ يُحتذى به", start: 0, end: 1473 },
+        { video: "FXV1cgstbGE", label: "تدريب دليلة في نادي الكوكوتاما", start: 0, end: 1479 },
+        { video: "CcmcGOkb7LY", label: "مواجهة بين حكيمي الكوكوتاما", start: 0, end: 1464 },
+        { video: "mDUjdMZrLHA", label: "كنوز نسمة الثمينة", start: 0, end: 1479 },
+        { video: "cIbbsBvqifE", label: "طاقة الكوكوتاما تسبب الهلع", start: 0, end: 1471 },
+        { video: "DYEWZpt4Otk", label: "مهمة إنقاذ نسمة", start: 0, end: 1473 },
+        { video: "_wn7yPtUeho", label: "رجلٌ واحد وألف مهمة", start: 0, end: 1479 },
+        { video: "Vi1B4Pz2FwU", label: "مطاردة في عالم الكوكوتاما", start: 0, end: 1473 },
+        { video: "ubiNe0xUePA", label: "لننقذ عالم الكوكوتاما", start: 0, end: 1473 },
+        { video: "cuu9KfeLGrI", label: "الكوكوتاما معكم دوماً", start: 0, end: 1560 },
+      ],
+      anchor: { date: ANCHOR, episode: 0 },
+    },
+    {
+      id: "katouri",
+      name: "كاتوري",
+      from: "سبيستون",
+      // a provisional face: a compilation's thumbnail and a moment of it
+      face: { poster: "TtyFsWVRxuM", clip: { video: "TtyFsWVRxuM", start: 60 } },
+      episodes: [
+        { video: "TtyFsWVRxuM", label: "مغامرة لطيفة مع صغار كاتوري، الجزء الثاني", start: 0, end: 1740 },
+        { video: "3lsTJ2AkaT0", label: "مغامرة لطيفة مع صغار كاتوري، الجزء الأول", start: 0, end: 1740 },
+        { video: "F9j_wKFuQFk", label: "مجموعة حلقات لأجمل مغامرات الغابة", start: 0, end: 1740 },
+        { video: "JHRRGXy2VOc", label: "برفقة صغار كاتوري تتحول النزهة إلى مغامرة", start: 0, end: 1740 },
+        { video: "N9_4tIhbPeI", label: "لحظات سعيدة مع صغار كاتوري في أحضان الطبيعة", start: 0, end: 1740 },
+        { video: "l0cmsyKaeho", label: "كاتوري وأسرار الغابة، الجزء الأول", start: 0, end: 1740 },
+        { video: "l0cmsyKaeho", label: "كاتوري وأسرار الغابة، الجزء الثاني", start: 1740, end: 3480 },
+        { video: "_X-N947rGCk", label: "الصيف في الغابة، الجزء الأول", start: 0, end: 1740 },
+        { video: "_X-N947rGCk", label: "الصيف في الغابة، الجزء الثاني", start: 1740, end: 3480 },
+        { video: "fUXJBSipW3k", label: "رحلة استكشاف في الغابات مع صغار الكاتوري", start: 0, end: 1740 },
       ],
       anchor: { date: ANCHOR, episode: 0 },
     },
