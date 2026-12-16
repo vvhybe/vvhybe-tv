@@ -58,6 +58,24 @@ export function planOf(ep: Episode, ident: Ident): Airing["plan"] {
   return plan;
 }
 
+/**
+ * The schedule with each episode that can't play stood in for by its show's next one that can, wrapping round. Every
+ * other airing keeps its episode. A show none of whose episodes can play is left as it is.
+ */
+export function standIns(s: Schedule, cannot: ReadonlySet<string>): Schedule {
+  if (!cannot.size) return s;
+  const shows = s.shows.map((show) => {
+    const n = show.episodes.length;
+    if (!show.episodes.some((ep) => cannot.has(ep.video)) || show.episodes.every((ep) => cannot.has(ep.video)))
+      return show;
+    const next = (i: number) => {
+      for (let k = 1; ; k++) if (!cannot.has(show.episodes[(i + k) % n].video)) return show.episodes[(i + k) % n];
+    };
+    return { ...show, episodes: show.episodes.map((ep, i) => (cannot.has(ep.video) ? next(i) : ep)) };
+  });
+  return { ...s, shows };
+}
+
 function airingOf(s: Schedule, slot: Slot, start: number): Airing {
   const show = showOf(s, slot.show);
   const index = episodeIndex(s, show, start);

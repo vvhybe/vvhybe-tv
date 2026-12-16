@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SCHEDULE } from "../content/schedule";
-import { airing, identFor } from "../schedule/resolve";
+import { airing, identFor, SIGNAL_S } from "../schedule/resolve";
 import type { Phase } from "../schedule/types";
 import { createDirector, type Scene, type Screen } from "./director";
 
@@ -8,14 +8,15 @@ const MON = Date.UTC(2026, 11, 14);
 const sally = airing(SCHEDULE, MON + (17 * 60 + 15) * 60_000 + 1000)!; // Monday 17:15
 const at = (phase: Phase) => sally.start + sally.plan.find((p) => p.phase === phase)!.from * 1000;
 const VIDEO = sally.episode.video;
+const OTHER = sally.show.episodes.find((e) => e.video !== VIDEO)!.video; // Sally has two
 
 /** A television, faked to the edges: the clock, the player (whose start an ad can hold back), the screen. */
-function tv(start: number, { ad = 0, scale = 1, refused = 0 } = {}) {
+function tv(start: number, { ad = 0, scale = 1, refused = 0, failing = new Set<string>() } = {}) {
   let now = start;
   const log: { scene: Scene; at: number }[] = [];
   const calls: unknown[][] = [];
   let failed: (code: number) => void = () => {};
-  const ep = { t: 0, state: -1, visible: false, since: null as number | null, played: false };
+  const ep = { t: 0, state: -1, visible: false, since: null as number | null, played: false, video: "" };
   const episode = {
     place: (r: readonly number[]) => (calls.push(["place", ...r]), true),
     show: () => (ep.visible = true),
@@ -26,11 +27,12 @@ function tv(start: number, { ad = 0, scale = 1, refused = 0 } = {}) {
     },
     cue: (video: string, s: number) => {
       calls.push(["cue", video, s]);
-      Object.assign(ep, { t: s, state: 5, since: null });
+      Object.assign(ep, { t: s, state: 5, since: null, video });
     },
     play: () => {
       if (!ep.visible) return false;
       calls.push(["play"]);
+      if (failing.has(ep.video)) return (failed(150), true); // refused there and then, before play returns
       if (refused-- > 0) return true; // asked, but it stays where it was
       ep.since = now + (ep.played ? 0 : ad); // an ad holds back only its first start
       ep.played = true;
@@ -132,17 +134,38 @@ describe("the director", () => {
     expect(t.named("sound.break")).toEqual([["sound.break", 0]]);
   }, 60_000); // a whole slot, frame by frame
 
-  it("an episode that can't play shows the signal for 5 s, then the next slot's face until it starts", () => {
+  it("an episode that can't play shows the signal for 5 s, then the show's next episode, where the clock has the slot", () => {
     const t = tv(at("onair") + 60_000);
     t.run(4000);
     t.fail(150);
     const failedAt = t.log.at(-1)!.at;
+    t.run(10_000);
+    expect(t.log.map((x) => x.scene)).not.toContain("gap");
+    expect(t.log.at(-1)?.scene).toBe("onair");
+    const [, video, from] = t.named("cue").at(-1)!;
+    expect(video).toBe(OTHER);
+    expect(t.log.findLast((x) => x.scene === "onair")!.at - failedAt).toBeGreaterThanOrEqual(5000); // after 5 s of signal
+    expect(from as number).toBeGreaterThan(60); // joined a minute and more into the slot, as the clock has it
+  });
+
+  it("an episode refused the moment it's asked to play goes to its stand-in, never on air", () => {
+    const t = tv(at("signal"), { failing: new Set([VIDEO]) });
+    t.run(4000 + 10_000);
+    expect(t.log.map((x) => x.scene)).toEqual(["signal", "onair"]);
+    expect(t.sceneAt("onair")! - at("signal")).toBeGreaterThan((SIGNAL_S + 5) * 1000); // its signal, then 5 s more
+    expect(t.named("cue").map((c) => c[1])).toEqual([VIDEO, OTHER]);
+  });
+
+  it("when none of the show's episodes can play, the next slot's face until it starts", () => {
+    const t = tv(at("onair") + 60_000);
+    t.run(4000);
+    t.fail(150);
+    t.run(10_000);
+    t.fail(101); // its stand-in can't play either
     t.run(6000);
-    const scenes = t.log.slice(-2);
-    expect(scenes.map((x) => x.scene)).toEqual(["signal", "gap"]);
-    expect(scenes[1].at - failedAt).toBeGreaterThanOrEqual(5000);
+    expect(t.log.at(-1)?.scene).toBe("gap");
     expect(t.named("breakStart").at(-1)![1]).toMatchObject({ next: { show: { id: "gumball" }, at: "17:45" } });
-    t.run(MON + (17 * 60 + 45) * 60_000 - (at("onair") + 70_000) + 500, 1000);
+    t.run(MON + (17 * 60 + 45) * 60_000 - (at("onair") + 80_000) + 500, 1000);
     expect(t.log.at(-1)?.scene).toBe("signal"); // the next slot tunes in
   });
 

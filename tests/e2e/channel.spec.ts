@@ -112,3 +112,41 @@ test("from the gap before a slot, it tunes in on time", async ({ page }) => {
   await expect(page.locator("[data-player]")).toBeVisible();
   await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
 });
+
+test("an episode that can't play hands its slot to the show's next episode after 5 s of signal", async ({ page }) => {
+  test.setTimeout(120_000);
+  const calimero = airing(SCHEDULE, MON + (16 * 60 + 5) * 60_000 + 1000)!; // Monday 16:05
+  const standIn = calimero.show.episodes[(calimero.index + 1) % calimero.show.episodes.length];
+  await page.route("https://www.youtube.com/iframe_api", (r) =>
+    r.fulfill({ path: "tests/e2e/fake-youtube.js", contentType: "text/javascript" }),
+  );
+  await page.route("https://i.ytimg.com/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: PICTURE }));
+  const browserFrom = Date.parse("2031-03-03T03:03:00Z");
+  await page.clock.install({ time: browserFrom });
+  await page.route("**/api/time", async (r) => {
+    const browserNow = await page.evaluate(() => Date.now());
+    await r.fulfill({ json: { utc: calimero.start + 60_000 + (browserNow - browserFrom), offset: 0 } });
+  });
+  await page.goto("/?tier=flat");
+  await page.locator("body[data-ready]").waitFor();
+  await page.evaluate(
+    (v) => (window as unknown as { ytFake: { failing: Set<string> } }).ytFake.failing.add(v),
+    calimero.episode.video,
+  );
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+  await page.keyboard.press("Enter"); // switched on a minute into the slot
+
+  // every quarter second: the video the picture shows, if it shows one
+  const seen: { t: number; video: string | null }[] = [];
+  for (let t = 0; t < 16; t += 0.25) {
+    await page.clock.runFor(250);
+    const shown = await page.locator("[data-player]").isVisible();
+    seen.push({ t, video: shown ? await page.locator("[data-player] .yt-fake").getAttribute("data-video") : null });
+  }
+  expect(seen.some((s) => s.video === calimero.episode.video)).toBe(false); // the one that can't play never shows
+  const from = seen.find((s) => s.video === standIn.video)!.t;
+  expect(from).toBeGreaterThan(1.3 + 2.7 + 5); // the tube, the signal, 5 s more of it, then the stand-in's own
+  expect(seen.filter((s) => s.t >= from).every((s) => s.video === standIn.video)).toBe(true);
+  await expect(page.locator("[data-player] .yt-fake")).toHaveAttribute("data-state", "1");
+  await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
+});

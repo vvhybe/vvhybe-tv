@@ -7,7 +7,7 @@ import { ONAIR, WRITE, type CardKey, type Rect } from "../break/timeline";
 import { lerp, ease, span } from "../lib/motion";
 import type { EpisodePlayer } from "../player/episode";
 import { STATE } from "../player/youtube";
-import { airing, identFor, phaseAt, SIGNAL_S, BREAK_S, upcoming } from "../schedule/resolve";
+import { airing, identFor, phaseAt, SIGNAL_S, BREAK_S, standIns, upcoming } from "../schedule/resolve";
 import type { Airing, Ident, Phase, Schedule } from "../schedule/types";
 import type { SoundEngine } from "../sound/engine";
 import type { Stage } from "../stage/stage";
@@ -104,6 +104,21 @@ export function createDirector(d: DirectorDeps) {
   let failedAt: number | null = null;
   let identName: Ident = "drop";
   let askedAt = 0; // when the episode was last asked to play
+  /** the videos that couldn't play here; each one's airings go to its show's next episode (standIns) */
+  const cannot = new Set<string>();
+  let schedule = d.schedule;
+  let cued: string | null = null; // the video last loaded, whose error an error is
+
+  /** Asks the episode to play; false if it failed there and then, its error handled before play returned. */
+  const playing = () => {
+    d.episode.play();
+    return failedAt === null;
+  };
+
+  const cue = (video: string, at: number) => {
+    cued = video;
+    d.episode.cue(video, at);
+  };
 
   const enter = (s: Scene, at: number) => {
     scene = s;
@@ -111,7 +126,11 @@ export function createDirector(d: DirectorDeps) {
   };
 
   d.episode.onError((code) => {
-    if (!UNPLAYABLE.has(code) || failedAt !== null) return;
+    if (!UNPLAYABLE.has(code) || cued === null) return;
+    cannot.add(cued);
+    schedule = standIns(d.schedule, cannot);
+    // in an ident, the next slot's episode was cued ahead: that slot takes up its stand-in when it starts
+    if (failedAt !== null || scene === "ident") return;
     failedAt = d.clock.now();
     d.episode.hide();
     enter("signal", failedAt);
@@ -127,25 +146,25 @@ export function createDirector(d: DirectorDeps) {
     mayStart: () => smallMode(d.scale()) !== "too-small",
   });
 
-  function startBreak(now: number, t: number, cards = cardsAt(d.schedule, now)) {
+  function startBreak(now: number, t: number, cards = cardsAt(schedule, now)) {
     d.screen.breakStart(cards);
     enter("break", now - t * 1000);
   }
 
   function startIdent(now: number, t: number) {
     d.episode.hide();
-    identName = identFor(d.schedule, a!);
+    identName = identFor(schedule, a!);
     if (t < 0.5) d.sound.ident(identName);
     // the next slot's episode, cued and hidden, so it is ready when its signal ends
-    const [next] = upcoming(d.schedule, now, 1);
-    const coming = next && airing(d.schedule, next.start);
-    if (coming) d.episode.cue(coming.episode.video, coming.episode.start);
+    const [next] = upcoming(schedule, now, 1);
+    const coming = next && airing(schedule, next.start);
+    if (coming) cue(coming.episode.video, coming.episode.start);
     enter("ident", now - t * 1000);
   }
 
   function startGap(now: number) {
     d.sound.stop();
-    d.screen.breakStart(cardsAt(d.schedule, now));
+    d.screen.breakStart(cardsAt(schedule, now));
     enter("gap", now);
   }
 
@@ -154,7 +173,7 @@ export function createDirector(d: DirectorDeps) {
     joined = true;
     breakDone = false;
     failedAt = null;
-    const ph = phaseAt(d.schedule, now);
+    const ph = phaseAt(schedule, now);
     a = ph.airing;
     joinedAs = a?.start ?? ph.phase;
     pts = a && pointsOf(a);
@@ -166,7 +185,7 @@ export function createDirector(d: DirectorDeps) {
     }
     if (ph.phase === "ident") return startIdent(now, ph.t);
     d.episode.hide();
-    d.episode.cue(a.episode.video, ph.videoAt ?? a.episode.start);
+    cue(a.episode.video, ph.videoAt ?? a.episode.start);
     if (ph.phase === "break") {
       d.sound.break(ph.t);
       return startBreak(now, ph.t);
@@ -180,7 +199,11 @@ export function createDirector(d: DirectorDeps) {
   function follow(now: number) {
     const t = (now - since) / 1000;
     if (failedAt !== null) {
-      if (scene === "signal" && t >= FAILED_SIGNAL_S) startGap(now);
+      if (scene !== "signal" || t < FAILED_SIGNAL_S) return;
+      // the show's next episode takes the slot up where the clock has it; with none that can play, the gap
+      const standIn = phaseAt(schedule, now).airing;
+      if (standIn && !cannot.has(standIn.episode.video)) join(now);
+      else startGap(now);
       return;
     }
     if (scene === "gap" || scene === "asleep" || !a || !pts) return;
@@ -190,7 +213,7 @@ export function createDirector(d: DirectorDeps) {
       if (t < SIGNAL_S || d.episode.state() === STATE.UNSTARTED) return; // static until its signal ends and it's loaded
       d.episode.place(ONAIR, d.scale());
       d.episode.show();
-      d.episode.play();
+      if (!playing()) return; // refused there and then: the signal it failed to
       enter(v >= pts.creditsAt ? "credits" : v >= pts.nextAt ? "next" : "onair", now);
     } else if (scene === "onair") {
       if (!breakDone && pts.breakAt !== undefined && v >= pts.breakAt) {
@@ -204,7 +227,7 @@ export function createDirector(d: DirectorDeps) {
       breakDone = true;
       d.episode.place(ONAIR, d.scale()); // where the break left it, shown: it only plays while seen
       d.episode.show();
-      d.episode.play();
+      if (!playing()) return;
       enter(v >= pts.nextAt ? "next" : "onair", now);
     } else if (scene === "next" && v >= pts.creditsAt) enter("credits", now);
     // a television keeps playing: an episode that stands still on screen is asked again
@@ -225,13 +248,13 @@ export function createDirector(d: DirectorDeps) {
     if (scene === "signal" && Math.round(t * 30) % 2 === 0) d.screen.snow();
     if (scene === "next" && pts) {
       const p = (d.episode.time() - pts.nextAt) / Math.max(1, pts.creditsAt - pts.nextAt);
-      d.screen.lastMinute(lastMinuteBand(d.schedule, now), clock, p);
+      d.screen.lastMinute(lastMinuteBand(schedule, now), clock, p);
     }
     if (scene === "credits" && a) {
       const full = mode === "full";
       if (full) d.screen.band(onAirBand(a, now));
-      else d.screen.lastMinute(lastMinuteBand(d.schedule, now), clock, null);
-      d.screen.credits(creditsCard(d.schedule, now), full);
+      else d.screen.lastMinute(lastMinuteBand(schedule, now), clock, null);
+      d.screen.credits(creditsCard(schedule, now), full);
       const to = creditsRect(mode);
       const k = ease.inOut(span(t, 0, CREDITS_MOVE_S));
       d.episode.place(ONAIR.map((x, i) => Math.round(lerp(x, to[i], k))) as unknown as Rect, d.scale());
@@ -242,7 +265,7 @@ export function createDirector(d: DirectorDeps) {
     if (scene === "ident") d.screen.ident(identName, t, d.stage.ident(identName, t));
     if (scene === "asleep") {
       d.stage.still("asleep", now / 1000);
-      d.screen.asleep(asleepWords(d.schedule, now));
+      d.screen.asleep(asleepWords(schedule, now));
     }
   }
 
@@ -267,7 +290,7 @@ export function createDirector(d: DirectorDeps) {
         d.screen.snow();
         return;
       }
-      const ph = phaseAt(d.schedule, now);
+      const ph = phaseAt(schedule, now);
       if (!joined || (ph.airing?.start ?? ph.phase) !== joinedAs) join(now);
       else follow(now);
       show(now, mode);

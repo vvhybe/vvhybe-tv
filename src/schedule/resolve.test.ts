@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { airing, identFor, nextOpening, phaseAt, upcoming } from "./resolve";
+import { airing, identFor, nextOpening, phaseAt, standIns, upcoming } from "./resolve";
 import type { Schedule } from "./types";
 
 // Monday 2026-12-14 is channel day 20436 (days since 1970-01-01, a Thursday)
@@ -110,5 +110,23 @@ describe("the week, written once", () => {
       for (const t of ["16:00", "16:30", "16:40"]) names.push(identFor(S, airing(S, at(d, t, 5))!));
     expect(names.every((n, i) => i === 0 || n !== names[i - 1])).toBe(true);
     expect(identFor(S, airing(S, at(2, "16:30", 5))!)).toBe(identFor(S, airing(S, at(2, "16:30", 99))!));
+  });
+});
+
+describe("episodes that can't play", () => {
+  it("are stood in for by their show's next one that can, and every other airing keeps its own", () => {
+    const s = standIns(S, new Set(["a0"]));
+    expect(airing(s, at(0, "16:00", 5))!.episode.video).toBe("a1"); // a0's airing
+    expect(airing(s, at(0, "16:40", 5))!.episode.video).toBe("a1");
+    expect(airing(s, at(1, "16:00", 5))!.episode.video).toBe("a2");
+    expect(airing(s, at(0, "16:30", 5))!.episode.video).toBe("b0");
+  });
+
+  it("wrap round to the show's first that can", () => {
+    expect(airing(standIns(S, new Set(["a2"])), at(1, "16:00", 5))!.episode.video).toBe("a0");
+  });
+
+  it("leave a show none of whose episodes can play as it is", () => {
+    expect(airing(standIns(S, new Set(["b0"])), at(0, "16:30", 5))!.episode.video).toBe("b0");
   });
 });
