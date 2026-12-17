@@ -50,6 +50,7 @@ export function createFlatStage(svg: SVGSVGElement): Stage {
       floor.style.opacity = String(clamp01(rig.floor.uLift.value * 2));
     },
     resize: () => {}, // the drawing scales with the television
+    lighten: () => {},
     dispose: () => group.remove(),
   };
 }

@@ -1,7 +1,7 @@
 // The channel: every layer mounted once, the stage, the players, the sound and the clock made, and the director
 // run each frame. It comes on by itself, its sound off until the first key or touch, which also asks for the whole
-// screen (as every later one does, if it was left); the first two seconds also tell whether this television can
-// carry the 3D (it drops to the flat drawing under 30 frames a second, or without WebGL).
+// screen (as every later one does, if it was left). Its frame rate, measured while the stage is drawn, tells how much
+// 3D this television carries (tier.ts): it steps down, to fewer pixels or the flat drawing, and keeps that.
 import { useEffect, useRef, useState } from "react";
 import { BreakLayer, type BreakView } from "../break/BreakLayer";
 import { createClock, fetchTime, keepInSync } from "../clock/clock";
@@ -16,7 +16,7 @@ import { createSound } from "../sound/engine";
 import { createBug, type Bug } from "../stage/bug";
 import { createFlatStage } from "../stage/flat";
 import { createStage, type Stage } from "../stage/stage";
-import { pickTier } from "../stage/tier";
+import { lowest, pickTier, stageMeter, tierFor, tierStore, type Tier } from "../stage/tier";
 import { Asleep } from "../tv/Asleep";
 import { Band } from "../tv/Band";
 import { EndCredits } from "../tv/EndCredits";
@@ -28,8 +28,6 @@ import { Television, useStageScale } from "../tv/Television";
 import { TooSmall } from "../tv/TooSmall";
 import { createDirector } from "./director";
 import { createScreen, type Views } from "./screen";
-
-const MEASURE_S = 2;
 
 // the whole screen, where the browser allows it after a key (older TV browsers name it with a prefix)
 function fullScreen() {
@@ -48,13 +46,22 @@ const webgl = () => {
   }
 };
 
+const kept = () => {
+  try {
+    return tierStore(localStorage);
+  } catch {
+    return tierStore(undefined); // a browser that won't even show its storage
+  }
+};
+
 function Rig({ flat: forcedFlat }: { flat: boolean }) {
   const scale = useStageScale();
   const scaleNow = useRef(scale);
   useEffect(() => {
     scaleNow.current = scale;
   }, [scale]);
-  const [flat, setFlat] = useState(() => forcedFlat || pickTier(webgl()) === "flat");
+  const [first] = useState<Tier>(() => (forcedFlat ? "flat" : lowest(kept().get() ?? "full", pickTier(webgl()))));
+  const [flat, setFlat] = useState(first === "flat");
   const canvas = useRef<HTMLCanvasElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const stageLayer = useRef<HTMLDivElement>(null);
@@ -93,7 +100,9 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
     const layer = stageLayer.current!;
 
     void (async () => {
-      const s = flat ? createFlatStage(svg.current!) : await createStage(canvas.current!);
+      const s = flat
+        ? createFlatStage(svg.current!)
+        : await createStage(canvas.current!, first === "lite" ? "lite" : "full");
       if (gone) return s.dispose();
       stage = s;
       if (!flat) bug = await createBug(views.band.bug as HTMLCanvasElement);
@@ -129,22 +138,30 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
       addEventListener("pointerdown", onTouch);
 
       const born = performance.now();
-      let frames = 0;
+      const meter = stageMeter();
+      let tier: Tier = flat ? "flat" : first;
       const frame = () => {
         raf = requestAnimationFrame(frame);
         const t = (performance.now() - born) / 1000;
         director.frame();
-        layer.style.visibility = screen.stageShown() ? "visible" : "hidden";
+        const shows = screen.stageShown();
+        const seen = shows ? "visible" : "hidden";
+        if (layer.style.visibility !== seen) layer.style.visibility = seen;
         s.resize(scaleNow.current);
-        if (screen.stageShown()) s.render();
+        if (shows) s.render();
         if (bug) {
           bug.resize(scaleNow.current);
           bug.frame(t);
         }
         document.body.dataset.ready = "";
-        // too slow for the 3D: the same beats, drawn flat
-        if (!flat && ++frames && t >= MEASURE_S && frames / t < 30 && frames > 0) setFlat(true);
-        if (t >= MEASURE_S) frames = -Infinity;
+        // too slow for this much 3D: fewer pixels from the next frame, or the same beats drawn flat
+        const fps = tier === "flat" ? null : meter(t, shows);
+        if (fps !== null && lowest(tier, tierFor(fps)) !== tier) {
+          tier = tierFor(fps);
+          kept().set(tier);
+          if (tier === "flat") setFlat(true);
+          else s.lighten();
+        }
       };
       frame();
     })();
@@ -162,7 +179,7 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
       views.brk?.clipHost.replaceChildren();
       delete document.body.dataset.ready;
     };
-  }, [flat, views]);
+  }, [first, flat, views]);
 
   return (
     <>

@@ -10,12 +10,14 @@ import { STILLS, type Still } from "./stills";
 import { loadMark, markMesh } from "./markMesh";
 import { fillWidth, projector, type Rig } from "./rig";
 import { studio } from "./studio";
-import type { Tier } from "./tier";
+import { pixelsPer, type Tier } from "./tier";
 
 export type Stage = {
   render(): void;
   /** the stage's scale on this screen, to size the drawing buffer in real pixels */
   resize(scale: number): void;
+  /** from now on, draw the 3D in fewer pixels (lite); the flat drawing has nothing to lighten */
+  lighten(): void;
   ident(name: Ident, t: number): { word: boolean; out: boolean };
   breakFrame(t: number): void;
   /** the mark held still: standing (switched off) or asleep, t seconds in */
@@ -43,8 +45,6 @@ export function poses(r: Rig) {
   };
 }
 
-const PIXELS: Record<Exclude<Tier, "flat">, number> = { full: 1.5, lite: 1 }; // the most device pixels per stage px
-
 export async function createStage(canvas: HTMLCanvasElement, tier: Exclude<Tier, "flat"> = "full"): Promise<Stage> {
   const geometry = await loadMark();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === "full" });
@@ -58,6 +58,8 @@ export async function createStage(canvas: HTMLCanvasElement, tier: Exclude<Tier,
   scene.add(hero, floorMesh(floor));
   const cam = newCamera();
   const rig: Rig = { hero, cam, floor, env: scene.environmentRotation };
+  renderer.render(scene, cam); // once, unseen: its shaders built and its floor sent now, not in the first break
+  let size = "";
 
   return {
     ...poses(rig),
@@ -67,9 +69,15 @@ export async function createStage(canvas: HTMLCanvasElement, tier: Exclude<Tier,
       renderer.render(scene, cam);
     },
     resize(scale) {
-      const pr = Math.min(devicePixelRatio || 1, PIXELS[tier]);
+      const pr = pixelsPer(tier, devicePixelRatio);
+      const [w, h] = [Math.round(1920 * scale * pr), Math.round(1080 * scale * pr)];
+      if (size === `${w}x${h}`) return; // each new size makes a new drawing buffer: only when it changes
+      size = `${w}x${h}`;
       renderer.setPixelRatio(1);
-      renderer.setSize(Math.round(1920 * scale * pr), Math.round(1080 * scale * pr), false);
+      renderer.setSize(w, h, false);
+    },
+    lighten() {
+      tier = "lite";
     },
     dispose() {
       scene.traverse((o) => {

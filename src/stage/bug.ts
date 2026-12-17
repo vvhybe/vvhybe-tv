@@ -21,6 +21,7 @@ export async function createBug(canvas: HTMLCanvasElement): Promise<Bug> {
   const cam = new THREE.PerspectiveCamera(18, BUG_W / BUG_H, 0.1, 50);
   cam.position.set(0, 0, 11.2);
   cam.lookAt(0, 0, 0);
+  let size = "";
   return {
     frame(t) {
       mark.rotation.set(0, 0.42 * Math.sin(t * 0.55), 0);
@@ -30,8 +31,11 @@ export async function createBug(canvas: HTMLCanvasElement): Promise<Bug> {
     },
     resize(scale) {
       const pr = Math.min(devicePixelRatio || 1, 2) * 1.5; // small, so drawn sharper than the stage
+      const [w, h] = [Math.round(BUG_W * scale * pr), Math.round(BUG_H * scale * pr)];
+      if (size === `${w}x${h}`) return; // a new drawing buffer only when the size changes
+      size = `${w}x${h}`;
       renderer.setPixelRatio(1);
-      renderer.setSize(Math.round(BUG_W * scale * pr), Math.round(BUG_H * scale * pr), false);
+      renderer.setSize(w, h, false);
     },
     dispose() {
       (mark.material as THREE.Material).dispose();
