@@ -1,10 +1,11 @@
 // The director: one slot after another on the server's clock. Each frame it reads where the clock says the channel
 // is, joins it there whenever it wasn't already following it (switching on, a new slot, the network back), and
 // otherwise follows the episode by the player's own time: ads push the break and the credits later, and only the
-// slot's end is kept by the clock, so the credits absorb the delay. It never seeks forward inside an episode.
+// slot's end is kept by the clock, so the credits absorb the delay. It never seeks forward inside an episode. At the
+// credits the show fades out where it is, and the next show's own seconds play in its place beside what's next.
 import type { Card } from "../break/applyBreak";
-import { ONAIR, WRITE, type CardKey, type Rect } from "../break/timeline";
-import { lerp, ease, span } from "../lib/motion";
+import { ONAIR, WRITE, type CardKey } from "../break/timeline";
+import { ease, span } from "../lib/motion";
 import type { EpisodePlayer } from "../player/episode";
 import { STATE } from "../player/youtube";
 import { airing, identFor, phaseAt, SIGNAL_S, BREAK_S, standIns, upcoming, videoOf } from "../schedule/resolve";
@@ -48,7 +49,7 @@ export type DirectorDeps = {
   schedule: Schedule;
   episode: Pick<
     EpisodePlayer,
-    "place" | "show" | "hide" | "cue" | "play" | "pause" | "time" | "state" | "onError" | "mute"
+    "place" | "show" | "hide" | "cue" | "play" | "pause" | "time" | "state" | "onError" | "mute" | "level"
   >;
   stage: Pick<Stage, "ident" | "still">;
   sound: Pick<SoundEngine, "wake" | "break" | "ident" | "stop">;
@@ -65,7 +66,8 @@ const FAILED_SIGNAL_S = 5;
 /** How long a shown episode may stand still (paused, cued, refused its autoplay) before it is asked to play again. */
 const STALL_S = 3;
 const RUNNING: ReadonlySet<number> = new Set([STATE.PLAYING, STATE.BUFFERING, STATE.ENDED]);
-const CREDITS_MOVE_S = 0.9;
+/** how long the show takes to fade out, picture and sound, when its credits come */
+const FADE_S = 0.5;
 /** the gap's view: the break held where its first card is open, the name written, before its clip */
 const GAP_T = WRITE.next[1] + 0.01;
 
@@ -113,6 +115,8 @@ export function createDirector(d: DirectorDeps) {
   const cannot = new Set<string>();
   let schedule = d.schedule;
   let cued: string | null = null; // the video last loaded, whose error an error is
+  /** Whether the player holds the next show's own seconds, in the credits, in place of the faded show. */
+  let previewing = false;
 
   /** Asks the episode to play; false if it failed there and then, its error handled before play returned. */
   const playing = () => {
@@ -123,6 +127,15 @@ export function createDirector(d: DirectorDeps) {
   const cue = (video: string, at: number) => {
     cued = video;
     d.episode.cue(video, at);
+    d.episode.level(1); // whole again after a fade
+  };
+
+  /** Cues, in the credits, the next show's own seconds, as its picture in the break plays them; false if none. */
+  const cuePreview = (now: number) => {
+    previewing = true;
+    const clip = upcoming(schedule, now, 1)[0]?.show.face.clip;
+    if (clip) cue(clip.video, clip.start);
+    return !!clip;
   };
 
   const enter = (s: Scene, at: number) => {
@@ -134,6 +147,7 @@ export function createDirector(d: DirectorDeps) {
     if (!UNPLAYABLE.has(code) || cued === null) return;
     cannot.add(cued);
     schedule = standIns(d.schedule, cannot);
+    if (previewing) return d.episode.hide(); // the next show's seconds: what's next stays up without them
     // in an ident, the next slot's episode was cued ahead: that slot takes up its stand-in when it starts
     if (failedAt !== null || scene === "ident") return;
     failedAt = d.clock.now();
@@ -156,6 +170,7 @@ export function createDirector(d: DirectorDeps) {
 
   function startIdent(now: number, t: number) {
     d.episode.hide();
+    previewing = false;
     identName = identFor(schedule, a!);
     if (t < 0.5) d.sound.ident(identName);
     // what airs next, a gap's short or the next slot's episode, cued and hidden, so it is ready when its signal ends
@@ -189,7 +204,10 @@ export function createDirector(d: DirectorDeps) {
     if (ph.phase === "ident") return startIdent(now, ph.t);
     d.episode.hide();
     inIntro = videoOf(a, ph.phase) !== a.episode.video;
-    cue(videoOf(a, ph.phase), ph.videoAt ?? a.episode.start);
+    previewing = false;
+    // in the credits, what's next and its own seconds: never the end of the show
+    if (ph.phase !== "credits") cue(videoOf(a, ph.phase), ph.videoAt ?? a.episode.start);
+    else cuePreview(now);
     if (ph.phase === "break") {
       d.sound.break(ph.t);
       return startBreak(now, ph.t);
@@ -219,7 +237,7 @@ export function createDirector(d: DirectorDeps) {
       d.episode.place(ONAIR, d.scale());
       d.episode.show();
       if (!playing()) return; // refused there and then: the signal it failed to
-      enter(inIntro ? "onair" : v >= pts.creditsAt ? "credits" : v >= pts.nextAt ? "next" : "onair", now);
+      enter(inIntro ? "onair" : previewing || v >= pts.creditsAt ? "credits" : v >= pts.nextAt ? "next" : "onair", now);
     } else if (scene === "onair" && inIntro) {
       if (v < a.intro!.end) return;
       inIntro = false; // the intro is over: the episode, from its start, in the same picture
@@ -240,6 +258,15 @@ export function createDirector(d: DirectorDeps) {
       if (!playing()) return;
       enter(v >= pts.nextAt ? "next" : "onair", now);
     } else if (scene === "next" && v >= pts.creditsAt) enter("credits", now);
+    else if (scene === "credits" && !previewing && t >= FADE_S) {
+      // the show has faded out: it stops, and the next show's seconds play in its place
+      d.episode.pause();
+      if (!cuePreview(now)) d.episode.hide();
+      else {
+        d.episode.place(creditsRect(smallMode(d.scale())), d.scale());
+        playing();
+      }
+    }
     // a television keeps playing: an episode that stands still on screen is asked again
     if ((scene === "onair" || scene === "next" || scene === "credits") && !RUNNING.has(d.episode.state())) {
       if (now - askedAt >= STALL_S * 1000) {
@@ -265,9 +292,11 @@ export function createDirector(d: DirectorDeps) {
       if (full) d.screen.band(onAirBand(a, now));
       else d.screen.lastMinute(lastMinuteBand(schedule, now), clock, null);
       d.screen.credits(creditsCard(schedule, now), full);
-      const to = creditsRect(mode);
-      const k = ease.inOut(span(t, 0, CREDITS_MOVE_S));
-      d.episode.place(ONAIR.map((x, i) => Math.round(lerp(x, to[i], k))) as unknown as Rect, d.scale());
+      if (previewing) d.episode.place(creditsRect(mode), d.scale());
+      else {
+        d.episode.place(ONAIR, d.scale()); // fading out where it is, never squeezed while it plays
+        d.episode.level(1 - ease.inOut(span(t, 0, FADE_S)));
+      }
     }
     if (scene === "onair" || scene === "next") d.episode.place(ONAIR, d.scale());
     if (scene === "break") d.screen.breakFrame(t, breakMode(d.scale()));

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { SCHEDULE } from "../content/schedule";
-import { airing, identFor, SIGNAL_S } from "../schedule/resolve";
+import { airing, identFor, SIGNAL_S, upcoming } from "../schedule/resolve";
+import { ONAIR } from "../break/timeline";
+import { CREDITS } from "../tv/small";
 import type { Phase } from "../schedule/types";
 import { createDirector, type Scene, type Screen } from "./director";
 
@@ -52,6 +54,7 @@ function tv(
     state: () => ep.state,
     onError: (cb: (code: number) => void) => (failed = cb),
     mute: (on: boolean) => calls.push(["mute", on]),
+    level: (k: number) => calls.push(["level", k]),
   };
   const screen = new Proxy({} as Screen, {
     get: (_, k: string) =>
@@ -130,6 +133,49 @@ describe("the director", () => {
     expect(t.named("cue").filter((c) => c[1] === VIDEO)).toEqual([["cue", VIDEO, sally.episode.start]]);
     expect(t.named("seekTo")).toEqual([]);
   }, 60_000); // a whole slot, frame by frame
+
+  describe("the end credits", () => {
+    const [nextUp] = upcoming(SCHEDULE, at("credits"), 1);
+    const PREVIEW = nextUp.show.face.clip; // the next show's own seconds, as its picture in the break plays them
+    const after = (t: ReturnType<typeof tv>, k: string) => t.calls.slice(t.calls.findIndex((c) => c[0] === k));
+
+    it("fades the show out where it is, then plays the next show's own seconds in its place", () => {
+      const t = tv(at("credits") - 10_000);
+      t.run(10_000 + SIGNAL_S * 1000 + 300); // tuned in ten seconds before them, behind its signal
+      expect(t.log.at(-1)?.scene).toBe("credits");
+      const start = t.calls.length;
+      t.run(600);
+      const fade = t.calls.slice(start).filter((c) => c[0] === "level" && (c[1] as number) < 1);
+      expect(fade.length).toBeGreaterThan(1); // picture and sound, over half a second
+      expect(t.calls.slice(start).filter((c) => c[0] === "place")).toContainEqual(["place", ...ONAIR]); // not squeezed
+      t.run(400);
+      expect(t.named("cue").at(-1)).toEqual(["cue", PREVIEW.video, PREVIEW.start]);
+      const preview = after(t, "pause");
+      expect(preview.findIndex((c) => c[0] === "cue")).toBeGreaterThan(0); // the show stops before the next one loads
+      expect(preview).toContainEqual(["level", 1]);
+      expect(preview).toContainEqual(["play"]);
+      t.run(2000);
+      expect(t.named("place").at(-1)).toEqual(["place", ...CREDITS]);
+      expect(t.log.at(-1)?.scene).toBe("credits");
+    });
+
+    it("tuned in during them, plays the next show's seconds, not the end of the show", () => {
+      const t = tv(at("credits") + 10_000);
+      expect(t.named("cue")).toEqual([["cue", PREVIEW.video, PREVIEW.start]]);
+      t.run((SIGNAL_S + 1) * 1000);
+      expect(t.log.map((x) => x.scene)).toEqual(["signal", "credits"]);
+      expect(t.named("place").at(-1)).toEqual(["place", ...CREDITS]);
+    });
+
+    it("a preview that can't play leaves the card up, and the slot ends on time", () => {
+      const t = tv(at("credits") + 10_000, { failing: new Set([PREVIEW.video]) });
+      t.run((SIGNAL_S + 1) * 1000);
+      expect(t.log.at(-1)?.scene).toBe("credits"); // not the signal's static
+      t.run(at("ident") - at("credits"));
+      expect(t.log.map((x) => x.scene).slice(0, 3)).toEqual(["signal", "credits", "ident"]);
+      expect(Math.abs(t.sceneAt("ident")! - at("ident"))).toBeLessThan(200);
+    });
+  });
 
   it("plays the break where the clock puts it when nothing holds the episode back", () => {
     const t = tv(at("signal"));

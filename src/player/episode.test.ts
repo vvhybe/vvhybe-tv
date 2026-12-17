@@ -22,6 +22,22 @@ describe("the episode's player", () => {
     expect(yt.names()).toContain("playVideo");
   });
 
+  it("fades its picture and its sound together, telling YouTube only of a change", () => {
+    const { yt, player } = setUp();
+    yt.clear();
+    player.level(0.5);
+    player.level(0.5);
+    player.level(0);
+    expect(yt.calls).toEqual([
+      ["setVolume", 50],
+      ["setVolume", 0],
+    ]);
+    expect(yt.host.style.opacity).toBe("0");
+    player.level(1);
+    expect(yt.calls.at(-1)).toEqual(["setVolume", 100]);
+    expect(yt.host.style.opacity).toBe("1");
+  });
+
   it("pauses when hidden", () => {
     const { yt, player } = setUp();
     player.show();

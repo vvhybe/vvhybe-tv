@@ -1,5 +1,6 @@
-// The end credits: the picture steps aside to the left and keeps playing; on the right, what's next takes the
-// screen: «التالي», its picture, its name in his hand, its episode and its time, and smaller, the two after it.
+// The end credits: the show fades out, and on the left the next show's own seconds play in its place; on the right,
+// what's next takes the screen: «التالي», its picture, its name handwritten, its episode and its time, and smaller,
+// the two after it.
 import { memo, useEffect, useRef } from "react";
 import { WORDS } from "../content/words";
 import { Hand } from "./Hand";

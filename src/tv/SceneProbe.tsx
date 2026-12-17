@@ -9,7 +9,7 @@ import { SCHEDULE } from "../content/schedule";
 import { EpisodePlayer } from "../player/episode";
 import { Picture } from "../player/Picture";
 import { loadYouTube, youTubeMaker } from "../player/youtube";
-import { airing, IDENT_S, phaseAt } from "../schedule/resolve";
+import { airing, IDENT_S, phaseAt, upcoming } from "../schedule/resolve";
 import type { Ident } from "../schedule/types";
 import { createBug, type Bug } from "../stage/bug";
 import { createFlatStage } from "../stage/flat";
@@ -97,7 +97,10 @@ function Probe({ scene: asked, flat }: { scene: string; flat: boolean }) {
       const snow = createSnow(views.signal);
       const start = performance.now();
       const first = airing(SCHEDULE, clock.now());
-      if (first) episode.cue(first.episode.video, phaseAt(SCHEDULE, clock.now()).videoAt ?? first.episode.start);
+      // in the credits, the next show's own seconds, as the director plays them in the faded show's place
+      const preview = asked === "credits" ? upcoming(SCHEDULE, clock.now(), 1)[0]?.show.face.clip : undefined;
+      if (preview) episode.cue(preview.video, preview.start);
+      else if (first) episode.cue(first.episode.video, phaseAt(SCHEDULE, clock.now()).videoAt ?? first.episode.start);
 
       const frame = () => {
         raf = requestAnimationFrame(frame);

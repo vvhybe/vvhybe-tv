@@ -73,9 +73,13 @@ test("the last minute says what's next, and its strip turns from 0s to 1s, right
   expect(half.onesLeft).toBeGreaterThanOrEqual(half.zerosRight - 1); // the ones fill in from the right
 });
 
-test("in the end credits, the player steps aside for what's next", async ({ page }) => {
+test("in the end credits, the next show's own seconds play in the show's place, beside what's next", async ({
+  page,
+}) => {
   await open(page, "credits", phaseStart("credits") + 2000);
   await expect.poll(() => place(page)).toEqual([96, 318, 896, 504]);
+  const clip = SCHEDULE.shows.find((s) => s.id === "gumball")!.face.clip;
+  await expect(page.locator("[data-player] .yt-fake")).toHaveAttribute("data-video", clip.video);
   const card = page.locator("[data-credits][data-on]");
   await expect(card).toBeVisible();
   await expect(card.locator("img[data-pic]")).toHaveAttribute("src", new RegExp(poster("gumball")));
@@ -94,7 +98,9 @@ test("outside its hours, it sleeps until the next opening", async ({ page }) => 
 test.describe("small screens cut instead of shrinking", () => {
   test.describe("at 800×450 (scale 0.417)", () => {
     test.use({ viewport: { width: 800, height: 450 } });
-    test("the credits keep the player in its place, and only the band says what's next", async ({ page }) => {
+    test("the credits play the next show's seconds in the player's place, and only the band says what's next", async ({
+      page,
+    }) => {
       await open(page, "credits", phaseStart("credits") + 2000);
       await expect.poll(() => place(page)).toEqual([0, 0, 1920, 1080]);
       await expect(page.locator("[data-credits][data-on]")).toHaveCount(0);

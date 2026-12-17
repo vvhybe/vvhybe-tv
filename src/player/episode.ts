@@ -9,6 +9,7 @@ export class EpisodePlayer {
   private visible = false;
   private pending: { video: string; at: number } | null = null;
   private at: string | null = null; // the place it stands, so a frame that doesn't move it changes nothing
+  private volume = 100;
   private ended: () => void = () => {};
   private failed: (code: number) => void = () => {};
 
@@ -75,6 +76,15 @@ export class EpisodePlayer {
 
   state(): number {
     return this.ready ? this.player.getPlayerState() : STATE.UNSTARTED;
+  }
+
+  /** 1 whole, 0 gone: its picture's opacity and its sound's volume together, for a fade */
+  level(k: number) {
+    const volume = Math.round(k * 100);
+    if (volume === this.volume || !this.ready) return;
+    this.volume = volume;
+    this.host.style.opacity = String(volume / 100);
+    this.player.setVolume(volume);
   }
 
   mute(on: boolean) {
