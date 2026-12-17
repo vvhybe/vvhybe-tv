@@ -6,8 +6,8 @@ import { studio } from "./studio";
 
 export type Bug = { frame(t: number): void; resize(scale: number): void; dispose(): void };
 
-export const BUG_W = 64;
-export const BUG_H = 84;
+export const BUG_W = 90; // the band's canvas, in stage pixels
+export const BUG_H = 118;
 
 export async function createBug(canvas: HTMLCanvasElement): Promise<Bug> {
   const geometry = await loadMark();
