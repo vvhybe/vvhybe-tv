@@ -39,11 +39,11 @@ const place = (page: Page) =>
       ["left", "top", "width", "height"].map((k) => parseFloat((el as HTMLElement).style[k as "left"])),
     );
 
-test("on air, the band names the show and its episode, in the channel's time, not the browser's", async ({ page }) => {
+test("on air, the band names the show alone, in the channel's time, not the browser's", async ({ page }) => {
   await open(page, "onair", at("17:21") + 5000);
   const band = page.locator("[data-band]");
   await expect(band.locator("[data-name]")).toHaveText("سالي");
-  await expect(band.locator("[data-line]")).toHaveText("الحلقة الأولى، من قناة سبيستون على يوتيوب");
+  await expect(band.locator("[data-line]")).toBeEmpty();
   await expect(band.locator("[data-day]")).toHaveText("الاثنين");
   await expect(band.locator("[data-time]")).toHaveText("17:21");
   expect(await page.evaluate(() => new Date().getUTCFullYear())).toBe(2031);

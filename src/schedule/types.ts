@@ -14,7 +14,7 @@ export type Show = {
   id: string;
   name: string; // as its channel writes it
   short?: string; // under small pictures
-  from: string; // the channel it comes from, in «من قناة … على يوتيوب»
+  from: string; // the channel it comes from, credited in the break: «من قناة … على يوتيوب»
   face: { poster: string; clip: { video: string; start: number } };
   episodes: Episode[];
   /** clips of a minute or a few, to fill a gap between slots near the show's own (see resolve's shortAfter) */

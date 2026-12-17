@@ -22,7 +22,6 @@ const whenAt = (time: string, when: When) =>
 
 export const WORDS = {
   // the band
-  line: (label: string, from: string) => `${label}، من قناة ${from} على يوتيوب`,
   nextBand: (name: string) => `التالي: ${name}`,
   // the break and the end credits
   backSoon: "سنعود بعد قليل",

@@ -14,8 +14,7 @@ describe("the words on screen", () => {
     expect(WORDS.asleep("16:00", 1)).toBe("نلتقي يوم الاثنين، الساعة 16:00");
   });
 
-  it("writes the band's line and the channel's credit", () => {
-    expect(WORDS.line("الحلقة الأولى", "سبيستون")).toBe("الحلقة الأولى، من قناة سبيستون على يوتيوب");
+  it("writes the channel's credit and the band's next", () => {
     expect(WORDS.from("سبيستون")).toBe("من قناة سبيستون على يوتيوب");
     expect(WORDS.nextBand("سالي")).toBe("التالي: سالي");
   });

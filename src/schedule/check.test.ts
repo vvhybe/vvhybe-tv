@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkStatic, checkVideos, factsFrom, type Problem, type VideoFacts } from "./check";
+import { checkStatic, checkVideos, factsFrom, LABEL_MAX, type Problem, type VideoFacts } from "./check";
 import type { Schedule } from "./types";
 
 const NOW = Date.UTC(2026, 11, 15, 12);
@@ -38,6 +38,16 @@ describe("the static check", () => {
     const s = base();
     s.shows[0].episodes[3].label = " ";
     expect(fails(checkStatic(s, NOW))).toHaveLength(1);
+  });
+
+  it("fails a label longer than the end credits can carry, counting letters, not bytes", () => {
+    const s = base();
+    s.shows[0].episodes[3].label = "ب".repeat(LABEL_MAX);
+    expect(checkStatic(s, NOW)).toEqual([]);
+    s.shows[0].episodes[3].label = "ب".repeat(LABEL_MAX + 1);
+    expect(fails(checkStatic(s, NOW))).toEqual([
+      expect.objectContaining({ where: expect.stringMatching(/episode 4/), what: expect.stringMatching(/long/) }),
+    ]);
   });
 
   it("fails a short without a label, as it fails an episode", () => {

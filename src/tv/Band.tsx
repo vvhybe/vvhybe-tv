@@ -1,6 +1,6 @@
 // The band: the channel's own strip, lying on the picture's top as a television's does, over a fade that keeps it
-// legible on any picture. On the left the bug (the live silver mark), the live dot, and the show's name over its line
-// (in the last minute, what's next, with its picture); on the right the day and the clock in the channel's time;
+// legible on any picture. On the left the bug (the live silver mark), the live dot, and the show's name alone (in the
+// last minute, what's next over its time, with its picture); on the right the day and the clock in the channel's time;
 // along its foot, the last minute counted in zeros turning to ones. Sized to be read across a living room, and spaced
 // with margins, not gap, which a 2018 television's browser doesn't know in a row.
 import { memo, useEffect, useRef } from "react";

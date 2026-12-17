@@ -9,11 +9,11 @@ import { clamp01 } from "../lib/motion";
 export const clockOf = (now: number) => new Date(now).toISOString().slice(11, 16);
 export const dayName = (now: number) => DAYS[dowOf(dayOf(now)) as Day];
 
-export type BandText = { name: string; line: string; day: string; time: string };
+/** on air, the show's name alone: its episode's title is for the end credits' «التالي» */
+export type BandText = { name: string; day: string; time: string };
 
 export const onAirBand = (a: Airing, now: number): BandText => ({
   name: a.episode.name ?? a.show.name,
-  line: WORDS.line(a.episode.label, a.show.from),
   day: dayName(now),
   time: clockOf(now),
 });

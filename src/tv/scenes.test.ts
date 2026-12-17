@@ -19,15 +19,13 @@ describe("what the scenes say", () => {
     const a = airing(SCHEDULE, now)!;
     const short = { ...a, episode: { ...a.episode, name: "فتيات القوة", label: "أوكتي" } };
     expect(onAirBand(short, now).name).toBe("فتيات القوة");
-    expect(onAirBand(short, now).line).toBe(WORDS.line("أوكتي", a.show.from));
   });
 
-  it("on air, the band names the show, its episode and its channel, with the channel's day and time", () => {
+  it("on air, the band names the show alone, no episode under it, with the channel's day and time", () => {
     const now = at(0, "17:21", 30);
     const a = airing(SCHEDULE, now)!;
     expect(onAirBand(a, now)).toEqual({
       name: "سالي",
-      line: WORDS.line("الحلقة الأولى", show("sally").from),
       day: "الاثنين",
       time: "17:21",
     });

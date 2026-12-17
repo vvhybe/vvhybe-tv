@@ -26,10 +26,10 @@ const picture = (img: HTMLImageElement, id: string) => {
 
 // ---------------------------------------------------------------- the band
 
-/** On air: the show's name over its line, the day and the clock. */
+/** On air: the show's name alone, the day and the clock. */
 export function setBand(v: BandView, b: BandText) {
   text(v.name, b.name);
-  text(v.line, b.line);
+  text(v.line, "");
   text(v.day, b.day);
   text(v.time, b.time);
   shown(v.picture, false);

@@ -15,6 +15,8 @@ export type VideoFacts = {
 };
 
 export const AUDIENCE = ["MA"]; // the audience's countries: Morocco, whose clock the channel keeps
+/** the most letters an episode's title has under the end credits' «التالي», its time after it: a title, not a sentence */
+export const LABEL_MAX = 45;
 const CLIP_S = 5;
 const RUN_OUT_DAYS = 28;
 const WEEK_S = 7 * 86_400;
@@ -39,6 +41,7 @@ export function checkStatic(s: Schedule, now = Date.now()): Problem[] {
         i < n ? `${show.id}, episode ${i + 1} (${ep.video})` : `${show.id}, short ${i - n + 1} (${ep.video})`;
       const credits = ep.credits ?? ep.end - CREDITS_DEFAULT;
       if (!ep.label.trim()) problems.push(fail(where, "has no label"));
+      if ([...ep.label].length > LABEL_MAX) problems.push(fail(where, "has a label too long for the end credits"));
       if (!(ep.start >= 0 && ep.start < ep.end)) problems.push(fail(where, "ends before it starts"));
       if (ep.break !== undefined && !(ep.start < ep.break && ep.break < credits))
         problems.push(fail(where, "has its break outside the episode"));
