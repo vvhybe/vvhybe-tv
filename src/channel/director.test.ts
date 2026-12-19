@@ -279,7 +279,7 @@ describe("the director", () => {
     t.fail(101); // its stand-in can't play either
     t.run(6000);
     expect(t.log.at(-1)?.scene).toBe("gap");
-    expect(t.named("breakStart").at(-1)![1]).toMatchObject({ next: { show: { id: "gumball" }, at: "17:45" } });
+    expect(t.named("breakStart").at(-1)![1]).toMatchObject({ next: { show: { id: "fixies" }, at: "17:45" } });
     t.run(MON + (17 * 60 + 45) * 60_000 - (at("onair") + 80_000) + 500, 1000);
     expect(t.log.at(-1)?.scene).toBe("signal"); // the next slot tunes in
   });

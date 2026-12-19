@@ -40,9 +40,9 @@ describe("what the scenes say", () => {
 
   it("in the last minute, the band names what's next, its picture and its hour", () => {
     expect(lastMinuteBand(SCHEDULE, at(0, "17:44"))).toEqual({
-      name: WORDS.nextBand("عالم غامبول المدهش الغريب"),
+      name: WORDS.nextBand("الفيكسيز"),
       line: "الساعة 17:45",
-      picture: show("gumball").face.poster,
+      picture: show("fixies").face.poster,
     });
     expect(lastMinuteBand(SCHEDULE, at(0, "22:59")).line).toBe("غدًا، الساعة 08:00");
   });
@@ -51,8 +51,8 @@ describe("what the scenes say", () => {
     const label = airing(SCHEDULE, at(0, "17:45"))!.episode.label;
     expect(creditsCard(SCHEDULE, at(0, "17:40"))).toEqual({
       next: {
-        name: "عالم غامبول المدهش الغريب",
-        picture: show("gumball").face.poster,
+        name: "الفيكسيز",
+        picture: show("fixies").face.poster,
         line: `${label}، الساعة 17:45`,
       },
       then: [

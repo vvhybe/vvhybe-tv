@@ -53,9 +53,9 @@ test("on air, the band names the show alone, in the channel's time, not the brow
 test("the last minute says what's next, and its strip turns from 0s to 1s, right to left", async ({ page }) => {
   await open(page, "next", phaseStart("next") + 1000);
   const band = page.locator("[data-band]");
-  await expect(band.locator("[data-name]")).toHaveText("التالي: عالم غامبول المدهش الغريب");
+  await expect(band.locator("[data-name]")).toHaveText("التالي: الفيكسيز");
   await expect(band.locator("[data-line]")).toHaveText("الساعة 17:45");
-  await expect(band.locator("img[data-next-pic]")).toHaveAttribute("src", new RegExp(poster("gumball")));
+  await expect(band.locator("img[data-next-pic]")).toHaveAttribute("src", new RegExp(poster("fixies")));
   const strip = async () =>
     page.locator("[data-count]").evaluate((el) => {
       const ones = el.querySelector("[data-ones]")!;
@@ -78,12 +78,12 @@ test("in the end credits, the next show's own seconds play in the show's place, 
 }) => {
   await open(page, "credits", phaseStart("credits") + 2000);
   await expect.poll(() => place(page)).toEqual([96, 318, 896, 504]);
-  const clip = SCHEDULE.shows.find((s) => s.id === "gumball")!.face.clip;
+  const clip = SCHEDULE.shows.find((s) => s.id === "fixies")!.face.clip;
   await expect(page.locator("[data-player] .yt-fake")).toHaveAttribute("data-video", clip.video);
   const card = page.locator("[data-credits][data-on]");
   await expect(card).toBeVisible();
-  await expect(card.locator("img[data-pic]")).toHaveAttribute("src", new RegExp(poster("gumball")));
-  await expect(card.locator("[data-hand]")).toHaveText("عالم غامبول المدهش الغريب");
+  await expect(card.locator("img[data-pic]")).toHaveAttribute("src", new RegExp(poster("fixies")));
+  await expect(card.locator("[data-hand]")).toHaveText("الفيكسيز");
 });
 
 test("outside its hours, it sleeps until the next opening", async ({ page }) => {
@@ -104,7 +104,7 @@ test.describe("small screens cut instead of shrinking", () => {
       await open(page, "credits", phaseStart("credits") + 2000);
       await expect.poll(() => place(page)).toEqual([0, 0, 1920, 1080]);
       await expect(page.locator("[data-credits][data-on]")).toHaveCount(0);
-      await expect(page.locator("[data-band] [data-name]")).toHaveText("التالي: عالم غامبول المدهش الغريب");
+      await expect(page.locator("[data-band] [data-name]")).toHaveText("التالي: الفيكسيز");
     });
   });
 
