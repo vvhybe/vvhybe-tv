@@ -9,7 +9,8 @@ import { airing } from "../../src/schedule/resolve";
 const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#2a6"/></svg>`;
 const MON = Date.UTC(2026, 11, 14);
 const slot = airing(SCHEDULE, MON + (13 * 60 + 45) * 60_000 + 1000)!; // Monday 13:45, Zafari
-const breakPoint = slot.episode.start + (slot.plan[1].to - slot.plan[1].from);
+const onAirFor = slot.plan[1].to - slot.plan[1].from; // from the episode's start to its break
+const breakPoint = slot.episode.start + onAirFor;
 
 const place = (page: Page) =>
   page
@@ -82,7 +83,7 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
   });
 
   // on towards the break point, then every quarter second through the break
-  await page.clock.fastForward((breakPoint - 8) * 1000);
+  await page.clock.fastForward((onAirFor - 8) * 1000);
   const seen: { t: number; shown: boolean }[] = [];
   for (let t = 0; t < 60; t += 0.25) {
     await page.clock.runFor(250);
