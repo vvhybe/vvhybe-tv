@@ -8,7 +8,7 @@ import { airing } from "../../src/schedule/resolve";
 
 const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#2a6"/></svg>`;
 const MON = Date.UTC(2026, 11, 14);
-const slot = airing(SCHEDULE, MON + (13 * 60 + 45) * 60_000 + 1000)!; // Monday 13:45, Calimero
+const slot = airing(SCHEDULE, MON + (13 * 60 + 45) * 60_000 + 1000)!; // Monday 13:45, Zafari
 const breakPoint = slot.episode.start + (slot.plan[1].to - slot.plan[1].from);
 
 const place = (page: Page) =>
@@ -62,7 +62,7 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
 
   await page.clock.runFor(2000); // on by itself, no key
   // between slots: the next one's face, under «التالي»
-  await expect(page.locator('[data-say="next"][data-on] [data-hand]')).toHaveText("كاليميرو");
+  await expect(page.locator('[data-say="next"][data-on] [data-hand]')).toHaveText(slot.show.name);
 
   await page.clock.runFor(9000); // the slot's signal: static, the player hidden
   await expect(page.locator("[data-signal][data-on]")).toBeVisible();
@@ -70,7 +70,7 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
   await page.clock.runFor(3500); // on air
   await expect(page.locator("[data-player]")).toBeVisible();
   expect(await place(page)).toEqual([0, 0, 1920, 1080]);
-  await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
+  await expect(page.locator("[data-band] [data-name]")).toHaveText(slot.show.name);
   // YouTube draws its title along the player's top and its logo along its foot: both fall outside the picture
   expect(await picture(page)).toEqual({
     above: 130,
@@ -101,8 +101,8 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
 test("a short fills the gap before a slot, and the slot still starts on time", async ({ page }) => {
   test.setTimeout(120_000);
   const TUE = Date.UTC(2026, 11, 15);
-  const calimero = airing(SCHEDULE, TUE + (13 * 60 + 45) * 60_000 + 1000)!; // Tuesday 13:45, after Gumball's 13:30
-  let last = calimero.start - 1000;
+  const zafari = airing(SCHEDULE, TUE + (13 * 60 + 45) * 60_000 + 1000)!; // Tuesday 13:45, after Gumball's 13:30
+  let last = zafari.start - 1000;
   while (!airing(SCHEDULE, last)) last -= 1000;
   const short = airing(SCHEDULE, last)!; // what airs last before it: a short, in the gap
   expect(short.show.shorts?.map((x) => x.video)).toContain(short.episode.video);
@@ -124,17 +124,17 @@ test("a short fills the gap before a slot, and the slot still starts on time", a
   await page.clock.runFor(4000); // past its signal
   await expect(page.locator("[data-player]")).toBeVisible(); // the short plays, as the show's
   await expect(page.locator("[data-band] [data-name]")).toHaveText(short.show.name);
-  await page.clock.runFor(calimero.start - 10_000 - (await channelNow())); // the moment it leaves
-  await expect(page.locator('[data-say="next"][data-on] [data-hand]')).toHaveText("كاليميرو");
+  await page.clock.runFor(zafari.start - 10_000 - (await channelNow())); // the moment it leaves
+  await expect(page.locator('[data-say="next"][data-on] [data-hand]')).toHaveText(zafari.show.name);
   await page.clock.runFor(16_000); // past 13:45 and its signal
   await expect(page.locator("[data-player]")).toBeVisible();
-  await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
+  await expect(page.locator("[data-band] [data-name]")).toHaveText(zafari.show.name);
 });
 
 test("an episode that can't play hands its slot to the show's next episode after 5 s of signal", async ({ page }) => {
   test.setTimeout(120_000);
-  const calimero = airing(SCHEDULE, MON + (13 * 60 + 45) * 60_000 + 1000)!; // Monday 13:45
-  const standIn = calimero.show.episodes[(calimero.index + 1) % calimero.show.episodes.length];
+  const zafari = airing(SCHEDULE, MON + (13 * 60 + 45) * 60_000 + 1000)!; // Monday 13:45
+  const standIn = zafari.show.episodes[(zafari.index + 1) % zafari.show.episodes.length];
   await page.route("https://www.youtube.com/iframe_api", (r) =>
     r.fulfill({ path: "tests/e2e/fake-youtube.js", contentType: "text/javascript" }),
   );
@@ -143,13 +143,13 @@ test("an episode that can't play hands its slot to the show's next episode after
   await page.clock.install({ time: browserFrom });
   await page.route("**/api/time", async (r) => {
     const browserNow = await page.evaluate(() => Date.now());
-    await r.fulfill({ json: { utc: calimero.start + 60_000 + (browserNow - browserFrom), offset: 0 } });
+    await r.fulfill({ json: { utc: zafari.start + 60_000 + (browserNow - browserFrom), offset: 0 } });
   });
   await page.goto("/?tier=flat");
   await page.locator("body[data-ready]").waitFor();
   await page.evaluate(
     (v) => (window as unknown as { ytFake: { failing: Set<string> } }).ytFake.failing.add(v),
-    calimero.episode.video,
+    zafari.episode.video,
   );
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
   await page.keyboard.press("Enter"); // switched on a minute into the slot
@@ -161,12 +161,12 @@ test("an episode that can't play hands its slot to the show's next episode after
     const shown = await page.locator("[data-player]").isVisible();
     seen.push({ t, video: shown ? await page.locator("[data-player] .yt-fake").getAttribute("data-video") : null });
   }
-  expect(seen.some((s) => s.video === calimero.episode.video)).toBe(false); // the one that can't play never shows
+  expect(seen.some((s) => s.video === zafari.episode.video)).toBe(false); // the one that can't play never shows
   const from = seen.find((s) => s.video === standIn.video)!.t;
   expect(from).toBeGreaterThan(1.3 + 2.7 + 5); // the tube, the signal, 5 s more of it, then the stand-in's own
   expect(seen.filter((s) => s.t >= from).every((s) => s.video === standIn.video)).toBe(true);
   await expect(page.locator("[data-player] .yt-fake")).toHaveAttribute("data-state", "1");
-  await expect(page.locator("[data-band] [data-name]")).toHaveText("كاليميرو");
+  await expect(page.locator("[data-band] [data-name]")).toHaveText(zafari.show.name);
 });
 
 test("it comes on by itself, its sound off and saying so; the first key turns it on; then only Back does anything", async ({

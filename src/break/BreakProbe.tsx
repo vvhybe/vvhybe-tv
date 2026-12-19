@@ -19,7 +19,7 @@ const show = (id: string) => SCHEDULE.shows.find((s) => s.id === id)!;
 const promo = SCHEDULE.promos[0];
 const CARDS: Record<CardKey, Card> = {
   next: { show: show("remi"), at: "17:10", when: "today" },
-  la: { show: show("calimero"), at: "17:50", when: "today" },
+  la: { show: show("zafari"), at: "17:50", when: "today" },
   lb: { show: show("gumball"), at: "16:55", when: "tomorrow" },
   promo: { show: show(promo.show), at: promo.at, when: "today", promo },
 };
