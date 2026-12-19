@@ -206,12 +206,13 @@ export const SCHEDULE: Schedule = {
       anchor: { date: ANCHOR, episode: 0 },
     },
     {
-      // The Fixies' own Arabic channel: its single episodes, each how one thing works. A provisional face: the first
-      // episode's thumbnail and first seconds.
+      // The Fixies' own Arabic channel: its single episodes, each how one thing works. Each opens with the series'
+      // Arabic opening (Tourgane's song, fUo_plTjC6I is the same with its lyrics written on it), so it has no intro.
+      // A provisional poster; the clip is the opening's last seconds, the logo, in the second episode.
       id: "fixies",
       name: "الفيكسيز",
       from: "الفيكسيز بالعربية",
-      face: { poster: "VioU8i-wwvs", clip: { video: "VioU8i-wwvs", start: 0 } },
+      face: { poster: "VioU8i-wwvs", clip: { video: "A7HvngJnrYo", start: 40 } },
       episodes: [
         { video: "VioU8i-wwvs", label: "البالوعة", start: 0, end: 349 },
         { video: "A7HvngJnrYo", label: "القرص المدمج", start: 0, end: 358 },
