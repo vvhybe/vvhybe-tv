@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkStatic, checkVideos, factsFrom, LABEL_MAX, type Problem, type VideoFacts } from "./check";
+import { checkStatic, checkVideos, factsFrom, LABEL_MAX, type Problem, type VideoFacts, videoIds } from "./check";
 import type { Schedule } from "./types";
 
 const NOW = Date.UTC(2026, 11, 15, 12);
@@ -184,5 +184,23 @@ describe("YouTube's answer, as facts", () => {
       contentDetails: { regionRestriction: { allowed: ["FR"] }, contentRating: { ytRating: "ytAgeRestricted" } },
     });
     expect([f.public, f.ageRestricted, f.blockedIn]).toEqual([false, true, ["MA"]]);
+  });
+});
+
+describe("the fun facts", () => {
+  const withFacts = (facts: string): Schedule => ({
+    ...base(),
+    shows: [...base().shows, show("f", [])],
+    facts,
+  });
+
+  it("are checked on YouTube, though no slot names their show", () => {
+    const s = withFacts("f");
+    s.shows[2].shorts = [ep("f1", 60)];
+    expect(videoIds(s)).toContain("f1");
+  });
+
+  it("must name a show the schedule has", () => {
+    expect(fails(checkStatic(withFacts("zz"), NOW))).toHaveLength(1);
   });
 });

@@ -3,7 +3,7 @@ import { SCHEDULE } from "../content/schedule";
 import { airing, identFor, SIGNAL_S, upcoming } from "../schedule/resolve";
 import { ONAIR } from "../break/timeline";
 import { CREDITS } from "../tv/small";
-import type { Phase } from "../schedule/types";
+import type { Phase, Schedule } from "../schedule/types";
 import { createDirector, type Scene, type Screen } from "./director";
 
 const MON = Date.UTC(2026, 11, 14);
@@ -261,6 +261,34 @@ describe("the director", () => {
     t.run(3000);
     expect(t.log.at(-1)?.scene).toBe("ident");
     expect(t.named("cue").at(-1)![1]).toBe(short.episode.video);
+  });
+
+  it("a fun fact stays on air to its end, its name on the band, then its ident", () => {
+    const fact = { video: "fact1", label: "هل تعلم؟", start: 0, end: 45 };
+    const withFacts: Schedule = {
+      ...SCHEDULE,
+      shows: [
+        ...SCHEDULE.shows,
+        {
+          id: "facts",
+          name: "هل تعلم؟",
+          from: "قناة",
+          face: { poster: "fact1", clip: { video: "fact1", start: 0 } },
+          episodes: [],
+          shorts: [fact],
+          anchor: { date: "2026-12-14", episode: 0 },
+        },
+      ],
+      facts: "facts",
+    };
+    const gumball = airing(withFacts, MON + (13 * 60 + 30) * 60_000 + 1000)!; // Monday 13:30
+    const a = airing(withFacts, gumball.start + gumball.plan.at(-1)!.to * 1000 + 1000)!;
+    expect(a.show.id).toBe("facts");
+    const t = tv(a.start + 500, { schedule: withFacts });
+    t.run((a.plan.at(-1)!.from - 0.5) * 1000 + 1000);
+    expect(t.log.map((x) => x.scene)).toEqual(["signal", "onair", "ident"]);
+    expect(t.named("lastMinute")).toEqual([]);
+    expect(t.named("band").at(-1)![1]).toMatchObject({ name: "هل تعلم؟" });
   });
 
   it("an episode refused the moment it's asked to play goes to its stand-in, never on air", () => {

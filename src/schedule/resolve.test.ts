@@ -253,3 +253,90 @@ describe("a show's intro", () => {
     expect(phaseAt(standIns(SI, new Set(["ia"])), a.start + (SIGNAL_S + 10) * 1000).phase).toBe("onair");
   });
 });
+
+describe("a fun fact between slots", () => {
+  const fact = (video: string, end: number) => ep(video, end, "هل تعلم؟");
+  // f is no slot's show: its shorts are the channel's fun facts
+  const withFacts = (facts: ReturnType<typeof ep>[], s: Schedule = S): Schedule => ({
+    ...s,
+    shows: [
+      ...s.shows,
+      {
+        id: "f",
+        name: "هل تعلم؟",
+        from: "قناة",
+        face: { poster: "pf", clip: { video: "cf", start: 0 } },
+        episodes: [],
+        shorts: facts,
+        anchor: { date: "2026-12-14", episode: 0 },
+      },
+    ],
+    facts: "f",
+  });
+  const withShorts = (s: Schedule, ...shorts: ReturnType<typeof ep>[]): Schedule => ({
+    ...s,
+    shows: s.shows.map((show) => (show.id === "b" ? { ...show, shorts } : show)),
+  });
+  const endOf = (a: { start: number; plan: { to: number }[] }) => a.start + a.plan.at(-1)!.to * 1000;
+  // what airs in the gap after the slot on at `t`, in order, till the next slot
+  const gapAfter = (s: Schedule, t: number) => {
+    const out = [];
+    for (let a = airing(s, t)!, next; (next = airing(s, endOf(a) + 1000)) && next.slot.time !== a.slot.time; a = next) {
+      if (s.week.some((x) => x.day === next!.slot.day && x.time === next!.slot.time && x.show === next!.show.id)) break;
+      out.push(next);
+    }
+    return out;
+  };
+
+  it("plays first in a gap, before the shows' own shorts", () => {
+    const s = withShorts(withFacts([fact("f1", 60)]), ep("s1", 240, "مقطع"));
+    expect(gapAfter(s, at(0, "16:00", 1)).map((a) => a.episode.video)).toEqual(["f1", "s1"]);
+  });
+
+  it("plays once in a gap, however long", () => {
+    const s = withFacts([fact("f1", 60), fact("f2", 50)]);
+    const gap = gapAfter(s, at(0, "16:00", 1)).map((a) => a.episode.video);
+    expect(gap).toHaveLength(1);
+    expect(["f1", "f2"]).toContain(gap[0]);
+  });
+
+  it("fits a gap of a minute and a half or less, where no short goes", () => {
+    // b's 400 s from 16:00 leave 71 s before a's 16:08
+    const tight: Schedule = {
+      ...S,
+      week: [1, 2, 3, 4, 5, 6, 7].flatMap((day) => [
+        { day: day as 1, time: "16:00", show: "b" },
+        { day: day as 1, time: "16:08", show: "a" },
+      ]),
+    };
+    const shortOnly = withShorts(tight, ep("s1", 30, "مقطع"));
+    const s = withFacts([fact("f1", 30)], shortOnly);
+    expect(gapAfter(s, at(0, "16:00", 1)).map((a) => a.episode.video)).toEqual(["f1"]);
+    expect(gapAfter(shortOnly, at(0, "16:00", 1))).toEqual([]);
+    expect(at(0, "16:08") - endOf(gapAfter(s, at(0, "16:00", 1))[0])).toBeGreaterThanOrEqual(20_000);
+  });
+
+  it("has no last minute: it is the fact's, start to end", () => {
+    const [f] = gapAfter(withFacts([fact("f1", 60)]), at(0, "16:00", 1));
+    expect(f.plan.map((p) => p.phase)).toEqual(["signal", "onair", "ident"]);
+    expect(f.show.name).toBe("هل تعلم؟");
+  });
+
+  it("doesn't play twice in a day while another fits", () => {
+    const s = withFacts([fact("f1", 60), fact("f2", 60), fact("f3", 60)]);
+    const day = [gapAfter(s, at(0, "16:00", 1))[0], gapAfter(s, at(0, "16:30", 1))[0]];
+    expect(new Set(day.map((a) => a.episode.video)).size).toBe(2);
+  });
+
+  it("is another the next day in the same gap", () => {
+    const s = withFacts([fact("f1", 60), fact("f2", 60), fact("f3", 60), fact("f4", 60)]);
+    const monday = gapAfter(s, at(0, "16:00", 1))[0].episode.video;
+    const tuesday = gapAfter(s, at(1, "16:00", 1))[0].episode.video;
+    expect(tuesday).not.toBe(monday);
+  });
+
+  it("goes to another when one can't play", () => {
+    const s = standIns(withFacts([fact("f1", 60), fact("f2", 50)]), new Set(["f1"]));
+    expect(gapAfter(s, at(0, "16:00", 1))[0].episode.video).toBe("f2");
+  });
+});

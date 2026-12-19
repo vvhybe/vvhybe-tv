@@ -33,6 +33,8 @@ export type Schedule = {
   week: Slot[];
   promos: Promo[];
   hours: { days: number[]; from: string; to: string }[];
+  /** the show whose shorts are the fun facts: no slot's own, one opens each gap between slots it fits (see resolve) */
+  facts?: string;
 };
 
 export type Phase = "signal" | "intro" | "onair" | "break" | "next" | "credits" | "ident" | "gap" | "asleep";

@@ -69,6 +69,9 @@ export function checkStatic(s: Schedule, now = Date.now()): Problem[] {
       problems.push(fail(slotName(slot), `runs into ${slotName(next)} by ${Math.ceil(end - nextAt)} s`));
   });
 
+  if (s.facts && !shows.has(s.facts))
+    problems.push(fail(`facts (${s.facts})`, "names a show the schedule doesn't have"));
+
   const onAir = aired(s);
   s.promos.forEach((p, i) => {
     if (!onAir.has(p.show)) problems.push(fail(`promo ${i + 1} (${p.show})`, "names a show the week doesn't air"));
@@ -95,7 +98,7 @@ export function checkStatic(s: Schedule, now = Date.now()): Problem[] {
 function uses(s: Schedule) {
   const onAir = aired(s);
   const out: { id: string; where: string; kind: "episode" | "clip" | "poster"; until: number }[] = [];
-  for (const show of s.shows.filter((x) => onAir.has(x.id))) {
+  for (const show of s.shows.filter((x) => onAir.has(x.id) || x.id === s.facts)) {
     show.episodes.forEach((ep, i) =>
       out.push({ id: ep.video, where: `${show.id}, episode ${i + 1} (${ep.video})`, kind: "episode", until: ep.end }),
     );

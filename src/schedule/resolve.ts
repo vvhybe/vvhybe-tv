@@ -116,23 +116,70 @@ const fitting = (shows: Show[], room: number) =>
     .flatMap((show) => (show.shorts ?? []).map((episode, index) => ({ show, episode, index })))
     .filter(({ episode }) => lengthOf(episode) + SHORT_EXTRA_S <= room - LEAVE_S);
 
+/** About as many fun facts as a day's gaps take: each day starts that far on through them, where the day before stopped. */
+const FACTS_A_DAY = 20;
+
 /**
- * The short that plays after `last` (a slot's episode, or a short before it in its gap), the same on every television:
- * of the show that just aired, so its half hour stays its own, then of the next slot's show, or failing them of the
- * shows on within three hours of it that day, the longest short that fits (those within half a minute of it taking
- * turns, day by day), so what is left of the gap is a moment.
- * One the day hasn't `aired` yet if one fits. None in what is left of a gap when that is a minute and a half or less,
- * and none once the day's last slot is over.
+ * The fun fact that opens a gap of `room` seconds on `day`: of the facts that fit it (a short's minute and a half
+ * doesn't bind them), the first on from where the day starts through them that the day hasn't `aired`, else the first
+ * on that fits.
  */
-function shortAfter(s: Schedule, last: Airing, aired: ReadonlySet<string>): Airing | null {
+function factFor(s: Schedule, room: number, day: number, aired: ReadonlySet<string>) {
+  if (!s.facts) return null;
+  const show = showOf(s, s.facts);
+  const all = show.shorts ?? [];
+  const n = all.length;
+  const stride = FACTS_A_DAY % n || 1; // so the next day starts elsewhere, however many there are
+  const order = (i: number) => (((i - day * stride) % n) + n) % n;
+  const fits = all
+    .map((episode, index) => ({ show, episode, index }))
+    .filter(({ episode }) => lengthOf(episode) + SHORT_EXTRA_S <= room - LEAVE_S)
+    .sort((x, y) => order(x.index) - order(y.index));
+  return fits.find((f) => !aired.has(f.episode.video)) ?? fits[0] ?? null;
+}
+
+// a fun fact is its own to its end: what would be its last minute stays on air, under its name
+const ownToEnd = (plan: Airing["plan"]) =>
+  plan.reduce<Airing["plan"]>((out, p) => {
+    const phase = p.phase === "next" ? "onair" : p.phase;
+    const prev = out.at(-1);
+    if (prev?.phase === "onair" && phase === "onair") out[out.length - 1] = { ...prev, to: p.to };
+    else out.push({ ...p, phase });
+    return out;
+  }, []);
+
+/**
+ * What plays after `last` (`own`, a slot's episode, or a fun fact or short after it in its gap), the same on every
+ * television. Right after the slot, a fun fact if one fits. Otherwise a short: of the slot's show, so its half hour
+ * stays its own, then of the next slot's show, or failing them of the shows on within three hours of it that day, the
+ * longest short that fits (those within half a minute of it taking turns, day by day), so what is left of the gap is a
+ * moment. One the day hasn't `aired` yet if one fits. No short in what is left of a gap when that is a minute and a
+ * half or less, and nothing once the day's last slot is over.
+ */
+function shortAfter(s: Schedule, own: Airing, last: Airing, aired: ReadonlySet<string>): Airing | null {
   const from = endOf(last);
   const [next] = upcoming(s, from, 1);
   const day = dayOf(from);
   if (!next || dayOf(next.start) !== day || !inHours(s, from)) return null;
   const room = (next.start - from) / 1000;
-  if (room <= FILL_OVER_S) return null;
+  const fact = last === own ? factFor(s, room, day, aired) : null;
+  const before = last.show.id === s.facts ? own : last; // a fact is no show's: the slot's show lends the shorts
+  const pick = fact ?? (room > FILL_OVER_S ? shortFor(s, before, next, room, day, aired) : null);
+  if (!pick) return null;
+  const episode = { ...pick.episode, credits: pick.episode.credits ?? pick.episode.end }; // a short has no credits
+  const slot: Slot = {
+    day: dowOf(day) as Day,
+    time: new Date(from).toISOString().slice(11, 16),
+    show: pick.show.id,
+  };
+  const plan = planOf(episode, identAt(s, slot, from));
+  return { slot, show: pick.show, episode, index: pick.index, start: from, plan: fact ? ownToEnd(plan) : plan };
+}
+
+// the short after `last`, of the shows that may lend one: see shortAfter
+function shortFor(s: Schedule, last: Airing, next: Upcoming, room: number, day: number, aired: ReadonlySet<string>) {
   const nearby = s.week
-    .filter((x) => x.day === dowOf(day) && Math.abs(slotStart(day, x) - from) <= NEARBY_MS)
+    .filter((x) => x.day === dowOf(day) && Math.abs(slotStart(day, x) - endOf(last)) <= NEARBY_MS)
     .map((x) => showOf(s, x.show));
   const pools = [fitting([last.show], room), fitting([next.show], room), fitting(nearby, room)];
   const fresh = pools.map((pool) => pool.filter((f) => !aired.has(f.episode.video)));
@@ -140,21 +187,7 @@ function shortAfter(s: Schedule, last: Airing, aired: ReadonlySet<string>): Airi
   if (!fits) return null;
   const longest = Math.max(...fits.map((f) => lengthOf(f.episode)));
   const turns = fits.filter((f) => lengthOf(f.episode) >= longest - 30);
-  const pick = turns[day % turns.length];
-  const episode = { ...pick.episode, credits: pick.episode.credits ?? pick.episode.end }; // a short has no credits
-  const slot: Slot = {
-    day: dowOf(day) as Day,
-    time: new Date(from).toISOString().slice(11, 16),
-    show: pick.show.id,
-  };
-  return {
-    slot,
-    show: pick.show,
-    episode,
-    index: pick.index,
-    start: from,
-    plan: planOf(episode, identAt(s, slot, from)),
-  };
+  return turns[day % turns.length];
 }
 
 // a day's shorts, worked out once for each schedule: its gaps in order, each filled knowing what the day has aired
@@ -167,12 +200,9 @@ function shortsOf(s: Schedule, day: number): Airing[] {
   const shorts: Airing[] = [];
   const aired = new Set<string>();
   for (const slot of sorted(s).filter((x) => x.day === dowOf(day))) {
-    // short after short, till what is left of the gap is too little for one
-    for (
-      let last = airingOf(s, slot, slotStart(day, slot)), short;
-      (short = shortAfter(s, last, aired));
-      last = short
-    ) {
+    // a fun fact, then short after short, till what is left of the gap is too little for one
+    const own = airingOf(s, slot, slotStart(day, slot));
+    for (let last = own, short; (short = shortAfter(s, own, last, aired)); last = short) {
       shorts.push(short);
       aired.add(short.episode.video);
     }
