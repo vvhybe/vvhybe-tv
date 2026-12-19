@@ -263,6 +263,19 @@ describe("the director", () => {
     expect(t.named("cue").at(-1)![1]).toBe(short.episode.video);
   });
 
+  it("in a gap's short's last minute, the band's strip fills from none to all", () => {
+    const gumball = airing(SCHEDULE, MON + (13 * 60 + 30) * 60_000 + 1000)!; // Monday 13:30
+    const short = airing(SCHEDULE, gumball.start + gumball.plan.at(-1)!.to * 1000 + 1000)!;
+    const next = short.plan.find((p) => p.phase === "next")!;
+    const t = tv(short.start + (next.from - 5) * 1000);
+    t.run((next.to - next.from + 5) * 1000 - 1000);
+    const ps = t.named("lastMinute").map((c) => c[3] as number);
+    expect(ps.length).toBeGreaterThan(10);
+    expect(ps.every(Number.isFinite)).toBe(true);
+    expect(ps[0]).toBeLessThan(0.1);
+    expect(ps.at(-1)!).toBeGreaterThan(0.9);
+  });
+
   it("a fun fact stays on air to its end, its name on the band, then its ident", () => {
     const fact = { video: "fact1", label: "هل تعلم؟", start: 0, end: 45 };
     const withFacts: Schedule = {

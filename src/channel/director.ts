@@ -84,6 +84,8 @@ function pointsOf(a: Airing) {
     breakAt: video.break,
     nextAt: video.next ?? video.credits!,
     creditsAt: video.credits!,
+    /** where the last minute's strip fills: the credits, or the end of a short, which has none */
+    lastAt: video.credits ?? a.episode.end,
     identStart: a.start + ident.from * 1000,
   };
 }
@@ -284,7 +286,7 @@ export function createDirector(d: DirectorDeps) {
     if (a && (scene === "signal" || scene === "onair")) d.screen.band(onAirBand(a, now));
     if (scene === "signal" && Math.round(t * 30) % 2 === 0) d.screen.snow();
     if (scene === "next" && pts) {
-      const p = (d.episode.time() - pts.nextAt) / Math.max(1, pts.creditsAt - pts.nextAt);
+      const p = (d.episode.time() - pts.nextAt) / Math.max(1, pts.lastAt - pts.nextAt);
       d.screen.lastMinute(lastMinuteBand(schedule, now), clock, p);
     }
     if (scene === "credits" && a) {
