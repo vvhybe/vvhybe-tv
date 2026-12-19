@@ -271,7 +271,7 @@ describe("a fun fact between slots", () => {
         anchor: { date: "2026-12-14", episode: 0 },
       },
     ],
-    facts: "f",
+    facts: ["f"],
   });
   const withShorts = (s: Schedule, ...shorts: ReturnType<typeof ep>[]): Schedule => ({
     ...s,
@@ -333,6 +333,14 @@ describe("a fun fact between slots", () => {
     const monday = gapAfter(s, at(0, "16:00", 1))[0].episode.video;
     const tuesday = gapAfter(s, at(1, "16:00", 1))[0].episode.video;
     expect(tuesday).not.toBe(monday);
+  });
+
+  it("takes turns between the shows that lend facts", () => {
+    const one = withFacts([fact("f1", 60), fact("f2", 60)]);
+    const g = { ...one.shows.at(-1)!, id: "g", from: "قناة أخرى", shorts: [fact("g1", 60), fact("g2", 60)] };
+    const two: Schedule = { ...one, shows: [...one.shows, g], facts: ["f", "g"] };
+    const day = [gapAfter(two, at(0, "16:00", 1))[0], gapAfter(two, at(0, "16:30", 1))[0]];
+    expect(new Set(day.map((a) => a.show.id))).toEqual(new Set(["f", "g"]));
   });
 
   it("goes to another when one can't play", () => {

@@ -188,7 +188,7 @@ describe("YouTube's answer, as facts", () => {
 });
 
 describe("the fun facts", () => {
-  const withFacts = (facts: string): Schedule => ({
+  const withFacts = (...facts: string[]): Schedule => ({
     ...base(),
     shows: [...base().shows, show("f", [])],
     facts,
@@ -201,6 +201,6 @@ describe("the fun facts", () => {
   });
 
   it("must name a show the schedule has", () => {
-    expect(fails(checkStatic(withFacts("zz"), NOW))).toHaveLength(1);
+    expect(fails(checkStatic(withFacts("f", "zz"), NOW))).toHaveLength(1);
   });
 });

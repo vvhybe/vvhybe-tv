@@ -125,16 +125,21 @@ const FACTS_A_DAY = 20;
  * on that fits.
  */
 function factFor(s: Schedule, room: number, day: number, aired: ReadonlySet<string>) {
-  if (!s.facts) return null;
-  const show = showOf(s, s.facts);
-  const all = show.shorts ?? [];
+  const lists = (s.facts ?? [])
+    .map((id) => showOf(s, id))
+    .map((show) => (show.shorts ?? []).map((episode, index) => ({ show, episode, index })));
+  // one of each show's in turn
+  const all = Array.from({ length: Math.max(0, ...lists.map((l) => l.length)) }, (_, k) =>
+    lists.flatMap((l) => (k < l.length ? [l[k]] : [])),
+  ).flat();
   const n = all.length;
   const stride = FACTS_A_DAY % n || 1; // so the next day starts elsewhere, however many there are
   const order = (i: number) => (((i - day * stride) % n) + n) % n;
   const fits = all
-    .map((episode, index) => ({ show, episode, index }))
-    .filter(({ episode }) => lengthOf(episode) + SHORT_EXTRA_S <= room - LEAVE_S)
-    .sort((x, y) => order(x.index) - order(y.index));
+    .map((f, i) => ({ f, at: order(i) }))
+    .filter(({ f }) => lengthOf(f.episode) + SHORT_EXTRA_S <= room - LEAVE_S)
+    .sort((x, y) => x.at - y.at)
+    .map(({ f }) => f);
   return fits.find((f) => !aired.has(f.episode.video)) ?? fits[0] ?? null;
 }
 
@@ -163,7 +168,7 @@ function shortAfter(s: Schedule, own: Airing, last: Airing, aired: ReadonlySet<s
   if (!next || dayOf(next.start) !== day || !inHours(s, from)) return null;
   const room = (next.start - from) / 1000;
   const fact = last === own ? factFor(s, room, day, aired) : null;
-  const before = last.show.id === s.facts ? own : last; // a fact is no show's: the slot's show lends the shorts
+  const before = s.facts?.includes(last.show.id) ? own : last; // after a fact, the slot's show lends the shorts
   const pick = fact ?? (room > FILL_OVER_S ? shortFor(s, before, next, room, day, aired) : null);
   if (!pick) return null;
   const episode = { ...pick.episode, credits: pick.episode.credits ?? pick.episode.end }; // a short has no credits

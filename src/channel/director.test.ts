@@ -3,7 +3,7 @@ import { SCHEDULE } from "../content/schedule";
 import { airing, identFor, SIGNAL_S, upcoming } from "../schedule/resolve";
 import { ONAIR } from "../break/timeline";
 import { CREDITS } from "../tv/small";
-import type { Phase, Schedule } from "../schedule/types";
+import type { Airing, Phase, Schedule } from "../schedule/types";
 import { createDirector, type Scene, type Screen } from "./director";
 
 const MON = Date.UTC(2026, 11, 14);
@@ -264,8 +264,12 @@ describe("the director", () => {
   });
 
   it("in a gap's short's last minute, the band's strip fills from none to all", () => {
-    const gumball = airing(SCHEDULE, MON + (13 * 60 + 30) * 60_000 + 1000)!; // Monday 13:30
-    const short = airing(SCHEDULE, gumball.start + gumball.plan.at(-1)!.to * 1000 + 1000)!;
+    // Monday's first gap short with a last minute (a fun fact has none)
+    const isShort = (a: Airing | null) =>
+      !!a?.show.shorts?.some((x) => x.video === a.episode.video) && a.plan.some((p) => p.phase === "next");
+    let t0 = MON + 8 * 3600_000;
+    while (!isShort(airing(SCHEDULE, t0))) t0 += 30_000;
+    const short = airing(SCHEDULE, t0)!;
     const next = short.plan.find((p) => p.phase === "next")!;
     const t = tv(short.start + (next.from - 5) * 1000);
     t.run((next.to - next.from + 5) * 1000 - 1000);
@@ -292,7 +296,7 @@ describe("the director", () => {
           anchor: { date: "2026-12-14", episode: 0 },
         },
       ],
-      facts: "facts",
+      facts: ["facts"],
     };
     const gumball = airing(withFacts, MON + (13 * 60 + 30) * 60_000 + 1000)!; // Monday 13:30
     const a = airing(withFacts, gumball.start + gumball.plan.at(-1)!.to * 1000 + 1000)!;
