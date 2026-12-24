@@ -109,10 +109,16 @@ export function About() {
                 </a>
                 {"، "}
                 <Latin>{m.author}</Latin>
-                {"، برخصة "}
-                <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" className={LINK}>
-                  <Latin>{m.licence}</Latin>
-                </a>
+                {m.deed ? (
+                  <>
+                    {"، برخصة "}
+                    <a href={m.deed} rel="noopener noreferrer" className={LINK}>
+                      <Latin>{m.licence}</Latin>
+                    </a>
+                  </>
+                ) : (
+                  credits.music.free
+                )}
               </p>
               <p className="text-[15px] text-dim">{credits.music.changes}</p>
             </li>

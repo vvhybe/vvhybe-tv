@@ -53,11 +53,16 @@ public/sfx/CREDITS.md.
 Music
 -----
 
-The documentary channel's, in public/music/ (quiet.mp3, between.mp3,
-hard.mp3, opening.mp3): "The Great Sea" by Scott Buckley,
-https://www.scottbuckley.com.au/library/the-great-sea/, released under
-CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: four
-excerpts of it, their loudness set, faded and re-encoded as MP3.
+The documentary channel's, in public/music/. Of each, excerpts, their loudness
+set, faded and re-encoded as MP3:
+
+- quiet.mp3, between.mp3: "The Great Sea" by Scott Buckley,
+  https://www.scottbuckley.com.au/library/the-great-sea/, released under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- hard.mp3: "Avalanche" by ArcticFoxMusic,
+  https://www.youtube.com/watch?v=lJyv9uFBoog, free to use with credit
+- opening.mp3: "Hide and Shoot" by Soundridemusic,
+  https://www.youtube.com/watch?v=i-NoU5Sedyw, free to use with credit
 
 The children's break's music is not in this repository yet: it ships once
 its licence is settled, and is credited here then.

@@ -115,16 +115,39 @@ export const SOUNDS: readonly Sound[] = [
   },
 ];
 
-export type Music = { files: readonly string[]; title: string; author: string; source: string; licence: string };
+export type Music = {
+  files: readonly string[];
+  title: string;
+  author: string;
+  source: string;
+  licence: string;
+  /** the licence's own page; none for a maker who asks, on the track's, only to be named */
+  deed?: string;
+};
 
 /** The documentary channel's, in public/music. */
 export const MUSIC: readonly Music[] = [
   {
-    files: ["quiet.mp3", "between.mp3", "hard.mp3", "opening.mp3"],
+    files: ["quiet.mp3", "between.mp3"],
     title: "The Great Sea",
     author: "Scott Buckley",
     source: "https://www.scottbuckley.com.au/library/the-great-sea/",
     licence: "CC BY 4.0",
+    deed: "https://creativecommons.org/licenses/by/4.0/",
+  },
+  {
+    files: ["hard.mp3"],
+    title: "Avalanche",
+    author: "ArcticFoxMusic",
+    source: "https://www.youtube.com/watch?v=lJyv9uFBoog",
+    licence: "free to use with credit",
+  },
+  {
+    files: ["opening.mp3"],
+    title: "Hide and Shoot",
+    author: "Soundridemusic",
+    source: "https://www.youtube.com/watch?v=i-NoU5Sedyw",
+    licence: "free to use with credit",
   },
 ];
 
