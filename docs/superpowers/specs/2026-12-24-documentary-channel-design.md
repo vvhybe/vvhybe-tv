@@ -1,0 +1,97 @@
+# vvhybe, the documentary channel: design
+
+Status: 2026-12-24. The owner approved the look, the two tones, the narrators, the typeface and the on-air reminder in
+the mockup, chose how to build it (one address that opens on a choice of channel) and asked for the work to start. This
+is the record the build follows.
+
+The mockup it was found in is not in the repository: it carries pictures and takes the channel does not use.
+
+## What it is
+
+`tv.vvhybe.app` becomes a television with two channels. Opening it asks one thing: children, or documentaries. The
+children's channel is the one that is live today, unchanged. The second plays documentaries, voiced in Arabic, from
+their makers' official YouTube channels, on the same server clock: whoever opens it joins the film that is on, at the
+second it has reached.
+
+## Who it is for
+
+Grown-ups at home, parents and grandparents first, on the family's television with its remote. Some of them don't
+read, so the voice carries everything: only films spoken in Arabic air, the trailers have a narrator, and captions are
+the last resort.
+
+## Goals
+
+- **One question at the door.** Two choices, reached with the arrows and OK, a mouse or a finger. Each shows what is on
+  now. The key that chooses is also the one that lets the sound start and the screen fill.
+- **A channel, not a library.** No list, no search. One running order, the same on every television.
+- **Its own dress.** Cinema and suspense: a real eye that opens onto the film, a metal title, a narrator. Nothing of
+  the children's channel but the mark in the corner and the clock.
+- **Two tones.** Hard for history, war and crime; quiet for the living world. A science film takes whichever suits it.
+- **The film is left alone.** On air there is the mark. The film's name comes out of it a moment after each break and
+  about every ten minutes, stays some seconds and goes.
+- **Decent for the whole family.** No sexual content: titles, descriptions and the film's own preview frames are looked
+  through before it enters the list. Crime starts only from 22:00 to 04:00.
+
+## Non-goals
+
+Choosing a film, accounts, history, recommendations, downloads. English films with captions. The children's channel's
+behaviour, look or schedule.
+
+## What makes it a failure
+
+A weak television that stutters through a trailer; a trailer that promises a film which then isn't on at that hour; a
+grandparent who can't get past the door; an unsuitable scene.
+
+## Approaches
+
+1. **One site, a door in front, shared engine (chosen by the owner).** One address to remember. The channels share the
+   clock, the player, the stage and the mark, and each loads its own code only when chosen. The children's channel gains
+   one key press before it.
+2. A second site with its own address on the same engine: the children's channel stays one step away, but a family has
+   two addresses to keep.
+3. A separate project: free of the first one, and every fix made twice.
+
+## How it is built
+
+**Addresses.** `/` is the door, `/kids` and `/documentary` are the channels, each its own page for a direct visit and
+for sharing, all running the same script so that going from the door to a channel stays in one document (the browser
+then keeps the key press that allows sound). Back leaves a channel for the door, and the door for wherever the visitor
+came from.
+
+**The running order** (`src/documentary/schedule`). A day starts at 06:00. Its parts name subjects: the living world in
+the morning, science, the ancient world, Morocco and the world, history in the evening, crime late. It runs on from its
+first day, film after film: at each film's end the hour says which subject is next, and the subject's films take turns.
+A film starts on the next five minutes that leave at least 100 seconds after the one before it, so the hours announced
+are round ones. All of it is worked out from the list and the clock, so every television agrees and nothing is stored.
+
+**A film's hour.** The film from its first frame to its end, never interrupted, then a break of 100 seconds to six and a
+half minutes. An advertisement of YouTube's pushes the film's end back and shortens the break, never the film; the next
+film's hour is kept to the second.
+
+**A break** (`src/documentary/break`) is trailers, each followed by the eyes, which tell what is next and what follows;
+then the channel's opening, which ends as the film begins. The next film's own trailer comes first if it has one; the
+others take turns by the hour. Crime is told of from 20:00 to 04:00 only. A television switched on in the middle joins
+the same break.
+
+**A trailer** is data: the film, its tone, the seconds of its shots, its lines, its title and what that is made of. Two
+cuts, hard and quiet, play that data; each is a pure function of its own clock, so any moment can be drawn and tested
+alone. The shots are the film itself, played without sound by a few YouTube players that take turns, each sent ahead to
+its next shot; where one is not there in time the film's still stands in.
+
+**The narrator** says every name and every hour, for whoever does not read. The hours are put together from clips (the
+part of the day, the hour, the minutes) out of the running order, so a trailer never promises an hour the film is not on
+at. The warm voice tells of the living world, of places and of science; the dark one of the past and of crime.
+
+**Weak televisions.** Three levels, as on the children's channel, measured while it plays: everything; everything at
+fewer pixels and with fewer films at once; or the same cuts drawn flat, from one photograph of the eye and the films'
+stills, with no player but the film's own.
+
+**What can't play here.** A film refused by YouTube on this television gives its time to another of its subject.
+
+## Rights
+
+Films are played by YouTube's own player from their makers' channels, and each is credited. The photographs are under
+Unsplash's licence. The music is "The Great Sea" by Scott Buckley, CC BY 4.0. The owner chose "Avalanche" by
+ArcticFoxMusic for the hard trailers and "Hide and Shoot" by Soundridemusic for the opening, both free with credit:
+until their files are supplied, the strong part of "The Great Sea" plays there. All are credited on the about page.
+Alexandria is under the Open Font License. The narrators are designed voices; no real person's voice is copied.

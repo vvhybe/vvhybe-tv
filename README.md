@@ -1,11 +1,13 @@
 # vvhybe, the channel
 
-A children's television channel in Arabic, for the web browser of a smart TV: cartoons from their rights holders'
-official YouTube channels, in YouTube's own player, on one clock. Nobody picks: switch it on and you join whatever
-is on, at the second it has reached.
+Television in Arabic, for the web browser of a smart TV. It opens on a door with two channels behind it: cartoons for
+children, and documentaries for grown-ups, both from their rights holders' official YouTube channels, in YouTube's own
+player, on one clock. Past the door nobody picks: you join whatever is on, at the second it has reached.
 
-The design is in [`docs/superpowers/specs/2026-12-14-the-channel-design.md`](docs/superpowers/specs/2026-12-14-the-channel-design.md),
-and [`mockup/`](mockup/) is where it was found.
+The designs are in [`docs/superpowers/specs/`](docs/superpowers/specs/)
+([the children's channel](docs/superpowers/specs/2026-12-14-the-channel-design.md),
+[the documentary channel](docs/superpowers/specs/2026-12-24-documentary-channel-design.md)), and
+[`mockup/`](mockup/) is where they were found.
 
 ## Why I'm building it
 
@@ -25,6 +27,16 @@ A parent switches it on and walks away.
 And it should be made with the care of a real production team. Its identity, its breaks, its sound and its Arabic
 are built for its audience: children of 3 to 10, most of whom can't read yet.
 
+## The documentary channel
+
+For the parents and the grandparents, some of whom don't read: every film is spoken in Arabic, and so is everything
+around it. Between two films a narrator says what is coming and at what hour, over trailers cut live from the films
+themselves: a few YouTube players take turns, each sent ahead to its next shot, so nothing is copied. The films are in
+[`src/documentary/content/films.ts`](src/documentary/content/films.ts), each looked through before it went in; the
+running order is worked out from them and the clock, so there is no week to write. Crime waits for the night.
+
+A television too weak for it gets the same cuts drawn flat, from stills.
+
 ## Run it
 
 ```sh
@@ -32,8 +44,9 @@ pnpm install
 pnpm dev
 ```
 
-The channel answers at [localhost:5173](http://localhost:5173), and its about page (privacy and credits) at
-[`/about/`](http://localhost:5173/about/). On air hours are in Morocco's time, and the channel sleeps outside them.
+The door answers at [localhost:5173](http://localhost:5173), the channels at `/kids/` and `/documentary/`, and the about
+page (privacy and credits) at [`/about/`](http://localhost:5173/about/). Hours are in Morocco's time; the children's
+channel sleeps outside them, the documentaries don't.
 
 ```sh
 pnpm check       # lint, types, formatting
@@ -42,11 +55,13 @@ pnpm schedule    # checks src/content/schedule.ts
 ```
 
 In development, `/?scene=onair|next|credits|signal|off|asleep|ident@drop` shows one scene, `/?break` the break and
-`/?stage` the 3D stage; `&tier=flat` draws them without WebGL. None of these is in the build.
+`/?stage` the 3D stage; `&tier=flat` draws them without WebGL. `/documentary/?at=2026-12-24T22:15:29` puts the
+documentary channel at any moment, `&hold` keeps it there, and `&quality=0.5` draws it at that size on a machine that is
+too slow. None of these is in the build.
 
 ## The music
 
-The break's music, Aylex's "Fun is Fun", is not in this repository: its licence doesn't allow passing the file on.
+The children's break's music, Aylex's "Fun is Fun", is not in this repository: its licence doesn't allow passing the file on.
 Put it at `public/music/break.mp3` (git-ignored) to hear the break with it; without it the break plays its sound
 effects alone. A build made with the file in place carries it in `dist/`, so don't deploy that build until the
 licence is settled.
@@ -58,7 +73,8 @@ licence is settled.
 - **Old TVs.** One build serves every browser, down to a 2018 smart TV's (Chromium 56): old JavaScript with its
   polyfills, and Tailwind's layers flattened (see `vite.config.ts`). `/check/` shows what a TV's browser can do,
   YouTube's player included.
-- **Privacy.** No analytics, no cookies or storage of its own, and no third party but YouTube; fonts, scripts, the
+- **Privacy.** No analytics, no cookies, and no third party but YouTube; all it keeps in the browser is how much 3D the
+  television can draw; fonts, scripts, the
   mark and the sounds are served from the channel itself. `public/_headers` sets a content security policy that
   allows nothing else.
 - **One clock.** Channel time comes from the server (`functions/api/time.ts`), so every TV shows the same second.
