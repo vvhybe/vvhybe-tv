@@ -19,6 +19,7 @@
     "schedule": "node --import ./scripts/resolve-ts.ts scripts/check-schedule.ts"
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "^5.3.1",
     "@fontsource-variable/baloo-bhaijaan-2": "^5.3.1",
     "@fontsource-variable/funnel-display": "^5.3.1",
     "@fontsource-variable/funnel-sans": "^5.3.1",

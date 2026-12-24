@@ -10,6 +10,6 @@ test("the about page says what the channel keeps private and credits every sound
   await expect(page.getByText("youtube-nocookie.com")).toBeVisible();
   expect(SOUNDS.length).toBeGreaterThan(0);
   for (const file of SOUNDS) await expect(page.getByText(file, { exact: true })).toBeVisible();
-  for (const font of ["Funnel Sans", "Funnel Display", "Baloo Bhaijaan 2", "Aref Ruqaa"])
+  for (const font of ["Funnel Sans", "Funnel Display", "Baloo Bhaijaan 2", "Alexandria", "Aref Ruqaa"])
     await expect(page.getByText(font, { exact: true })).toBeVisible();
 });

@@ -69,8 +69,8 @@ export function DocumentarySide({ layout, on, looked, chosen, onClick, onLook }:
             {CHANNEL_NAME.documentary}
           </h2>
           <p className="absolute top-[352px] -left-[430px] w-[860px] text-center font-film text-[34px] leading-[1.45]">
-            {on?.kick && <span className="ml-4 text-ember">{on.kick}</span>}
-            {on?.name}
+            {/* a space of its own, or the last letter of one reaches for the first of the other */}
+            {on?.kick && <span className="ml-2 text-ember">{on.kick}</span>} {on?.name}
           </p>
         </div>
       </div>

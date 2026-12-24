@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { SCHEDULE } from "../../src/content/schedule";
+import { LISTING } from "../../src/documentary/content/films";
+import { createProgramme } from "../../src/documentary/schedule/programme";
 import { airing } from "../../src/schedule/resolve";
 
 // The door, on the built site: two channels, chosen with a remote, a mouse or a finger, and left with Back.
@@ -7,6 +9,7 @@ import { airing } from "../../src/schedule/resolve";
 const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#2a6"/></svg>`;
 const at = Date.UTC(2026, 11, 14, 13, 50);
 const onKids = airing(SCHEDULE, at)!;
+const onDocumentary = createProgramme(LISTING).at(at).film;
 
 async function open(page: Page, path = "/?tier=flat") {
   await page.route("https://www.youtube.com/iframe_api", (r) =>
@@ -25,6 +28,8 @@ test("opens on the children's channel looked at, each side saying what is on", a
   await expect(side(page, "kids")).toHaveAttribute("data-looked");
   await expect(side(page, "kids")).toContainText(onKids.show.name);
   await expect(side(page, "documentary")).toContainText("القناة الوثائقية");
+  // the film's name apart from the word before it: with no space there, Arabic would join the two
+  await expect(side(page, "documentary")).toContainText(new RegExp(`\\S ${onDocumentary.title}`));
 });
 
 test("a remote's arrows look at a channel and OK opens it, its sound on with that same key", async ({ page }) => {

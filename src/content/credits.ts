@@ -25,6 +25,13 @@ export const FONTS: readonly Font[] = [
     use: "الكلام العربي على الشاشة",
   },
   {
+    name: "Alexandria",
+    authors: "The Alexandria Project Authors",
+    source: "https://github.com/Gue3bara/Alexandria",
+    licence: OFL,
+    use: "كلّ ما يُكتب في قناة الوثائقيات",
+  },
+  {
     name: "Aref Ruqaa",
     authors: "The Aref Ruqaa Project Authors",
     source: "https://github.com/alif-type/aref-ruqaa",
