@@ -1,7 +1,8 @@
 name: schedule
 
 # The week is checked on every push and again every Monday morning, since a video can go private or lose its
-# embedding at any time. Without the YOUTUBE_API_KEY secret, only the week itself is checked (spec, Open 1).
+# embedding at any time; the documentary channel's films with it. Without the YOUTUBE_API_KEY secret, only the week
+# itself and the films are checked (spec, Open 1).
 on:
   push:
   schedule:
