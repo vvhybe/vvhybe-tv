@@ -28,6 +28,10 @@ export const openGl = (canvas: HTMLCanvasElement) =>
     powerPreference: "high-performance",
   });
 
+/** Whether a graphics card draws here: where the processor does it in its place, nothing of this is in time. */
+export const hasCard = () =>
+  !!document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+
 export function createProgram(gl: WebGL2RenderingContext, fragment: string): Program {
   const program = gl.createProgram();
   for (const [type, source] of [

@@ -1,6 +1,7 @@
 // The cuts drawn whole: the eyes, the light and the dark over the films, and the metal in front, each on a canvas.
 import { createEyes } from "../eye/eyes";
 import { createFinish } from "../eye/finish";
+import { hasCard } from "../eye/gl";
 import { createSolid } from "../title/solid";
 import type { Cuts } from "./cuts";
 
@@ -23,6 +24,7 @@ export async function createDrawn(
   lost: () => void,
   asked: number | null = null,
 ): Promise<Cuts | null> {
+  if (!asked && !hasCard()) return null;
   const { eyes: eyesCanvas, finish: finishCanvas, solid: solidCanvas } = canvases;
   const made: { dispose(): void }[] = [];
   const dispose = () => {
@@ -60,6 +62,11 @@ export async function createDrawn(
         const metal = !!look && solid.draw(look.solid, look.finish.shake);
         show(solidCanvas, metal);
         if (look) finish.draw(look, metal ? solid.lamp : null, t);
+      },
+      lighten() {
+        const less = finish.lighten();
+        if (less !== null) eyes.size(less);
+        return less !== null;
       },
       dispose,
     };

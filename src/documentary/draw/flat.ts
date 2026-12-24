@@ -76,6 +76,7 @@ export function createFlat(v: FlatView): Cuts {
         bar.style.transform = `translateY(${(i ? 1 : -1) * (140 - bars)}px)`;
       });
     },
+    lighten: () => false,
     dispose() {},
   };
 }

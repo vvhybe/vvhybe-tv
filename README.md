@@ -84,7 +84,8 @@ licence is settled.
 - `public/mark.bin`, the 3D mark, is built from `src/mark/mark.ts` before every dev and build run.
 - The icons are drawn from the same mark with `node scripts/icons.ts` ([resvg](https://github.com/linebender/resvg)
   renders them).
-- `public/og.png` is the last moment of an ident, captured from the dev server with `node scripts/og.ts`.
+- `public/og.png` and `public/og-documentary.jpg` are the last moments of an ident and of the documentary channel's
+  opening, captured from the dev server with `node --import ./scripts/resolve-ts.ts scripts/og.ts`.
 
 ## Licence
 

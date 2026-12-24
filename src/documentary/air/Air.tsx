@@ -104,7 +104,7 @@ export const Air = memo(function Air({ flat, onView }: Props) {
         data-reminder
         lang="ar"
         dir="rtl"
-        className="absolute top-[22px] right-[176px] h-[174px] font-film whitespace-nowrap text-sand text-shadow-[0_2px_10px_rgb(0_0_0/.6)]"
+        className="absolute top-[22px] right-[176px] h-[174px] font-film whitespace-nowrap text-sand [text-shadow:0_2px_10px_rgb(0_0_0/.6)]"
       >
         <div className={COPY}>
           <Name />

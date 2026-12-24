@@ -1,4 +1,5 @@
-// The layers the cuts are drawn on, over the films: three canvases, or the flat drawing's few elements.
+// The layers the cuts are drawn on, over the films: three canvases, or the flat drawing's few elements. Those are for the
+// oldest televisions, so their gradient and shadow are written out whole, with none of the variables Tailwind's own use.
 import { memo, useEffect, useRef } from "react";
 import { MARK_H, MARK_PATH, MARK_W } from "../../mark/mark";
 import type { FlatView } from "./flat";
@@ -53,7 +54,7 @@ export const FlatStage = memo(function FlatStage({ onView }: { onView: (v: FlatV
         />
         <img src="/eyes/open.webp" alt="" className="absolute inset-0 h-full w-full" />
         {/* the dark round it goes on, wherever it stands */}
-        <div className="absolute inset-0 shadow-[0_0_0_1200px_#000]" />
+        <div className="absolute inset-0 [box-shadow:0_0_0_1200px_#000]" />
       </div>
       <div ref={top} className="pointer-events-none invisible absolute inset-x-0 top-0 z-4 h-[140px] bg-black" />
       <div ref={foot} className="pointer-events-none invisible absolute inset-x-0 bottom-0 z-4 h-[140px] bg-black" />
@@ -62,7 +63,7 @@ export const FlatStage = memo(function FlatStage({ onView }: { onView: (v: FlatV
         ref={title}
         lang="ar"
         dir="rtl"
-        className="pointer-events-none invisible absolute inset-x-20 top-[390px] z-6 bg-linear-to-b from-[#fff0cf] via-[#f0b659] to-[#8a4f16] bg-clip-text text-center font-film text-[210px] leading-[1.4] whitespace-nowrap text-transparent"
+        className="pointer-events-none invisible absolute inset-x-20 top-[390px] z-6 [background-image:linear-gradient(#fff0cf,#f0b659_50%,#8a4f16)] bg-clip-text text-center font-film text-[210px] leading-[1.4] whitespace-nowrap text-transparent"
       />
       <svg
         ref={mark}

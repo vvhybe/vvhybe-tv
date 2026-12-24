@@ -7,7 +7,7 @@ import { createClock, fetchTime, keepInSync } from "../clock/clock";
 import { EpisodePlayer } from "../player/episode";
 import { Picture } from "../player/Picture";
 import { loadYouTube, youTubeMaker } from "../player/youtube";
-import { kept, lowest, pickTier, stageMeter, tierFor, webgl, type Tier } from "../stage/tier";
+import { kept, pickTier, stageMeter, webgl, type Tier } from "../stage/tier";
 import { keepAwake } from "../tv/awake";
 import { fullScreen } from "../tv/fullScreen";
 import { ANY_KEY, isBack } from "../tv/remote";
@@ -19,6 +19,7 @@ import { LISTING } from "./content/films";
 import { createDirector } from "./director";
 import type { Cuts } from "./draw/cuts";
 import { createFlat, type FlatView } from "./draw/flat";
+import { keepUp } from "./draw/keepUp";
 import { DrawnStage, FlatStage } from "./draw/Stage";
 import { createDrawn, type Canvases } from "./draw/webgl";
 import { createReel, type ReelView } from "./film/reel";
@@ -55,9 +56,7 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
   useEffect(() => {
     scaleNow.current = scale;
   }, [scale]);
-  const [first] = useState<Tier>(() =>
-    forcedFlat ? "flat" : lowest(kept(TIER_KEY).get() ?? "full", pickTier(webgl())),
-  );
+  const [first] = useState<Tier>(() => (forcedFlat ? "flat" : (kept(TIER_KEY).get() ?? pickTier(webgl()))));
   const [flat, setFlat] = useState(first === "flat");
   const woken = useRef(awake); // a key has turned the sound on; it stays on if all of it is made again, flat
   const leaving = useRef(onBack);
@@ -165,16 +164,17 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
       undo.push(() => removeEventListener("pointerdown", onTouch));
 
       const meter = stageMeter();
+      const measured = keepUp({
+        lighten: () => made.lighten(),
+        fewer: () => (tier = "lite"),
+        flat: () => goFlat(true),
+      });
       const frame = () => {
         raf = requestAnimationFrame(frame);
         director.frame();
         document.body.dataset.ready = "";
-        // too slow for this much: fewer films at once from the next break, or the same cuts drawn flat
         const fps = tier === "flat" || quality ? null : meter(performance.now() / 1000, screen.drawing());
-        if (fps === null || lowest(tier, tierFor(fps)) === tier) return;
-        tier = tierFor(fps);
-        if (tier === "flat") goFlat(true);
-        else kept(TIER_KEY).set(tier);
+        if (fps !== null) measured(fps);
       };
       frame();
     })();

@@ -17,6 +17,8 @@ export type FinishStage = {
   /** finds the size this machine draws the iris at in time, and takes it, or the one asked for; null where none is
    *  quick enough */
   fit(asked?: number | null): number | null;
+  /** takes the next size down, and gives it; null where there is none */
+  lighten(): number | null;
   dispose(): void;
 };
 
@@ -43,20 +45,20 @@ const PLAIN: Finish = {
 /** What the landscape's program takes besides an IrisLook. */
 const CAMERA = { dir: [0, 0, -1], fov: 0.74, portal: 0, lid: 9, glint: 0, fog: 0, look: [0, 0], veil: 1 };
 const KEY_LIGHT = [-0.75, 0.55, 0.42];
-/** The heaviest view of the iris: low over its fibres. */
+/** The heaviest moment there is to draw: the iris behind the mark, as it lands. */
 const HEAVY: IrisLook = {
-  from: [0.7, 0.3, 0.14],
-  up: [0, 0, 1],
-  pupil: 0.34,
-  radius: 1,
-  light: 1,
-  core: 1,
-  burst: 0,
-  sclera: 0.5,
-  focus: 2.4,
-  aperture: 0,
+  from: [0, 0, 1.95],
+  up: [0, 1, 0],
+  pupil: 0.75,
+  radius: 1.3,
+  light: 0.6,
+  core: 0.55,
+  burst: 1.2,
+  sclera: 0.2,
+  focus: 1,
+  aperture: 0.3,
 };
-const SIZES = [1, 0.75, 0.56, 0.42, 0.32];
+const SIZES = [0.32, 0.42, 0.56, 0.75, 1];
 const IN_TIME_MS = 11;
 const TOO_SLOW_MS = 30;
 
@@ -97,19 +99,24 @@ export function createFinish(canvas: HTMLCanvasElement): FinishStage {
     gl.generateMipmap(gl.TEXTURE_2D);
     return t.texture;
   }
-  // baked when the iris is first drawn: a trailer has none
-  let ground: { iris: WebGLTexture; weave: WebGLTexture } | null = null;
+  // baked when the iris is first drawn, and again where it is drawn larger: a trailer has none
+  let ground: { w: number; iris: WebGLTexture; weave: WebGLTexture } | null = null;
   const groundOf = () => {
     const w = Math.min(canvas.width < 1100 ? 2048 : 4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number);
-    ground ??= { iris: bake(BAKE, w, w / 4), weave: bake(WEAVE, 512, 512) };
-    return ground;
+    if (!ground || ground.w < w) {
+      if (ground) gl.deleteTexture(ground.iris);
+      ground = { w, iris: bake(BAKE, w, w / 4), weave: ground?.weave ?? bake(WEAVE, 512, 512) };
+    }
+    return { iris: ground.iris, weave: ground.weave };
   };
   const lampTexture = createPicture(gl, null);
   const noGlint = createPicture(gl, new ImageData(1, 1));
 
   type Chain = { scene: Target; shafts: Target; down: Target[]; up: Target[] };
   let chain: Chain | null = null;
+  let now = 0;
   function size(quality: number) {
+    now = quality;
     if (chain) for (const t of [chain.scene, chain.shafts, ...chain.down, ...chain.up]) freeTarget(gl, t);
     let w = Math.round(1920 * quality);
     let h = Math.round(1080 * quality);
@@ -241,12 +248,23 @@ export function createFinish(canvas: HTMLCanvasElement): FinishStage {
         size(asked);
         return asked;
       }
+      // from the smallest up, so that a slow machine knows it at once
+      let best: number | null = null;
       for (const q of SIZES) {
         const ms = timed(q);
-        if (ms < IN_TIME_MS) return q;
-        if (q === SIZES[SIZES.length - 1]) return ms < TOO_SLOW_MS ? q : null;
+        if (best === null && ms >= TOO_SLOW_MS) return null;
+        if (best !== null && ms >= IN_TIME_MS) break;
+        best = q;
+        if (ms >= IN_TIME_MS) break;
       }
-      return null;
+      if (best !== null) size(best);
+      return best;
+    },
+    lighten() {
+      const less = SIZES.filter((q) => q < now).pop();
+      if (less === undefined) return null;
+      size(less);
+      return less;
     },
     dispose: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
   };

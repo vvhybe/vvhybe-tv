@@ -8,5 +8,7 @@ export type Cuts = {
   name(n: Name): void;
   /** draws one moment; null, and none of it shows */
   draw(look: Look | null, t: number): void;
+  /** draws with less from now on; false where it already draws with the least it can */
+  lighten(): boolean;
   dispose(): void;
 };
