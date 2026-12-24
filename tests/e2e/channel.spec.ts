@@ -57,7 +57,7 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
     const browserNow = await page.evaluate(() => Date.now());
     await r.fulfill({ json: { utc: slot.start - 10_000 + (browserNow - browserFrom), offset: 0 } });
   });
-  await page.goto("/?tier=flat");
+  await page.goto("/kids/?tier=flat");
   await page.locator("body[data-ready]").waitFor();
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
 
@@ -117,7 +117,7 @@ test("a short fills the gap before a slot, and the slot still starts on time", a
     const browserNow = await page.evaluate(() => Date.now());
     await r.fulfill({ json: { utc: short.start + 10_000 + (browserNow - browserFrom), offset: 0 } });
   });
-  await page.goto("/?tier=flat");
+  await page.goto("/kids/?tier=flat");
   await page.locator("body[data-ready]").waitFor();
   const channelNow = async () => short.start + 10_000 + (await page.evaluate(() => Date.now())) - browserFrom;
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
@@ -146,7 +146,7 @@ test("an episode that can't play hands its slot to the show's next episode after
     const browserNow = await page.evaluate(() => Date.now());
     await r.fulfill({ json: { utc: zafari.start + 60_000 + (browserNow - browserFrom), offset: 0 } });
   });
-  await page.goto("/?tier=flat");
+  await page.goto("/kids/?tier=flat");
   await page.locator("body[data-ready]").waitFor();
   await page.evaluate(
     (v) => (window as unknown as { ytFake: { failing: Set<string> } }).ytFake.failing.add(v),
@@ -178,8 +178,7 @@ test("it comes on by itself, its sound off and saying so; the first key turns it
   );
   await page.route("https://i.ytimg.com/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: PICTURE }));
   await page.route("**/api/time", (r) => r.fulfill({ json: { utc: slot.start + 60_000, offset: 0 } }));
-  await page.goto("/about");
-  await page.goto("/?tier=flat");
+  await page.goto("/kids/?tier=flat");
   await page.locator("body[data-ready]").waitFor();
   const episode = page.locator("[data-player] .yt-fake");
   const hint = page.locator("[data-sound-hint]");
@@ -191,7 +190,7 @@ test("it comes on by itself, its sound off and saying so; the first key turns it
   await expect(episode).toHaveAttribute("data-muted", "false");
   await expect(hint).toBeHidden();
   await page.keyboard.press("a");
-  await expect(page).toHaveURL(/\/\?tier=flat$/);
+  await expect(page).toHaveURL(/\/kids\/\?tier=flat$/);
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator("[data-door]")).toBeVisible();
 });

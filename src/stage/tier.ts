@@ -72,3 +72,20 @@ export const tierStore = (store: Pick<Storage, "getItem" | "setItem"> | undefine
     }
   },
 });
+
+/** This browser's own store, or none where it won't even show it. */
+export function kept() {
+  try {
+    return tierStore(localStorage);
+  } catch {
+    return tierStore(undefined);
+  }
+}
+
+export function webgl() {
+  try {
+    return document.createElement("canvas").getContext("webgl2");
+  } catch {
+    return null;
+  }
+}

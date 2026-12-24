@@ -22,6 +22,15 @@ describe("the episode's player", () => {
     expect(yt.names()).toContain("playVideo");
   });
 
+  it("keeps the sound it was asked for before it was ready", () => {
+    const yt = fakeYouTube();
+    const player = new EpisodePlayer(yt.host, yt.make);
+    player.mute(false);
+    expect(yt.names()).not.toContain("unMute");
+    yt.ready();
+    expect(yt.names()).toContain("unMute");
+  });
+
   it("fades its picture and its sound together, telling YouTube only of a change", () => {
     const { yt, player } = setUp();
     yt.clear();

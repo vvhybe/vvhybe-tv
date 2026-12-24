@@ -53,7 +53,7 @@ test("the channel loads YouTube and its pictures without the policy refusing any
   );
   await page.route("https://i.ytimg.com/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: PICTURE }));
   await page.route("**/api/time", (r) => r.fulfill({ json: { utc: slot.start - 10_000, offset: 0 } }));
-  await page.goto("/");
+  await page.goto("/kids/");
   await page.locator("body[data-ready]").waitFor();
   await page.keyboard.press("Enter");
   // YouTube's script ran (its players stand in the iframes' places), and a show's picture came from i.ytimg.com
@@ -66,6 +66,15 @@ test("the channel loads YouTube and its pictures without the policy refusing any
     )
     .toBe(true);
   await page.waitForTimeout(500);
+  expect(refused).toEqual([]);
+});
+
+test("the door shows both channels without the policy refusing anything", async ({ page }) => {
+  const refused = await underPolicy(page);
+  await page.route("https://i.ytimg.com/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: PICTURE }));
+  await page.goto("/");
+  await expect(page.locator("[data-side=documentary] img").nth(1)).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   expect(refused).toEqual([]);
 });
 

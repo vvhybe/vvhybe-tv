@@ -1,7 +1,7 @@
 import "./lib/olddom"; // first: the DOM methods an old TV lacks
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { Channel } from "./channel/Channel";
+import { Site } from "./site/Site";
 import "./styles.css";
 
 // development only, and left out of the build: the stage alone at one moment (/?stage=drop@4), a break played live
@@ -21,5 +21,5 @@ const probe = !import.meta.env.DEV ? null : query.has("scene") ? (
 ) : null;
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>{probe ? <Suspense>{probe}</Suspense> : <Channel flat={flat} />}</StrictMode>,
+  <StrictMode>{probe ? <Suspense>{probe}</Suspense> : <Site flat={flat} />}</StrictMode>,
 );

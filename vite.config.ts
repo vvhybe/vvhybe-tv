@@ -37,9 +37,17 @@ export default defineConfig({
     // the same order kept by specificity
     postcss: { plugins: [cascadeLayers()] },
   },
-  // two pages: the channel, and its about page (privacy and credits), which wears the apps' frame
+  // the door and the two channels, each a page of its own for a direct visit and for sharing, all running the same
+  // script (src/site); and the about page (privacy and credits), which wears the apps' frame
   build: {
-    rolldownOptions: { input: { channel: "index.html", about: "about/index.html" } },
+    rolldownOptions: {
+      input: {
+        door: "index.html",
+        kids: "kids/index.html",
+        documentary: "documentary/index.html",
+        about: "about/index.html",
+      },
+    },
     // fonts are always files, never inlined into the CSS as data: (the content security policy's font-src is 'self')
     assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
   },

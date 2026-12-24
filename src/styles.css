@@ -17,6 +17,9 @@
   --color-ink-lit: #4a7cff;
   --color-dim: #9d9c97;
   --color-edge: #2e2e33;
+  /* the documentary channel's words, and what is live or timed in them: lamplight on stone */
+  --color-sand: #f6f1e6;
+  --color-ember: #ffb26b;
   --color-black: #000;
   --color-white: #fff;
 
@@ -28,6 +31,8 @@
   --font-ar: "Baloo Bhaijaan 2 Variable", ui-sans-serif, sans-serif;
   /* his hand: a stand-in face until his own handwriting is traced into strokes */
   --font-hand: "Aref Ruqaa", serif;
+  /* the documentary channel's one face, Arabic and Latin */
+  --font-film: "Alexandria Variable", "Alexandria", "Baloo Bhaijaan 2 Variable", ui-sans-serif, sans-serif;
 
   --ease-tv: cubic-bezier(0.22, 0.8, 0.2, 1);
 

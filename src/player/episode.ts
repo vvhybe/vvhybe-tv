@@ -10,6 +10,7 @@ export class EpisodePlayer {
   private pending: { video: string; at: number } | null = null;
   private at: string | null = null; // the place it stands, so a frame that doesn't move it changes nothing
   private volume = 100;
+  private muted = true; // as YouTube's starts (PLAYER_VARS); asked before it is ready, it is kept till it is
   private ended: () => void = () => {};
   private failed: (code: number) => void = () => {};
 
@@ -21,6 +22,7 @@ export class EpisodePlayer {
     this.player = make(host, {
       onReady: () => {
         this.ready = true;
+        if (!this.muted) this.player.unMute();
         if (this.pending) this.cue(this.pending.video, this.pending.at);
       },
       onStateChange: (state) => state === STATE.ENDED && this.ended(),
@@ -88,6 +90,7 @@ export class EpisodePlayer {
   }
 
   mute(on: boolean) {
+    this.muted = on;
     if (!this.ready) return;
     if (on) this.player.mute();
     else this.player.unMute();

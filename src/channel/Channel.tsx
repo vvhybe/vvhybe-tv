@@ -1,12 +1,14 @@
 // The channel: every layer mounted once, the stage, the players, the sound and the clock made, and the director
 // run each frame. It comes on by itself, its sound off until the first key or touch, which also asks for the whole
 // screen (as every later one does, if it was left). Its frame rate, measured while the stage is drawn, tells how much
-// 3D this television carries (tier.ts): it steps down, to fewer pixels or the flat drawing, and keeps that.
+// 3D this television carries (tier.ts): it steps down, to fewer pixels or the flat drawing, and keeps that. Chosen at
+// the door, it was opened with a key already: its sound is on from the start.
 import { useEffect, useRef, useState } from "react";
 import { BreakLayer, type BreakView } from "../break/BreakLayer";
 import { createClock, fetchTime, keepInSync } from "../clock/clock";
 import { keepAwake } from "../tv/awake";
-import { isBack } from "../tv/remote";
+import { fullScreen } from "../tv/fullScreen";
+import { ANY_KEY, isBack } from "../tv/remote";
 import { SCHEDULE } from "../content/schedule";
 import { ClipPlayer } from "../player/clip";
 import { EpisodePlayer } from "../player/episode";
@@ -16,7 +18,7 @@ import { createSound } from "../sound/engine";
 import { createBug, type Bug } from "../stage/bug";
 import { createFlatStage } from "../stage/flat";
 import { createStage, type Stage } from "../stage/stage";
-import { lowest, pickTier, stageMeter, tierFor, tierStore, type Tier } from "../stage/tier";
+import { kept, lowest, pickTier, stageMeter, tierFor, webgl, type Tier } from "../stage/tier";
 import { Asleep } from "../tv/Asleep";
 import { Band } from "../tv/Band";
 import { EndCredits } from "../tv/EndCredits";
@@ -29,32 +31,9 @@ import { TooSmall } from "../tv/TooSmall";
 import { createDirector } from "./director";
 import { createScreen, type Views } from "./screen";
 
-// the whole screen, where the browser allows it after a key (older TV browsers name it with a prefix)
-function fullScreen() {
-  const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
-  const doc = document as Document & { webkitFullscreenElement?: Element | null };
-  if (doc.fullscreenElement ?? doc.webkitFullscreenElement) return;
-  if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
-  else el.webkitRequestFullscreen?.();
-}
+type Props = { flat: boolean; awake: boolean; onBack: () => void };
 
-const webgl = () => {
-  try {
-    return document.createElement("canvas").getContext("webgl2");
-  } catch {
-    return null;
-  }
-};
-
-const kept = () => {
-  try {
-    return tierStore(localStorage);
-  } catch {
-    return tierStore(undefined); // a browser that won't even show its storage
-  }
-};
-
-function Rig({ flat: forcedFlat }: { flat: boolean }) {
+function Rig({ flat: forcedFlat, awake, onBack }: Props) {
   const scale = useStageScale();
   const scaleNow = useRef(scale);
   useEffect(() => {
@@ -62,6 +41,11 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
   }, [scale]);
   const [first] = useState<Tier>(() => (forcedFlat ? "flat" : lowest(kept().get() ?? "full", pickTier(webgl()))));
   const [flat, setFlat] = useState(first === "flat");
+  const woken = useRef(awake); // a key has turned the sound on; it stays on if the stage is made again, flat
+  const leaving = useRef(onBack);
+  useEffect(() => {
+    leaving.current = onBack;
+  }, [onBack]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const stageLayer = useRef<HTMLDivElement>(null);
@@ -124,16 +108,25 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
         screen,
         scale: () => scaleNow.current,
         online: () => navigator.onLine,
-        back: () => history.back(),
+        back: () => leaving.current(),
       });
       stopAwake = keepAwake(); // on: it stays awake like a television
+      const heard = () => {
+        woken.current = true;
+        soundHint.current?.setAttribute("data-gone", ""); // the sound is on
+      };
+      if (woken.current) {
+        director.key(ANY_KEY);
+        heard();
+      }
       onKey = (e) => {
+        if (isBack(e)) e.preventDefault(); // the channel goes back itself, once
         director.key(e);
         if (isBack(e)) return;
-        soundHint.current?.setAttribute("data-gone", ""); // the sound is on
+        heard();
         fullScreen();
       };
-      onTouch = () => onKey({ key: "Unidentified" } as KeyboardEvent); // a click or a touch, as any key
+      onTouch = () => onKey(ANY_KEY); // a click or a touch, as any key
       addEventListener("keydown", onKey);
       addEventListener("pointerdown", onTouch);
 
@@ -204,10 +197,10 @@ function Rig({ flat: forcedFlat }: { flat: boolean }) {
   );
 }
 
-export function Channel({ flat }: { flat: boolean }) {
+export function Channel(props: Props) {
   return (
     <Television>
-      <Rig flat={flat} />
+      <Rig {...props} />
     </Television>
   );
 }
