@@ -14,7 +14,8 @@ type Base = {
   name: Name;
   /** what stands under the name */
   under: string;
-  /** what stands for its shots where the film can't run, the best first; YouTube's three frames of it, if not said */
+  /** what stands for its shots where the film can't run, the best first; YouTube's three frames of it, if not said.
+   *  Never whoever is interviewed under words about a criminal: they would be taken for him. */
   stills?: readonly Frame[];
 };
 export type HardTrailer = Base & Pick<HardCut, "tint" | "grade" | "held" | "match"> & { tone: "hard" };
@@ -137,9 +138,34 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["ثلاثون عامًا… وهو ظلّ", "وجهٌ لا يعرفه أحد", "المطلوب الأول", "آخر الزعماء"],
     name: { text: "دينارو", weight: 800, ...STEEL },
     under: "آخر زعماء المافيا",
+    stills: [0],
     tint: SAND,
     ...COLD,
     match: { x: 0.44, y: 0.36, k: 1.7 },
+  },
+  {
+    tone: "quiet",
+    video: "THVEaJvCyqo",
+    seconds: [2241, 60, 1050, 830, 2931, 2110, 2890, 110],
+    lines: ["نظرنا إلى السماء…", "…فرأينا ما كان قبل الأرض"],
+    name: { text: "تلسكوب هابل", weight: 500, ...ICE },
+    under: "ماذا رأى في أعماق الكون؟",
+    stills: [0],
+    tint: WARM,
+    first: { x: 0.5, y: 0.5, k: 1.7 },
+    kin: "owl",
+  },
+  {
+    tone: "hard",
+    video: "ivuI9tfFVJw",
+    seconds: [110, 968, 22, 140, 290, 1260, 861, 900, 2080, 1760, 1870, 680, 720, 1830, 2480, 29, 2470],
+    lines: ["لا يكسر بابًا، ولا يترك أثرًا", "ثم انطفأت الشاشات", "وجهٌ خلف قناع", "والغنيمة: أنت"],
+    name: { text: "القرصنة السيبرانية", weight: 800, ...STEEL },
+    under: "الذات المسروقة",
+    stills: [0],
+    tint: SAND,
+    ...COLD,
+    match: { x: 0.47, y: 0.39, k: 1.6 },
   },
 ];
 

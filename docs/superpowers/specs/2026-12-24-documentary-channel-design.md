@@ -59,8 +59,9 @@ then keeps the key press that allows sound). Back leaves a channel for the door,
 came from.
 
 **The running order** (`src/documentary/schedule`). A day starts at 06:00. Its parts name subjects: the living world in
-the morning, science, the ancient world, Morocco and the world, history in the evening, crime late. It runs on from its
-first day, film after film: at each film's end the hour says which subject is next, and the subject's films take turns.
+the morning, science, the ancient world, Morocco and the world, history in the evening, crime late. Each part takes two
+or three subjects in turn, shared out so that no film comes back much more often than another. It runs on from its first
+day, film after film: at each film's end the hour says which subject is next, and the subject's films take turns.
 A film starts on the next five minutes that leave at least 100 seconds after the one before it, so the hours announced
 are round ones. All of it is worked out from the list and the clock, so every television agrees and nothing is stored.
 
@@ -80,18 +81,24 @@ its next shot; where one is not there in time the film's still stands in.
 
 **The narrator** says every name and every hour, for whoever does not read. The hours are put together from clips (the
 part of the day, the hour, the minutes) out of the running order, so a trailer never promises an hour the film is not on
-at. The warm voice tells of the living world, of places and of science; the dark one of the past and of crime.
+at. The warm voice tells of the living world, of places and of science; the dark one of the past and of crime, and
+every hard trailer. He also names each channel when a remote looks at it on the door, and a film to whoever joins it in
+its middle, once there is sound; a film whose break has just told of it is not named again.
 
 **Weak televisions.** Three levels, as on the children's channel, measured while it plays: everything; everything at
 fewer pixels and with fewer films at once; or the same cuts drawn flat, from one photograph of the eye and the films'
 stills, with no player but the film's own.
 
-**What can't play here.** A film refused by YouTube on this television gives its time to another of its subject.
+**What can't play here.** A film refused by YouTube on this television gives its time to another of its subject. The
+weekly check (`pnpm schedule`) asks YouTube after every film, and fails when one is gone or closed to other sites.
+
+**Stills and people.** A trailer about a criminal never falls back on YouTube's frames of whoever is interviewed: under
+its words they would be taken for him. It names the film's own poster instead (`stills`).
 
 ## Rights
 
 Films are played by YouTube's own player from their makers' channels, and each is credited. The photographs are under
-Unsplash's licence. The music is "The Great Sea" by Scott Buckley, CC BY 4.0. The owner chose "Avalanche" by
-ArcticFoxMusic for the hard trailers and "Hide and Shoot" by Soundridemusic for the opening, both free with credit:
-until their files are supplied, the strong part of "The Great Sea" plays there. All are credited on the about page.
+Unsplash's licence. The music is the owner's choice: "Avalanche" by ArcticFoxMusic for the hard trailers and "Hide and
+Shoot" by Soundridemusic for the opening, both free with credit, and "The Great Sea" by Scott Buckley, CC BY 4.0, for
+the quiet ones and between them. All are credited on the about page.
 Alexandria is under the Open Font License. The narrators are designed voices; no real person's voice is copied.

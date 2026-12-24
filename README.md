@@ -35,7 +35,8 @@ themselves: a few YouTube players take turns, each sent ahead to its next shot, 
 [`src/documentary/content/films.ts`](src/documentary/content/films.ts), each looked through before it went in; the
 running order is worked out from them and the clock, so there is no week to write. Crime waits for the night.
 
-A television too weak for it gets the same cuts drawn flat, from stills.
+A television too weak for it gets the same cuts drawn flat, from stills. `pnpm schedule` asks YouTube after every film,
+as it checks the children's week.
 
 ## Run it
 
