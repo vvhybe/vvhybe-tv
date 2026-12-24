@@ -23,6 +23,8 @@ const defaultContext = () => {
 
 /** The breath between two clips of one sentence. */
 const BREATH_S = 0.12;
+/** How far a sentence may run on into the next piece, before anything is said there. */
+const FINISH_S = 2.2;
 /** A line this late is not begun. */
 const LATE_S = 0.4;
 
@@ -32,8 +34,11 @@ export function createSound(makeContext: () => AudioContext | null = defaultCont
   type Playing = {
     score: Score;
     clock: () => number;
-    out: GainNode;
-    sources: AudioBufferSourceNode[];
+    voice: GainNode;
+    music: GainNode;
+    /** what was started, and when, by the context's time */
+    said: { source: AudioBufferSourceNode; at: number }[];
+    played: AudioBufferSourceNode[];
     begun: boolean;
   };
   let on: Playing | null = null;
@@ -63,7 +68,7 @@ export function createSound(makeContext: () => AudioContext | null = defaultCont
     const when = (s: number) => ctx.currentTime + (s - clock());
 
     const duck = ctx.createGain();
-    duck.connect(p.out);
+    duck.connect(p.music);
     const { music } = score;
     if (music)
       void buffer(music.src).then((b) => {
@@ -85,23 +90,24 @@ export function createSound(makeContext: () => AudioContext | null = defaultCont
         const offset = start - music.from;
         s.start(when(start), music.bed ? offset % b.duration : Math.max(0, offset));
         s.stop(when(music.out[1]) + 0.05);
-        p.sources.push(s);
+        p.played.push(s);
       });
 
-    for (const { at, clips, tape } of score.said)
+    for (const { at: asked, clips, tape } of score.said)
       void Promise.all(clips.map((c) => buffer(clipUrl(c)))).then((buffers) => {
-        const late = clock() - at;
+        const late = clock() - asked;
         if (on !== p || (late > LATE_S && !tape)) return;
         const missed = tape ? Math.max(0, late) : 0;
-        let t = Math.max(at, clock());
+        let t = Math.max(asked, clock());
         const from = t;
         for (const b of buffers) {
           if (!b || b.duration <= missed) continue;
           const s = ctx.createBufferSource();
           s.buffer = b;
-          s.connect(p.out);
-          s.start(when(t), missed);
-          p.sources.push(s);
+          s.connect(p.voice);
+          const at = when(t);
+          s.start(at, missed);
+          p.said.push({ source: s, at });
           t += b.duration - missed + BREATH_S;
         }
         if (t === from) return;
@@ -111,13 +117,31 @@ export function createSound(makeContext: () => AudioContext | null = defaultCont
       });
   }
 
+  const hush = (g: GainNode) => {
+    g.gain.setTargetAtTime(0, ctx!.currentTime, 0.05);
+    setTimeout(() => g.disconnect(), 600);
+  };
+
   function stop() {
     if (!ctx || !on) return;
-    const { out, sources } = on;
+    const p = on;
     on = null;
-    out.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
-    for (const s of sources) s.stop(ctx.currentTime + 0.4);
-    setTimeout(() => out.disconnect(), 600);
+    for (const s of [...p.played, ...p.said.map((x) => x.source)]) s.stop(ctx.currentTime + 0.4);
+    hush(p.music);
+    hush(p.voice);
+  }
+
+  /** Makes way for the next piece: the music goes, but he ends the sentence he has begun. */
+  function giveWay() {
+    if (!ctx || !on) return;
+    const { music, played, said, voice } = on;
+    on = null;
+    for (const s of played) s.stop(ctx.currentTime + 0.4);
+    hush(music);
+    const last = said.reduce((end, { source, at }) => Math.max(end, at + (source.buffer?.duration ?? 0)), 0);
+    if (last - ctx.currentTime <= FINISH_S) return void setTimeout(() => voice.disconnect(), (FINISH_S + 1) * 1000);
+    for (const { source } of said) source.stop(ctx.currentTime + 0.4);
+    hush(voice);
   }
 
   if (ctx) ctx.onstatechange = () => void (running() && on && begin(on));
@@ -134,11 +158,11 @@ export function createSound(makeContext: () => AudioContext | null = defaultCont
       }
     },
     play(score, clock) {
-      stop();
+      giveWay();
       if (!ctx) return;
-      const out = ctx.createGain();
-      out.connect(ctx.destination);
-      on = { score, clock, out, sources: [], begun: false };
+      const [voice, music] = [ctx.createGain(), ctx.createGain()];
+      for (const g of [voice, music]) g.connect(ctx.destination);
+      on = { score, clock, voice, music, said: [], played: [], begun: false };
       begin(on);
     },
     stop,

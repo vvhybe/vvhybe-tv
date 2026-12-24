@@ -7,6 +7,7 @@ type Start = { src: string; when: number; offset?: number };
 /** A stand-in for Web Audio: it records what is started when. Every clip lasts a second, the music a minute. */
 function fakeAudio(state: AudioContextState = "running") {
   const starts: Start[] = [];
+  const stopped: string[] = [];
   const targets: { v: number; at: number }[] = [];
   const node = () => ({ connect: <T>(n: T) => n, disconnect: () => {} });
   const param = () => ({
@@ -30,13 +31,13 @@ function fakeAudio(state: AudioContextState = "running") {
         loop: false,
         buffer: null as null | { src: string },
         start: (when: number, offset?: number) => void starts.push({ src: s.buffer!.src, when, offset }),
-        stop: () => {},
+        stop: (when: number) => void (when < ctx.currentTime + 0.5 && stopped.push(s.buffer!.src)),
       };
       return s;
     },
     decodeAudioData: async (b: { src: string }) => ({ src: b.src, duration: b.src.includes("music") ? 60 : 1 }),
   };
-  return { ctx, starts, targets, make: () => ctx as unknown as AudioContext };
+  return { ctx, starts, stopped, targets, make: () => ctx as unknown as AudioContext };
 }
 
 const SCORE: Score = {
@@ -123,6 +124,22 @@ describe("the documentary channel's sound", () => {
     sound.stop();
     await settled();
     expect(audio.starts).toEqual([]);
+  });
+
+  it("lets him end his sentence over the next piece, the music gone, and cuts one that is far from its end", async () => {
+    const audio = fakeAudio();
+    const sound = createSound(audio.make);
+    sound.play(SCORE, () => 0); // its last word ends at 8.24
+    await settled();
+    audio.ctx.currentTime = 107;
+    sound.play({ said: [], under: 1 }, () => 0);
+    expect(audio.stopped).toEqual(["/music/quiet.mp3"]);
+
+    sound.play(SCORE, () => 0);
+    await settled();
+    audio.stopped.length = 0;
+    sound.play({ said: [], under: 1 }, () => 0);
+    expect(audio.stopped).toContain("/voice/warm/night.mp3");
   });
 
   it("is silent, not broken, where there is no Web Audio", () => {
