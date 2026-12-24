@@ -2,6 +2,7 @@
 import { SCHEDULE } from "../content/schedule";
 import { LISTING } from "../documentary/content/films";
 import { createProgramme } from "../documentary/schedule/programme";
+import { sayDocumentary, sayKids } from "../documentary/sound/narrators";
 import { airing, upcoming } from "../schedule/resolve";
 import { asleepWords } from "../tv/scenes";
 import { DOOR } from "../content/names";
@@ -16,6 +17,8 @@ export type NowOn = {
   name: string;
   /** the video whose picture stands for it, and which of its frames; none, its own cover */
   picture: { video: string; frame?: Frame };
+  /** what the narrator says of it, for whoever does not read: his clips */
+  said: readonly string[];
   /** the channel sleeps: `name` says when it wakes, and the picture is the morning's first show */
   asleep?: boolean;
 };
@@ -24,12 +27,14 @@ const programme = createProgramme(LISTING);
 
 function kids(now: number): NowOn {
   const on = airing(SCHEDULE, now);
-  if (on) return { kick: DOOR.now, name: on.episode.name ?? on.show.name, picture: { video: on.show.face.poster } };
+  const said = sayKids();
+  if (on)
+    return { kick: DOOR.now, name: on.episode.name ?? on.show.name, picture: { video: on.show.face.poster }, said };
   const [next] = upcoming(SCHEDULE, now, 1);
   const picture = { video: next.show.face.poster };
   return next.start - now < SOON_MS
-    ? { kick: DOOR.soon, name: next.show.name, picture }
-    : { kick: "", name: asleepWords(SCHEDULE, now), picture, asleep: true };
+    ? { kick: DOOR.soon, name: next.show.name, picture, said }
+    : { kick: "", name: asleepWords(SCHEDULE, now), picture, said, asleep: true };
 }
 
 function documentary(now: number): NowOn {
@@ -40,6 +45,7 @@ function documentary(now: number): NowOn {
     kick: onAir ? DOOR.now : DOOR.soon,
     name: film.title,
     picture: { video: film.video, frame: film.frame },
+    said: sayDocumentary(film, onAir),
   };
 }
 

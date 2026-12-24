@@ -6,6 +6,8 @@ import { clipUrl, type Score } from "./score";
 export type Sound = {
   /** on a key: browsers allow sound from then on */
   wake(): void;
+  /** it may be heard */
+  awake(): boolean;
   /** fetches what these scores need, ahead of time */
   load(scores: readonly Score[]): void;
   /** plays a score; `clock` tells the second of the piece it belongs to */
@@ -150,6 +152,7 @@ export function createSound(makeContext: () => AudioContext | null = defaultCont
     wake() {
       if (ctx?.state === "suspended") void ctx.resume();
     },
+    awake: running,
     load(scores) {
       if (!ctx) return;
       for (const { said, music } of scores) {

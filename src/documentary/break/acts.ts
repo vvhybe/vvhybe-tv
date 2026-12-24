@@ -8,7 +8,8 @@ import { hard, HARD_S, HARD_SLOTS } from "../cut/hard";
 import { opening, OPENING_FROM, OPENING_TO } from "../cut/opening";
 import { quiet, QUIET_FROM, QUIET_SLOTS, QUIET_TO } from "../cut/quiet";
 import type { Look, Shot } from "../cut/types";
-import type { Film, Showing, Subject } from "../schedule/types";
+import type { Film, Showing } from "../schedule/types";
+import { NARRATOR } from "../sound/narrators";
 import type { Narrator, Score } from "../sound/score";
 import type { Name } from "../title/solid";
 import type { Frame } from "../../player/posters";
@@ -23,16 +24,6 @@ export type Act = {
   score: Score;
   /** the film's name, to be made in metal */
   name?: Name;
-};
-
-/** The warm voice tells of the living world and of science; the dark one of the past, and of crime. */
-const NARRATOR: Record<Subject, Narrator> = {
-  wild: "warm",
-  world: "warm",
-  science: "warm",
-  ancient: "dark",
-  history: "dark",
-  crime: "dark",
 };
 
 /** What stands for each shot of a film that can't run: its best still for the first and the last, and each in turn
@@ -68,7 +59,7 @@ function trailerAct(piece: Piece & { kind: "trailer" }, until: number): Act {
     to,
     still: stills[i],
   }));
-  const who = NARRATOR[film.subject];
+  const who = trailer.tone === "hard" ? "dark" : "warm"; // a science film can be told either way
   const time = told(of, piece.from, until);
   return {
     piece,

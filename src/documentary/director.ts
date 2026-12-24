@@ -13,6 +13,7 @@ import type { Programme } from "./schedule/programme";
 import type { Film, Showing } from "./schedule/types";
 import type { Screen } from "./screen";
 import type { Sound } from "./sound/engine";
+import { sayFilm, sentence, sentenceClock } from "./sound/narrators";
 import type { EpisodePlayer } from "../player/episode";
 import { STATE } from "../player/youtube";
 import { createRemote } from "../tv/remote";
@@ -41,8 +42,8 @@ const UNPLAYABLE = new Set([100, 101, 150]);
 /** The players of a break are made this long before the film ends, and given their shots this long before. */
 const OPEN_S = 40;
 const PLAN_S = 8;
-/** How many of the films to come a break may tell of: most of a day of them. */
-const TOLD_OF = 20;
+/** How many of the films to come a break may tell of: nearly a day of them. */
+export const TOLD_OF = 26;
 /** The next film is asked for this long before its hour. */
 const CUE_S = 12;
 /** How long a film takes to leave, picture and sound. */
@@ -60,6 +61,10 @@ const STALL_S = 3;
 /** … and one that waits at its first second, for a player that was not there yet when it was asked. */
 const WAITING_S = 0.3;
 const AIR_FADE_S = 1.2;
+/** A film joined in its middle is named aloud this long after it is seen, the film's own sound low for as long as that takes. */
+const NAMED_S = 1.2;
+const NAMING_S = 5;
+const LOW_LEVEL = 0.3;
 const RUNNING: ReadonlySet<number> = new Set([STATE.PLAYING, STATE.BUFFERING, STATE.ENDED]);
 
 type Planned = { from: number; acts: Act[] };
@@ -72,6 +77,8 @@ type OnAir = {
   origin: number;
   eyeAt: number;
   ready: number | null;
+  /** joined in its middle, by someone who has not been told its name: when it was said, once it is */
+  named: number | "not yet" | null;
   next: Planned | null;
 };
 type InBreak = { kind: "break"; acts: Act[]; until: number; act: Act | null; cued: boolean };
@@ -175,7 +182,8 @@ export function createDirector(d: DirectorDeps) {
     d.reel.close();
     d.sound.forget();
     // before anything is asked of the player, which may refuse there and then
-    on = { kind: "film", showing, film, origin: showing.start - film.start * 1000, eyeAt, ready: null, next: null };
+    const origin = showing.start - film.start * 1000;
+    on = { kind: "film", showing, film, origin, eyeAt, ready: null, named: into ? "not yet" : null, next: null };
     askedAt = now;
     if (!cuedAhead || into || cued !== film.video) cue(film.video, film.start + into);
     d.episode.place(FULL, d.scale());
@@ -191,6 +199,20 @@ export function createDirector(d: DirectorDeps) {
     if (waited) d.screen.look(r !== null && r >= ENTER_S ? null : joining((now - f.eyeAt) / 1000, r), 0);
     else d.screen.look(r === null ? DARK : r >= 1 ? null : { finish: { ...DARK.finish, dark: 1 - rise(r, 0, 1) } }, 0);
     d.episode.level(r === null ? 0 : rise(r, 0, 0.8));
+  }
+
+  /** Says the name of a film joined in its middle, once there is sound; and how loud the film is meanwhile. */
+  function name(f: OnAir, now: number) {
+    if (f.named === "not yet" && f.ready !== null && now - f.ready > NAMED_S * 1000 && d.sound.awake()) {
+      f.named = now;
+      d.sound.play(
+        sentence(sayFilm(f.film)),
+        sentenceClock(() => (d.clock.now() - now) / 1000),
+      );
+    }
+    if (typeof f.named !== "number") return 1;
+    const t = (now - f.named) / 1000;
+    return 1 - (1 - LOW_LEVEL) * (rise(t, 0, 0.3) - rise(t, NAMING_S, NAMING_S + 0.8));
   }
 
   function followFilm(f: OnAir, now: number, leapt: boolean) {
@@ -219,9 +241,10 @@ export function createDirector(d: DirectorDeps) {
     }
 
     comeIn(f, now);
+    const level = name(f, now);
     const seen = f.ready === null ? 0 : (now - f.ready) / 1000 - ENTER_S;
     const going = f.next ? rise(left, 0, FADE_S) : 1;
-    if (going < 1) d.episode.level(going);
+    if (going < 1 || level < 1) d.episode.level(going * level);
     d.screen.air({ film, t: Math.max(0, seen), seen: rise(seen, 0, AIR_FADE_S) * going });
   }
 

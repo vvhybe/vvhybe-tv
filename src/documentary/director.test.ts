@@ -8,6 +8,7 @@ import type { Take } from "./film/cast";
 import { createDirector } from "./director";
 import { createProgramme } from "./schedule/programme";
 import type { Screen } from "./screen";
+import { sayFilm } from "./sound/narrators";
 import type { Score } from "./sound/score";
 
 const programme = createProgramme(LISTING);
@@ -65,6 +66,7 @@ function tv(start: number, { ad = 0, failing = [] as string[], slow = 0 } = {}) 
   const played: Score[] = [];
   const sound = {
     wake: () => void calls.push("wake"),
+    awake: () => calls.includes("wake"),
     load: () => {},
     play: (s: Score) => void played.push(s),
     stop: () => {},
@@ -117,6 +119,28 @@ describe("the documentary channel's director", () => {
     expect(t.seen.look).toBeNull(); // the film, alone
     expect(t.film.level).toBe(1);
     expect(t.seen.air).toBe(1);
+  });
+
+  it("says the name of a film joined in its middle, once there is sound, the film low meanwhile", () => {
+    const at = first.start + 600 * S;
+    const t = tv(at);
+    t.run(at + 5 * S);
+    expect(t.played).toEqual([]); // no key yet
+    t.d.key({ key: "Enter" });
+    t.run(at + 6 * S);
+    expect(t.played.map((p) => p.said[0].clips)).toEqual([sayFilm(first.film)]);
+    expect(t.film.level).toBeLessThan(0.5);
+    t.run(at + 20 * S);
+    expect(t.film.level).toBe(1);
+    expect(t.played).toHaveLength(1);
+  });
+
+  it("does not name again a film whose break has just told of it", () => {
+    const t = tv(next.start - 60 * S);
+    t.d.key({ key: "Enter" });
+    t.run(next.start + 8 * S);
+    expect(t.film).toMatchObject({ video: next.film.video, shown: true, level: 1 });
+    expect(t.played.flatMap((p) => p.said.flatMap((x) => x.clips)).filter((c) => c.endsWith("/watching"))).toEqual([]);
   });
 
   it("starts the film as soon as its player is there", () => {

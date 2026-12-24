@@ -13,6 +13,7 @@ import { DocumentarySide } from "./DocumentarySide";
 import { KidsSide } from "./KidsSide";
 import { doorLayout, SLANT, towards } from "./layout";
 import { useNowOn, useWindow } from "./useDoor";
+import { useVoice } from "./useVoice";
 
 /** How long the chosen channel takes to fill the screen. */
 export const OPENS_MS = 700;
@@ -34,6 +35,7 @@ export function Door({ first, onLook, onOpen }: Props) {
   const [chosen, setChosen] = useState<ChannelName | null>(null);
   const win = useWindow();
   const on = useNowOn();
+  const { say, hush } = useVoice(on);
   const root = useRef<HTMLElement>(null);
   const layout = doorLayout(win.tall, { focus, chosen });
   const { w, h, tall, seam } = layout;
@@ -59,16 +61,18 @@ export function Door({ first, onLook, onOpen }: Props) {
       if (!channel) return;
       e.preventDefault();
       step(root.current, channel);
+      say(channel);
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, []);
+  }, [say]);
 
   const choose = (channel: ChannelName) => (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return; // a new tab, as any link
     e.preventDefault();
     if (chosen) return;
     fullScreen(); // while the key still counts
+    hush(); // the channel speaks for itself
     look(channel);
     setChosen(channel);
     setTimeout(() => onOpen(channel), OPENS_MS);
