@@ -146,12 +146,13 @@ export function hard(cut: HardCut, t: number): Look {
   if (t < 19.72) {
     // one picture held; its eye becomes this one, and shuts
     const u = rise(t, 17.47, 19.6);
+    const { x, y, k } = cut.match;
     const see = rise(t, 18.15, 19.15);
     return {
       picture: film({
-        k: lerp(1.08, cut.match.k, u),
-        x: lerp(0, 0.5 - cut.match.x, u),
-        y: lerp(LOW, 0.5 - cut.match.y, u),
+        k: lerp(1.08, k, u),
+        x: lerp(0, (0.5 - x) * k, u),
+        y: lerp(LOW, (0.5 - y) * k, u),
       }),
       eyes:
         see > 0

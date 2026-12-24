@@ -237,7 +237,7 @@ export const TRAILERS: readonly Trailer[] = [
     stills: [0],
     tint: SAND,
     ...ANCIENT,
-    match: { x: 0.61, y: 0.31, k: 1.5 },
+    match: { x: 0.61, y: 0.31, k: 1.7 },
   },
   {
     tone: "hard",
@@ -261,7 +261,7 @@ export const TRAILERS: readonly Trailer[] = [
     stills: [0],
     tint: SAND,
     ...ANCIENT,
-    match: { x: 0.39, y: 0.31, k: 1.6 },
+    match: { x: 0.39, y: 0.31, k: 1.7 },
   },
   {
     tone: "hard",
@@ -273,7 +273,7 @@ export const TRAILERS: readonly Trailer[] = [
     stills: [0],
     tint: SAND,
     ...COLD,
-    match: { x: 0.72, y: 0.48, k: 1.5 },
+    match: { x: 0.72, y: 0.48, k: 1.85 },
   },
   {
     tone: "hard",
