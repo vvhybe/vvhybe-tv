@@ -93,7 +93,13 @@ stills, with no player but the film's own.
 weekly check (`pnpm schedule`) asks YouTube after every film, and fails when one is gone or closed to other sites.
 
 **Stills and people.** A trailer about a criminal never falls back on YouTube's frames of whoever is interviewed: under
-its words they would be taken for him. It names the film's own poster instead (`stills`).
+its words they would be taken for him. It names the film's own poster instead (`stills`). The same goes for any
+film whose three frames are only people talking, or show a kill. A poster has the film's name lettered on it, so it goes
+dark where the trailer's first line and its name stand over it.
+
+**Dubbed channels, not aired yet.** Yarnhub, Veritasium, Dr Insanity and BBC Earth give some films an Arabic voice as a
+second sound track. YouTube's player has no documented way to choose it, and whether it chooses by itself can only be
+heard: `mockup/dubbed.html`, opened with `pnpm dev` at `/mockup/dubbed.html`, plays one of each and asks.
 
 ## Rights
 
