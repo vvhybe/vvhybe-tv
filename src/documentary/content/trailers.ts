@@ -1,6 +1,7 @@
 // The films that have a trailer, and what each is made of: seconds of the film, one for every place in its tone's cut
 // (HARD_SLOTS, QUIET_SLOTS), picked by eye from YouTube's own preview pictures; the lines, written and said; and what
 // its name is made of. The films are played from their channels, never copied.
+import type { Frame } from "../../player/posters";
 import type { HardCut } from "../cut/hard";
 import type { QuietCut } from "../cut/quiet";
 import type { Name } from "../title/solid";
@@ -13,6 +14,8 @@ type Base = {
   name: Name;
   /** what stands under the name */
   under: string;
+  /** what stands for its shots where the film can't run, the best first; YouTube's three frames of it, if not said */
+  stills?: readonly Frame[];
 };
 export type HardTrailer = Base & Pick<HardCut, "tint" | "grade" | "held" | "match"> & { tone: "hard" };
 export type QuietTrailer = Base & Pick<QuietCut, "tint" | "first" | "kin"> & { tone: "quiet" };
@@ -89,6 +92,7 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["ثلاثة آلاف عام من الصمت", "ثم فُتح الباب", "ملكٌ من ذهب", "لم يبلغ العشرين"],
     name: { text: "توت عنخ آمون", weight: 800, ...GOLD },
     under: "الفرعون الأخير",
+    stills: [0, 1, 2],
     tint: SAND,
     ...ANCIENT,
     match: { x: 0.5, y: 0.42, k: 1.5 },

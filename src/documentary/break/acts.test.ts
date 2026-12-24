@@ -43,6 +43,16 @@ describe("the acts of a break", () => {
       }
   });
 
+  it("gives a trailer the stills picked for it, its best first and last, and never one twice running", () => {
+    const stills = (video: string) =>
+      acts.find((x) => x.piece.kind === "trailer" && x.piece.of.film.video === video)!.shots.map((shot) => shot.still);
+    const king = stills("buZ5EApEKxo"); // its own picture is a photograph of the day
+    expect([king[0], king.at(-1)]).toEqual([0, 0]);
+    const eagle = stills("kGGbxIZrEQA"); // YouTube's three
+    expect(new Set(eagle)).toEqual(new Set([1, 2, 3]));
+    for (const all of [king, eagle]) for (let i = 1; i < all.length - 1; i++) expect(all[i]).not.toBe(all[i - 1]);
+  });
+
   it("says the next film is soon, in the dark voice for the ancients", () => {
     const [trailer, eyes] = acts;
     expect(trailer.score.said.at(-1)!.clips).toEqual(["dark/buZ5EApEKxo.5", "dark/soon"]);

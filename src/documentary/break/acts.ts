@@ -35,10 +35,13 @@ const NARRATOR: Record<Subject, Narrator> = {
   crime: "dark",
 };
 
-/** Which of YouTube's three frames of a film stands for a shot of it: its best for the first and the last, and all
- *  three in turn between them, so that a trailer made of stills is still cut. */
-const stillOf = (i: number, shots: number, best: Frame): Frame =>
-  i === 0 || i === shots - 1 ? best : ((((best + i - 1) % 3) + 1) as Frame);
+/** What stands for each shot of a film that can't run: its best still for the first and the last, and each in turn
+ *  between them, so that a trailer made of stills is still cut. */
+function stillsOf({ stills }: Trailer, best: Frame, shots: number) {
+  const three = [best, (best % 3) + 1, ((best + 1) % 3) + 1] as Frame[];
+  const all = stills ?? three;
+  return Array.from({ length: shots }, (_, i) => all[i === shots - 1 ? 0 : i % all.length]);
+}
 
 /** 2:05 */
 export function countdown(ms: number) {
@@ -57,12 +60,13 @@ function trailerAct(piece: Piece & { kind: "trailer" }, until: number): Act {
   const { trailer, of } = piece;
   const { film } = of;
   const slots = trailer.tone === "hard" ? HARD_SLOTS : QUIET_SLOTS;
+  const stills = stillsOf(trailer, film.frame, slots.length);
   const shots = slots.map(([from, to], i): Shot => ({
     video: trailer.video,
     at: trailer.seconds[i],
     from,
     to,
-    still: stillOf(i, slots.length, film.frame),
+    still: stills[i],
   }));
   const who = NARRATOR[film.subject];
   const time = told(of, piece.from, until);

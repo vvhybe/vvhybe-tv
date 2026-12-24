@@ -13,12 +13,13 @@ export function showPoster(img: HTMLImageElement, id: string) {
   img.src = posterUrl(id);
 }
 
-/** One of the three frames YouTube keeps of a video, at a quarter, half and three quarters of it: no lettering on it. */
-export type Frame = 1 | 2 | 3;
+/** One of the three frames YouTube keeps of a video, at a quarter, half and three quarters of it: no lettering on it.
+ *  0 is the video's own picture, for the few that have none either. */
+export type Frame = 0 | 1 | 2 | 3;
 
 /** Shows a video's frame, large where YouTube has it so, else 480×360. */
 export function showFrame(img: HTMLImageElement, id: string, n: Frame) {
-  const url = (size: "maxres" | "hq") => `https://i.ytimg.com/vi/${id}/${size}${n}.jpg`;
+  const url = (size: "maxres" | "hq") => `https://i.ytimg.com/vi/${id}/${size}${n || "default"}.jpg`;
   img.onerror = () => {
     if (img.src !== url("hq")) img.src = url("hq");
   };
