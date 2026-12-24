@@ -6,6 +6,8 @@ Copyright (c) 2026 Yassine Bouba (vvhybe).
 The cartoons are NOT in this repository and are NOT covered: the channel
 plays them in YouTube's own player, from their rights holders' official
 channels. Their pictures are YouTube's, shown as YouTube serves them.
+The same holds for the documentaries, and for the shots of them in the
+trailers: played in YouTube's own player, never copied.
 
 
 Fonts
@@ -49,5 +51,28 @@ public/sfx/CREDITS.md.
 Music
 -----
 
-The break's music is not in this repository yet: it ships once its licence
-is settled, and is credited here then.
+The documentary channel's, in public/music/ (quiet.mp3, between.mp3,
+hard.mp3, opening.mp3): "The Great Sea" by Scott Buckley,
+https://www.scottbuckley.com.au/library/the-great-sea/, released under
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: four
+excerpts of it, their loudness set, faded and re-encoded as MP3.
+
+The children's break's music is not in this repository yet: it ships once
+its licence is settled, and is credited here then.
+
+
+Photographs
+-----------
+
+The eyes in public/eyes/, cropped, from Unsplash, under the Unsplash
+License (https://unsplash.com/license): Michael Lefrancois (lion),
+Oleksandr Sushko (hawk), Rod Long (leopard), Ahmed Badawy (owl), Nick Kwan
+(cheetah), Honza Reznik (wolf) and Matyi Molnár-Sáska (human; open.webp is
+made from it).
+
+
+Voices
+------
+
+The documentary channel's narrators, in public/voice/, are designed voices,
+made with VoxCPM 2. They copy no real person's voice.

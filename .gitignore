@@ -2,6 +2,11 @@
 # the mockup's other track is unused now and stays out too (CC0, in mockup/music/CREDITS.md)
 mockup/music/*.mp3
 public/music/*.mp3
+# "The Great Sea" (Scott Buckley, CC BY 4.0) may be passed on, with its credit (src/content/credits.ts)
+!public/music/quiet.mp3
+!public/music/between.mp3
+!public/music/hard.mp3
+!public/music/opening.mp3
 
 # the plan's working notes
 .superpowers/

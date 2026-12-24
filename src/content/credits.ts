@@ -1,5 +1,6 @@
-// Whose every font and sound the channel uses, as the about page credits them. The sounds are the ones in
-// public/sfx, with the sources its CREDITS.md gives; the NOTICE names the same (src/content/credits.test.ts checks).
+// Whose every font, sound, music and photograph the two channels use, as the about page credits them. The sounds are
+// the ones in public/sfx, with the sources its CREDITS.md gives; the NOTICE names the same (credits.test.ts checks).
+import { CREATURES } from "../documentary/eye/creatures";
 
 export type Font = { name: string; authors: string; source: string; licence: string; use: string };
 export type Sound = {
@@ -106,3 +107,19 @@ export const SOUNDS: readonly Sound[] = [
     use: "نغمة القناة، تختم كل انتقال من برنامج إلى آخر",
   },
 ];
+
+export type Music = { files: readonly string[]; title: string; author: string; source: string; licence: string };
+
+/** The documentary channel's, in public/music. */
+export const MUSIC: readonly Music[] = [
+  {
+    files: ["quiet.mp3", "between.mp3", "hard.mp3", "opening.mp3"],
+    title: "The Great Sea",
+    author: "Scott Buckley",
+    source: "https://www.scottbuckley.com.au/library/the-great-sea/",
+    licence: "CC BY 4.0",
+  },
+];
+
+/** Who photographed the eyes of the documentary channel, in public/eyes. */
+export const PHOTOGRAPHERS: readonly string[] = Object.values(CREATURES).map((c) => c.by);

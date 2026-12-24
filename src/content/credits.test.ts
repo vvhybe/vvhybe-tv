@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FONTS, SOUNDS } from "./credits";
+import { FONTS, MUSIC, PHOTOGRAPHERS, SOUNDS } from "./credits";
 
 // The credits the about page shows are the ones the repository keeps: every sound in public/sfx, from the source
 // its CREDITS.md and the NOTICE name.
@@ -20,6 +20,16 @@ describe("the credits", () => {
       expect(row, s.file).toContain(s.licence);
       expect(notice, s.file).toContain(s.source);
     }
+  });
+
+  it("name every music the documentary channel plays, and who made it, as its licence asks", () => {
+    const kept = readdirSync("public/music").filter((f) => f.endsWith(".mp3") && f !== "break.mp3"); // the children's
+    expect(MUSIC.flatMap((m) => m.files).sort()).toEqual(kept.sort());
+    for (const m of MUSIC) for (const part of [m.title, m.author, m.source, m.licence]) expect(notice).toContain(part);
+  });
+
+  it("name whoever photographed the eyes", () => {
+    for (const by of PHOTOGRAPHERS) expect(notice).toContain(by);
   });
 
   it("put every font under the licence the NOTICE names", () => {

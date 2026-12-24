@@ -1,6 +1,6 @@
 import { APP } from "../app";
 import { ABOUT, type Run } from "../content/about";
-import { FONTS, SOUNDS } from "../content/credits";
+import { FONTS, MUSIC, PHOTOGRAPHERS, SOUNDS } from "../content/credits";
 
 // The channel's about page, in Arabic, for the grown-ups: how it works, what it keeps private, and whose every
 // cartoon, font and sound is. It wears the apps' frame, which the channel itself doesn't (a television is full
@@ -62,6 +62,9 @@ export function About() {
         <h3 className={H3}>{credits.cartoons.heading}</h3>
         <p>{credits.cartoons.text}</p>
 
+        <h3 className={H3}>{credits.films.heading}</h3>
+        <p>{credits.films.text}</p>
+
         <h3 className={H3}>{credits.fonts.heading}</h3>
         <p className="text-dim">{credits.fonts.text}</p>
         <ul className="mt-3 flex flex-col gap-2">
@@ -97,6 +100,34 @@ export function About() {
 
         <h3 className={H3}>{credits.music.heading}</h3>
         <p>{credits.music.text}</p>
+        <ul className="mt-3 flex flex-col gap-4">
+          {MUSIC.map((m) => (
+            <li key={m.title}>
+              <p>
+                <a href={m.source} rel="noopener noreferrer" className={LINK}>
+                  <Latin>{m.title}</Latin>
+                </a>
+                {"، "}
+                <Latin>{m.author}</Latin>
+                {"، برخصة "}
+                <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" className={LINK}>
+                  <Latin>{m.licence}</Latin>
+                </a>
+              </p>
+              <p className="text-[15px] text-dim">{credits.music.changes}</p>
+            </li>
+          ))}
+        </ul>
+
+        <h3 className={H3}>{credits.voice.heading}</h3>
+        <p>
+          <Runs runs={credits.voice.text} />
+        </p>
+
+        <h3 className={H3}>{credits.photographs.heading}</h3>
+        <p>
+          {credits.photographs.text} <Latin>{PHOTOGRAPHERS.join(", ")}</Latin>
+        </p>
 
         <h3 className={H3}>{credits.code.heading}</h3>
         <p>

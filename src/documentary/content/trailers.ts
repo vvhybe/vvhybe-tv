@@ -1,0 +1,155 @@
+// The films that have a trailer, and what each is made of: seconds of the film, one for every place in its tone's cut
+// (HARD_SLOTS, QUIET_SLOTS), picked by eye from YouTube's own preview pictures; the lines, written and said; and what
+// its name is made of. The films are played from their channels, never copied.
+import type { HardCut } from "../cut/hard";
+import type { QuietCut } from "../cut/quiet";
+import type { Name } from "../title/solid";
+
+type Base = {
+  video: string;
+  seconds: readonly number[];
+  /** written; the narrator says them from his own copy, with its vowels (public/voice/<narrator>/<video>.<n>.mp3) */
+  lines: readonly string[];
+  name: Name;
+  /** what stands under the name */
+  under: string;
+};
+export type HardTrailer = Base & Pick<HardCut, "tint" | "grade" | "held" | "match"> & { tone: "hard" };
+export type QuietTrailer = Base & Pick<QuietCut, "tint" | "first" | "kin"> & { tone: "quiet" };
+export type Trailer = HardTrailer | QuietTrailer;
+
+const GOLD: Pick<Name, "face" | "rough" | "dents"> = { face: [1, 0.66, 0.25], rough: 0.27, dents: 3 };
+const STEEL: Pick<Name, "face" | "rough"> = { face: [0.62, 0.7, 0.78], rough: 0.24 };
+const RUST: Pick<Name, "face" | "rough" | "dents"> = { face: [0.86, 0.42, 0.24], rough: 0.36, dents: 4 };
+const HONEY: Pick<Name, "face" | "rough"> = { face: [1, 0.78, 0.45], rough: 0.22 };
+const ICE: Pick<Name, "face" | "rough"> = { face: [0.78, 0.88, 1], rough: 0.2 };
+
+/** Sand, and it is an eye. */
+const SAND = {
+  deep: [0.03, 0.01, 0.002],
+  mid: [0.42, 0.17, 0.03],
+  tip: [1, 0.72, 0.36],
+  ring: [0.95, 0.34, 0.03],
+} as const;
+/** Honey, with a little olive round the pupil. */
+const WARM = {
+  deep: [0.03, 0.013, 0.003],
+  mid: [0.36, 0.19, 0.045],
+  tip: [1, 0.84, 0.52],
+  ring: [0.3, 0.34, 0.12],
+} as const;
+
+const ANCIENT = {
+  grade: "contrast(1.18) saturate(.82) sepia(.12) brightness(.92)",
+  held: "contrast(1.25) saturate(.8) sepia(.2) brightness(.36)",
+};
+const COLD = {
+  grade: "contrast(1.2) saturate(.72) brightness(.9)",
+  held: "contrast(1.25) saturate(.6) brightness(.34)",
+};
+
+export const TRAILERS: readonly Trailer[] = [
+  {
+    tone: "quiet",
+    video: "yEHV2LR_N68",
+    seconds: [39.6, 69.5, 1151, 1231, 963, 1061.5, 496, 2224],
+    lines: ["خطوةٌ صغيرة…", "…نحو بحرٍ لا ينتهي"],
+    name: { text: "كوكب عدائي", weight: 500, ...HONEY },
+    under: "المحيطات: عواصف التغيير",
+    tint: WARM,
+    first: { x: 0.415, y: 0.43, k: 1.7 },
+    kin: "lion",
+  },
+  {
+    tone: "quiet",
+    video: "kGGbxIZrEQA",
+    seconds: [9.5, 109, 41, 2868, 1948, 2328, 88, 2847],
+    lines: ["فوق الغيوم…", "…بيتٌ على حافة السماء"],
+    name: { text: "النسر الذهبي", weight: 500, ...HONEY },
+    under: "وهج الشمس الأول",
+    tint: WARM,
+    first: { x: 0.39, y: 0.36, k: 1.7 },
+    kin: "hawk",
+  },
+  {
+    tone: "quiet",
+    video: "esBQncN1t2s",
+    seconds: [158, 358, 598, 1008, 2738, 2618, 1048, 2817],
+    lines: ["في آخر الشمال…", "…جزيرةٌ من ثلجٍ وضوء"],
+    name: { text: "جزيرة بافن", weight: 500, ...ICE },
+    under: "أسرار البقاء في أقصى شمال العالم",
+    tint: WARM,
+    first: { x: 0.65, y: 0.33, k: 1.7 },
+    kin: "wolf",
+  },
+  {
+    tone: "hard",
+    video: "buZ5EApEKxo",
+    seconds: [2177.5, 368, 1183, 706, 686, 805, 2367, 1034, 1969, 1651, 2078, 447, 1999, 2058, 1432, 89, 736],
+    lines: ["ثلاثة آلاف عام من الصمت", "ثم فُتح الباب", "ملكٌ من ذهب", "لم يبلغ العشرين"],
+    name: { text: "توت عنخ آمون", weight: 800, ...GOLD },
+    under: "الفرعون الأخير",
+    tint: SAND,
+    ...ANCIENT,
+    match: { x: 0.5, y: 0.42, k: 1.5 },
+  },
+  {
+    tone: "hard",
+    video: "gL9Al9u0zr4",
+    seconds: [1739, 69, 2789, 40, 760, 1480, 1569, 2540, 1870, 2820, 2830, 1530, 2840, 2800, 1360, 2119, 1779],
+    lines: ["بحرٌ متجمّد، وليلٌ لا ينتهي", "ثم تحرّكت البوارج", "سفنٌ من فولاذ", "ورجالٌ لم يعودوا"],
+    name: { text: "صراع البوارج", weight: 800, ...STEEL },
+    under: "أسطول الحلفاء في مواجهة هتلر",
+    tint: SAND,
+    ...COLD,
+    match: { x: 0.5, y: 0.5, k: 1.15 },
+  },
+  {
+    tone: "hard",
+    video: "GfehIAB9TYg",
+    seconds: [29, 989, 80, 300, 1210, 690, 1720, 600, 1980, 2070, 2280, 1770, 2960, 2990, 1160, 1589, 3038],
+    lines: ["ليلةٌ هادئة، في مدينةٍ نائمة", "ثم اشتعل كلُّ شيء", "عدوٌّ لا يُرى", "ولا يُسمَع"],
+    name: { text: "تشيرنوبل", weight: 800, ...RUST },
+    under: "كيف وقعت الكارثة؟",
+    tint: SAND,
+    ...COLD,
+    match: { x: 0.45, y: 0.62, k: 1.6 },
+  },
+  {
+    tone: "hard",
+    video: "Lpp03otHjVQ",
+    seconds: [9, 19, 480, 90, 30, 1110, 1150, 1830, 2260, 2300, 1950, 1470, 360, 560, 2510, 119, 21],
+    lines: ["قالوا: إنها لا تغرق", "ثم جاء الليل", "قرنٌ من الأسئلة", "وعشرون عامًا من البحث"],
+    name: { text: "تيتانيك", weight: 800, ...STEEL },
+    under: "عشرون عامًا مع جيمس كاميرون",
+    tint: SAND,
+    ...COLD,
+    match: { x: 0.5, y: 0.5, k: 1.4 },
+  },
+  {
+    tone: "hard",
+    video: "j6CKYxKyuT8",
+    seconds: [939, 40, 1959, 710, 270, 1290, 800, 360, 850, 1030, 490, 100, 580, 3100, 2500, 979, 2009],
+    lines: ["ثلاثون عامًا… وهو ظلّ", "وجهٌ لا يعرفه أحد", "المطلوب الأول", "آخر الزعماء"],
+    name: { text: "دينارو", weight: 800, ...STEEL },
+    under: "آخر زعماء المافيا",
+    tint: SAND,
+    ...COLD,
+    match: { x: 0.44, y: 0.36, k: 1.7 },
+  },
+];
+
+/** The channel's opening: each channel's name, and two seconds of what it saw. */
+export const OPENING = {
+  names: ["ناشونال جيوغرافيك أبوظبي", "الجزيرة الوثائقية", "الشرق الوثائقية", "وثائقية دي دبليو"],
+  shots: [
+    { video: "FCxh2zo-xws", at: 318, from: 19.06, to: 20.28, still: 1 },
+    { video: "FCxh2zo-xws", at: 895, from: 20.28, to: 21.53, still: 3 },
+    { video: "esBQncN1t2s", at: 1048, from: 21.53, to: 22.78, still: 1 },
+    { video: "PkXXawrDVU4", at: 80, from: 22.78, to: 24.03, still: 2 },
+    { video: "KYFuN4VCs8M", at: 8, from: 24.03, to: 25.28, still: 3 },
+    { video: "MGovdzgqXwY", at: 78, from: 25.28, to: 26.53, still: 3 },
+    { video: "53HrQysmhT8", at: 20, from: 26.53, to: 27.53, still: 1 },
+    { video: "5jh9BNZoVLk", at: 880, from: 27.53, to: 28.53, still: 3 },
+  ],
+} as const;

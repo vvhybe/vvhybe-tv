@@ -12,6 +12,8 @@ export type Film = {
   end: number; // before what comes after it
   /** which of YouTube's three frames of it stands for it, chosen by eye */
   frame: Frame;
+  /** a second of it worth a look, for the few seconds it is told of in a break; chosen by eye */
+  glimpse: number;
 };
 
 /** From this hour, films of these subjects, in turn. */

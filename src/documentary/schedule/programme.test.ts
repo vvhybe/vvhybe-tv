@@ -11,6 +11,7 @@ const film = (video: string, subject: Subject, minutes: number): Film => ({
   start: 10,
   end: 10 + minutes * 60,
   frame: 2,
+  glimpse: 60,
 });
 const LISTING: Listing = {
   since: "2026-12-24",
