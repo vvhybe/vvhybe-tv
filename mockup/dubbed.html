@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- A listening test, thrown away once answered: does YouTube's player, inside a page of ours, choose the Arabic voice
+     of a film that has several? Only an ear can tell. Open it with pnpm dev running, at /mockup/dubbed.html: YouTube
+     refuses a page opened from a file. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Do the dubbed films play in Arabic?</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 3vh 5vw;
+        background: #0b0907;
+        color: #f3ead9;
+        font: 20px/1.5 system-ui, sans-serif;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 34px;
+      }
+      p {
+        margin: 0 0 18px;
+        max-width: 60ch;
+        color: #cdbfa6;
+      }
+      #screen {
+        position: relative;
+        width: min(100%, 100vh);
+        aspect-ratio: 16 / 9;
+        background: #000;
+      }
+      #screen iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      button {
+        margin: 14px 10px 0 0;
+        padding: 12px 22px;
+        border: 2px solid #6b5636;
+        border-radius: 8px;
+        background: #1d1610;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible {
+        border-color: #ffb648;
+        outline: 0;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      output {
+        display: block;
+        margin-top: 18px;
+        white-space: pre-line;
+        user-select: all;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="title">Do the dubbed films play in Arabic?</h1>
+    <p id="ask">Four films, a few seconds each, with sound. After each one, say which language you heard.</p>
+    <div id="screen"></div>
+    <div id="answers"><button data-start>Start</button></div>
+    <output id="result"></output>
+    <script>
+      const FILMS = [
+        ["Yarnhub", "26fWjLkL4WA", 60],
+        ["Veritasium", "DxL2HoqLbyA", 60],
+        ["Dr Insanity", "5rLAha7H-go", 60],
+        ["BBC Earth", "3-QqmQ_MIe4", 120],
+      ];
+      const ANSWERS = ["Arabic", "English", "Another language", "It did not play"];
+      const $ = (id) => document.getElementById(id);
+      const heard = [];
+      let player, calls;
+
+      const api = new Promise((ready) => (window.onYouTubeIframeAPIReady = ready));
+      document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api" }));
+
+      async function play(i) {
+        await api;
+        player?.destroy();
+        const [name, videoId, start] = FILMS[i];
+        $("title").textContent = `${i + 1} of ${FILMS.length}: ${name}`;
+        $("ask").textContent = "Which language is the voice?";
+        $("screen").replaceChildren(document.createElement("div"));
+        player = new YT.Player($("screen").firstChild, {
+          host: "https://www.youtube-nocookie.com",
+          videoId,
+          // hl is the only thing a page can say about language: YouTube's player has no documented call for the voice
+          playerVars: { hl: "ar", autoplay: 1, start, controls: 1, rel: 0, playsinline: 1 },
+          events: {
+            onReady: () => (calls = Object.keys(player).filter((k) => /audio/i.test(k))),
+          },
+        });
+        $("answers").replaceChildren(
+          ...ANSWERS.map((text) =>
+            Object.assign(document.createElement("button"), { textContent: text, onclick: () => answer(i, text) }),
+          ),
+        );
+      }
+
+      function answer(i, text) {
+        heard[i] = `${FILMS[i][0]}: ${text}`;
+        if (i + 1 < FILMS.length) return play(i + 1);
+        player.destroy();
+        $("screen").remove();
+        $("answers").remove();
+        $("title").textContent = "Done, thank you";
+        $("ask").textContent = "Copy these lines into the chat.";
+        $("result").textContent = [
+          ...heard,
+          `Browser languages: ${navigator.languages.join(", ")}`,
+          `Calls about sound: ${calls?.join(", ") || "none"}`,
+        ].join("\n");
+      }
+
+      document.querySelector("[data-start]").onclick = () => play(0);
+    </script>
+  </body>
+</html>
