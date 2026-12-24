@@ -53,7 +53,7 @@ const JUST_S = 4;
 const LITTLE_S = 20;
 /** After the opening, a film that is this late is waited for with the eye open. */
 const PATIENCE_S = 2.5;
-/** Time that leaps this far between two frames: the television slept, and what it played stood still. */
+/** Time that leaps this far between two frames, either way: the television slept, or its clock was put right. */
 const LEAP_S = 60;
 /** How long a film may stand still before it is asked to play again. */
 const STALL_S = 3;
@@ -198,7 +198,7 @@ export function createDirector(d: DirectorDeps) {
     const state = d.episode.state();
     const v = d.episode.time();
     const behind = (now - f.origin) / 1000 - v;
-    if (now >= showing.until || (leapt && behind > LEAP_S)) return begin(now);
+    if (now >= showing.until || (leapt && Math.abs(behind) > LEAP_S)) return begin(now);
     if (f.ready === null && state === STATE.PLAYING) f.ready = now;
 
     if (RUNNING.has(state)) askedAt = now;
@@ -247,7 +247,7 @@ export function createDirector(d: DirectorDeps) {
   return {
     frame() {
       const now = d.clock.now();
-      const leapt = now - last > LEAP_S * 1000;
+      const leapt = Math.abs(now - last) > LEAP_S * 1000;
       last = now;
       const small = smallMode(d.scale()) === "too-small";
       d.screen.tooSmall(small);
@@ -266,7 +266,7 @@ export function createDirector(d: DirectorDeps) {
         return;
       }
       offlineSince = null;
-      if (!on) begin(now);
+      if (!on || (leapt && on.kind === "break")) begin(now);
       if (on?.kind === "film") followFilm(on, now, leapt);
       if (on?.kind === "break") followBreak(on, now);
     },

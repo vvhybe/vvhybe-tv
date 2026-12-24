@@ -195,6 +195,14 @@ describe("the documentary channel's director", () => {
     expect(t.calls.at(-2)).toBe(`cue ${first.film.video} ${Math.round(first.film.start + 970)}`);
   });
 
+  it("goes back to the clock when it is put right, in a break too", () => {
+    const t = tv(first.ends + 30 * S);
+    t.leap(first.start + 300 * S);
+    expect(t.film).toMatchObject({ video: first.film.video, shown: true });
+    t.leap(first.ends + 40 * S);
+    expect(t.film.shown).toBe(false);
+  });
+
   it("waits with an eye open while the network is gone, and comes back at the clock", () => {
     const at = first.start + 60 * S;
     const t = tv(at);
