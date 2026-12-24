@@ -1,5 +1,216 @@
-type Props = { flat: boolean; awake: boolean; onBack: () => void };
+// The documentary channel: every layer mounted once, the players, the sound and the clock made, and the director run
+// each frame. It comes on as the children's channel does: by itself, its sound off until the first key, unless it was
+// chosen at the door. What it draws over its films, and how many films it runs at once in a break, follow what this
+// television carries.
+import { useEffect, useRef, useState } from "react";
+import { createClock, fetchTime, keepInSync } from "../clock/clock";
+import { EpisodePlayer } from "../player/episode";
+import { Picture } from "../player/Picture";
+import { loadYouTube, youTubeMaker } from "../player/youtube";
+import { kept, lowest, pickTier, stageMeter, tierFor, webgl, type Tier } from "../stage/tier";
+import { keepAwake } from "../tv/awake";
+import { fullScreen } from "../tv/fullScreen";
+import { ANY_KEY, isBack } from "../tv/remote";
+import { SoundHint } from "../tv/SoundHint";
+import { Television, useStageScale } from "../tv/Television";
+import { TooSmall } from "../tv/TooSmall";
+import { Air, type AirView } from "./air/Air";
+import { LISTING } from "./content/films";
+import { createDirector } from "./director";
+import type { Cuts } from "./draw/cuts";
+import { createFlat, type FlatView } from "./draw/flat";
+import { DrawnStage, FlatStage } from "./draw/Stage";
+import { createDrawn, type Canvases } from "./draw/webgl";
+import { createReel, type ReelView } from "./film/reel";
+import { Reel } from "./film/Reel";
+import { probe } from "./probe";
+import { createProgramme } from "./schedule/programme";
+import { createScreen } from "./screen";
+import { createSound } from "./sound/engine";
+import { Words, type WordsView } from "./words/Words";
 
-export function Documentary({ onBack }: Props) {
-  return <button onClick={onBack}>…</button>;
+type Props = { flat: boolean; awake: boolean; onBack: () => void };
+type Views = {
+  reel: ReelView;
+  drawn: Canvases;
+  flat: FlatView;
+  words: WordsView;
+  air: AirView;
+  tooSmall: HTMLElement;
+};
+
+/** How many films run at once in a break: each is a whole player of YouTube's. */
+const PLAYERS: Record<Tier, number> = { full: 5, lite: 3, flat: 0 };
+const TIER_KEY = "vvhybe-tv:documentary-tier";
+
+/** Every weight the words are written in, asked for before the first of them. */
+const loadFont = () =>
+  Promise.all(
+    [300, 400, 500, 800].map((w) => document.fonts.load(`${w} 80px "Alexandria Variable"`, "فيلم 22:00")),
+  ).catch(() => {});
+
+function Rig({ flat: forcedFlat, awake, onBack }: Props) {
+  const scale = useStageScale();
+  const scaleNow = useRef(scale);
+  useEffect(() => {
+    scaleNow.current = scale;
+  }, [scale]);
+  const [first] = useState<Tier>(() =>
+    forcedFlat ? "flat" : lowest(kept(TIER_KEY).get() ?? "full", pickTier(webgl())),
+  );
+  const [flat, setFlat] = useState(first === "flat");
+  const woken = useRef(awake); // a key has turned the sound on; it stays on if all of it is made again, flat
+  const leaving = useRef(onBack);
+  useEffect(() => {
+    leaving.current = onBack;
+  }, [onBack]);
+  const playerHost = useRef<HTMLDivElement>(null);
+  const soundHint = useRef<HTMLParagraphElement>(null);
+  // each view hands itself over once, before this component's own effect runs (children's effects run first)
+  const [views] = useState(() => ({}) as Views);
+  const [take] = useState(() => {
+    const keep =
+      <K extends keyof Views>(k: K) =>
+      (v: Views[K]) => {
+        views[k] = v;
+      };
+    return {
+      reel: keep("reel"),
+      drawn: keep("drawn"),
+      flat: keep("flat"),
+      words: keep("words"),
+      air: keep("air"),
+      tooSmall: keep("tooSmall"),
+    };
+  });
+
+  useEffect(() => {
+    let raf = 0;
+    let gone = false;
+    let tier: Tier = flat ? "flat" : first;
+    let cuts: Cuts | null = null;
+    const undo: (() => void)[] = [];
+    const host = playerHost.current!;
+
+    /** Too slow, or its drawing taken away: all of it again, flat. */
+    const goFlat = (keep: boolean) => {
+      if (gone) return;
+      if (keep) kept(TIER_KEY).set("flat");
+      setFlat(true);
+    };
+
+    void (async () => {
+      // development mounts everything twice: a canvas whose drawing was let go of can't be drawn on again
+      await Promise.resolve();
+      if (gone) return;
+      const { clock: asked, quality } = probe();
+      const clock = asked ?? createClock(fetchTime, () => performance.now());
+      const [made, , YT] = await Promise.all([
+        flat ? createFlat(views.flat) : createDrawn(views.drawn, () => goFlat(false), quality),
+        clock.sync(),
+        loadYouTube(),
+        loadFont(),
+      ]);
+      if (gone) return made?.dispose();
+      if (!made) return goFlat(true);
+      cuts = made;
+      undo.push(keepInSync(clock));
+      const make = youTubeMaker(YT);
+      const episode = new EpisodePlayer(host, make);
+      const reel = createReel(views.reel, make, () => PLAYERS[tier]);
+      undo.push(() => reel.close());
+      const sound = createSound();
+      undo.push(() => sound.stop());
+      const screen = createScreen({
+        cuts,
+        reel,
+        words: views.words,
+        air: views.air,
+        tooSmall: views.tooSmall,
+        film: host,
+        scale: () => scaleNow.current,
+        now: () => clock.now(),
+      });
+      const director = createDirector({
+        clock,
+        programme: createProgramme(LISTING),
+        episode,
+        reel,
+        sound,
+        screen,
+        scale: () => scaleNow.current,
+        online: () => navigator.onLine,
+        back: () => leaving.current(),
+      });
+      undo.push(keepAwake());
+      const heard = () => {
+        woken.current = true;
+        soundHint.current?.setAttribute("data-gone", ""); // the sound is on
+      };
+      if (woken.current) {
+        director.key(ANY_KEY);
+        heard();
+      }
+      const onKey = (e: KeyboardEvent) => {
+        if (isBack(e)) e.preventDefault(); // the channel goes back itself, once
+        director.key(e);
+        if (isBack(e)) return;
+        heard();
+        fullScreen();
+      };
+      const onTouch = () => onKey(ANY_KEY); // a click or a touch, as any key
+      addEventListener("keydown", onKey);
+      addEventListener("pointerdown", onTouch);
+      undo.push(() => removeEventListener("keydown", onKey));
+      undo.push(() => removeEventListener("pointerdown", onTouch));
+
+      const meter = stageMeter();
+      const frame = () => {
+        raf = requestAnimationFrame(frame);
+        director.frame();
+        document.body.dataset.ready = "";
+        // too slow for this much: fewer films at once from the next break, or the same cuts drawn flat
+        const fps = tier === "flat" || quality ? null : meter(performance.now() / 1000, screen.drawing());
+        if (fps === null || lowest(tier, tierFor(fps)) === tier) return;
+        tier = tierFor(fps);
+        if (tier === "flat") goFlat(true);
+        else kept(TIER_KEY).set(tier);
+      };
+      frame();
+    })();
+
+    return () => {
+      gone = true;
+      cancelAnimationFrame(raf);
+      for (const u of undo) u();
+      cuts?.dispose();
+      host.replaceChildren();
+      host.style.transform = "none";
+      views.words.set(null);
+      delete document.body.dataset.ready;
+    };
+  }, [first, flat, views]);
+
+  return (
+    <>
+      <Reel onView={take.reel} />
+      <Picture ref={playerHost} />
+      {flat ? <FlatStage onView={take.flat} /> : <DrawnStage onView={take.drawn} />}
+      <Words onView={take.words} />
+      <Air flat={flat} onView={take.air} />
+      <TooSmall onView={take.tooSmall} />
+      <SoundHint ref={soundHint} top />
+    </>
+  );
+}
+
+export function Documentary(props: Props) {
+  return (
+    // what it shares with the children's channel is written in this channel's own face
+    <div className="contents [--font-ar:var(--font-film)]">
+      <Television>
+        <Rig {...props} />
+      </Television>
+    </div>
+  );
 }
