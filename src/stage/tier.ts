@@ -55,10 +55,10 @@ export function stageMeter() {
 const KEY = "vvhybe-tv:tier";
 
 /** The tier this television measured on an earlier visit, where the browser keeps anything. */
-export const tierStore = (store: Pick<Storage, "getItem" | "setItem"> | undefined) => ({
+export const tierStore = (store: Pick<Storage, "getItem" | "setItem"> | undefined, key = KEY) => ({
   get(): Tier | null {
     try {
-      const t = store?.getItem(KEY);
+      const t = store?.getItem(key);
       return t === "lite" || t === "flat" ? t : null;
     } catch {
       return null;
@@ -66,19 +66,19 @@ export const tierStore = (store: Pick<Storage, "getItem" | "setItem"> | undefine
   },
   set(t: Tier) {
     try {
-      store?.setItem(KEY, t);
+      store?.setItem(key, t);
     } catch {
       // a browser that keeps nothing measures again next time
     }
   },
 });
 
-/** This browser's own store, or none where it won't even show it. */
-export function kept() {
+/** This browser's own store, or none where it won't even show it; each channel that draws its own way has its key. */
+export function kept(key = KEY) {
   try {
-    return tierStore(localStorage);
+    return tierStore(localStorage, key);
   } catch {
-    return tierStore(undefined);
+    return tierStore(undefined, key);
   }
 }
 
