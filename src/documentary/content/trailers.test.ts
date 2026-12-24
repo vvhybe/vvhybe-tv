@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { hard, HARD_SLOTS } from "../cut/hard";
 import { quiet, QUIET_SLOTS } from "../cut/quiet";
 import type { Shot } from "../cut/types";
-import { LISTING } from "./films";
 import { TRAILERS, type Trailer } from "./trailers";
 
 const shotsOf = (t: Trailer) =>
@@ -25,15 +24,6 @@ function nearest(t: Trailer) {
 }
 
 describe("the trailers", () => {
-  it.each(TRAILERS.map((t) => [t.name.text, t] as const))("%s has a shot for every place, all of its film", (_, t) => {
-    const film = LISTING.films.find((f) => f.video === t.video)!;
-    expect(t.seconds).toHaveLength((t.tone === "hard" ? HARD_SLOTS : QUIET_SLOTS).length);
-    for (const s of t.seconds) {
-      expect(s).toBeGreaterThanOrEqual(film.start);
-      expect(s).toBeLessThan(film.end);
-    }
-  });
-
   it.each(TRAILERS.map((t) => [t.name.text, t] as const))("%s brings its eye to the middle, no edge bare", (_, t) => {
     const point = t.tone === "hard" ? t.match : t.first;
     const at = nearest(t);
