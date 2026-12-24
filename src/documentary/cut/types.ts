@@ -15,6 +15,8 @@ export type Shot = {
   to: number;
   /** YouTube's frame of the film that stands for it where the film itself cannot play */
   still: Frame;
+  /** that still has lettering on it, and stands behind ours */
+  dim?: boolean;
 };
 
 /** Where a film's picture is: `k` how large, `x` and `y` how far off its place in parts of the screen. */

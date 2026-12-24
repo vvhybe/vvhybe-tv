@@ -53,6 +53,15 @@ describe("the acts of a break", () => {
     for (const all of [king, eagle]) for (let i = 1; i < all.length - 1; i++) expect(all[i]).not.toBe(all[i - 1]);
   });
 
+  it("darkens a film's own picture, which has lettering on it, behind the first line and the name", () => {
+    const dim = (video: string) =>
+      acts
+        .find((x) => x.piece.kind === "trailer" && x.piece.of.film.video === video)!
+        .shots.flatMap((s, i) => (s.dim ? [i] : []));
+    expect(dim("buZ5EApEKxo")).toEqual([0, 16]);
+    expect(dim("kGGbxIZrEQA")).toEqual([]);
+  });
+
   it("says the next film is soon, in the dark voice for the ancients", () => {
     const [trailer, eyes] = acts;
     expect(trailer.score.said.at(-1)!.clips).toEqual(["dark/buZ5EApEKxo.5", "dark/soon"]);

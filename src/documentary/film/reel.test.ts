@@ -61,6 +61,15 @@ describe("the reel", () => {
     expect(onTop(stills[0])).toBe(false);
   });
 
+  it("darkens a lettered still that stands behind our words, and the next one no more", () => {
+    const { reel, stills } = fakes(0);
+    reel.take([]);
+    reel.show([whole({ ...a, dim: true })], 0);
+    expect(stills[0].style.filter).toBe("brightness(0.35)");
+    reel.show([whole(shot("bbb", 5))], 1);
+    expect(stills[0].style.filter).toBe("");
+  });
+
   it("never shows a film that is somewhere else in itself", () => {
     const { reel, made, stills } = fakes(1);
     reel.take([{ shot: a, from: 5000, to: 7000 }]);

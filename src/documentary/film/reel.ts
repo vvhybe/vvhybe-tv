@@ -110,7 +110,10 @@ export function createReel({ root, stills, makeBox }: ReelView, make: MakePlayer
           const busy = [...seen.values()].map((other) => other.still);
           s = { live: !!part && running(part, now), still: stills.find((img) => !busy.includes(img)) ?? stills[0] };
           seen.set(shot, s);
-          if (!s.live) showFrame(s.still, shot.video, shot.still);
+          if (!s.live) {
+            showFrame(s.still, shot.video, shot.still);
+            s.still.style.filter = shot.dim ? "brightness(0.35)" : "";
+          }
         } else if (!s.live && part && (part.to - now) / 1000 > WORTH_S) s.live = running(part, now);
         const el = s.live && part ? players[part.player].box : s.still;
         on.set(el, OVER_PLATE + i);

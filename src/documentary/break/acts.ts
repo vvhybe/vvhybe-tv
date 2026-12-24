@@ -58,6 +58,8 @@ function trailerAct(piece: Piece & { kind: "trailer" }, until: number): Act {
     from,
     to,
     still: stills[i],
+    // a film's own picture has lettering on it already, and the first line and the name stand on these two
+    dim: stills[i] === 0 && (i === 0 || i === slots.length - 1),
   }));
   const who = trailer.tone === "hard" ? "dark" : "warm"; // a science film can be told either way
   const time = told(of, piece.from, until);
