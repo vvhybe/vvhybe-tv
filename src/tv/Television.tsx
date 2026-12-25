@@ -18,12 +18,14 @@ export function Television({ children }: { children?: ReactNode }) {
   }, []);
   return (
     <StageScale value={fit.scale}>
-      <div
-        id="tv"
-        className="absolute h-[1080px] w-[1920px] origin-top-left overflow-hidden bg-night"
-        style={{ transform: `scale(${fit.scale})`, left: fit.left, top: fit.top }}
-      >
-        {children}
+      <div className="absolute overflow-hidden" style={fit.cut}>
+        <div
+          id="tv"
+          className="absolute h-[1080px] w-[1920px] origin-top-left overflow-hidden bg-night"
+          style={{ transform: `scale(${fit.scale})`, left: fit.left - fit.cut.left, top: fit.top - fit.cut.top }}
+        >
+          {children}
+        </div>
       </div>
     </StageScale>
   );
