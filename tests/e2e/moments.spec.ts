@@ -24,7 +24,7 @@ async function open(page: Page) {
 const card = (page: Page, id: string) => page.locator(`[data-moment="${id}"]`);
 const film = (page: Page) => page.locator("[data-player] .yt-fake");
 
-test("offers the six kinds of moments and every trailer, by its film's name", async ({ page }) => {
+test("offers every kind of moment and every trailer, by its film's name", async ({ page }) => {
   await open(page);
   await expect(page.locator("[data-moment]")).toHaveCount(kinds.length + TRAILERS.length);
   for (const { id, title } of [...kinds, ...trailers]) await expect(card(page, id)).toContainText(title);
@@ -44,12 +44,12 @@ test("a remote goes from one to the next, right to left, and the one looked at i
   await expect(card(page, "break")).toBeFocused(); // the first: nothing before it
   await page.keyboard.press("ArrowLeft");
   await expect(card(page, "opening")).toBeFocused();
-  for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowDown"); // past the end
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowDown"); // past the end
   const last = card(page, trailers[trailers.length - 1].id);
   await expect(last).toBeFocused();
   await expect(last).toBeInViewport({ ratio: 1 });
   await expect(page.locator("[data-moments] header")).not.toBeInViewport();
-  for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowUp");
   await expect(page.locator("[data-moments] header")).toBeInViewport({ ratio: 1 });
 });
 
@@ -71,7 +71,20 @@ test("a moment is readied out of sight without a sound, played with it, and lead
   await expect(card(page, "now")).toBeFocused({ timeout: now.to - now.from });
 });
 
-test("Back leaves a moment for its card, and the page for the door", async ({ page }) => {
+test("the way out of a film is seen whole, after the last of that film", async ({ page }) => {
+  test.setTimeout(60_000);
+  await open(page);
+  await card(page, "leave").click();
+  const spot = page.locator("[data-spot]");
+  await expect(page.locator("[data-cover]")).toHaveCSS("opacity", "0", { timeout: 12_000 });
+  await expect(spot).toBeHidden();
+  await expect(film(page)).toHaveAttribute("data-state", "1");
+  await expect(spot).toBeVisible({ timeout: 16_000 });
+  await expect(page.locator("[data-cover]")).toHaveCSS("opacity", "0");
+  await expect(card(page, "leave")).toBeFocused({ timeout: 10_000 });
+});
+
+test("Back leaves a moment for its card at any time, and the page for the door", async ({ page }) => {
   await open(page);
   const { id } = trailers[8];
   await card(page, id).focus();

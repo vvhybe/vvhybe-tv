@@ -73,9 +73,8 @@ export type IrisLook = {
   aperture: number;
 };
 
-/** Solid metal in front of it all: a film's name, or the mark. */
+/** Solid metal in front of it all: a film's name. */
 export type SolidLook = {
-  of: "title" | "mark";
   far: number;
   yaw: number;
   pitch: number;

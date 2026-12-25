@@ -4,6 +4,9 @@ Status: 2026-12-24. The owner approved the look, the two tones, the narrators, t
 the mockup, chose how to build it (one address that opens on a choice of channel) and asked for the work to start. This
 is the record the build follows.
 
+Since 2026-12-25 the opening is another one, with idents and bumpers beside it:
+[their design](2026-12-25-on-air-package-design.md).
+
 The mockup it was found in is not in the repository: it carries pictures and takes the channel does not use.
 
 ## What it is
@@ -93,8 +96,8 @@ hold it up. Drawn flat, a thing that moves is painted once and then only moved: 
 next stills ready before their cut, the film left where it is. A test counts what is painted in every kind of moment.
 
 **The moments, on request** (`src/documentary/moments`, at `/moments/`). A break comes once an hour or so, and whoever
-makes the channel wants to see one now. The page offers six kinds of moments (a whole break, the opening, a hard trailer,
-a quiet one, what is next, a film's beginning) and every trailer by its film's name. It holds no copy of any of them: it
+makes the channel wants to see one now. The page offers twelve kinds of moments (a whole break, the opening, a hard trailer,
+a quiet one, what is next, a film's beginning, the idents and the bumpers) and every trailer by its film's name. It holds no copy of any of them: it
 looks through the running order still to come for where each is aired, and runs the channel itself on a clock that stands
 there, under a cover for the eight seconds its films take to load. So what it shows is what is aired. Left and entered
 many times in a row, the channel gives back its sound and its drawing contexts each time.
@@ -114,7 +117,6 @@ heard: `mockup/dubbed.html`, opened with `pnpm dev` at `/mockup/dubbed.html`, pl
 ## Rights
 
 Films are played by YouTube's own player from their makers' channels, and each is credited. The photographs are under
-Unsplash's licence. The music is the owner's choice: "Avalanche" by ArcticFoxMusic for the hard trailers and "Hide and
-Shoot" by Soundridemusic for the opening, both free with credit, and "The Great Sea" by Scott Buckley, CC BY 4.0, for
-the quiet ones and between them. All are credited on the about page.
+Unsplash's licence. The music is the owner's choice: "Avalanche" by ArcticFoxMusic for the hard trailers, free with credit, and
+"The Great Sea" by Scott Buckley, CC BY 4.0, for the quiet ones and between them. All are credited on the about page.
 Alexandria is under the Open Font License. The narrators are designed voices; no real person's voice is copied.

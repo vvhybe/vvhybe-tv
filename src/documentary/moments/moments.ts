@@ -1,28 +1,29 @@
-// The channel's moments, to be looked at without waiting for a film to end: its opening, a trailer of each tone, what is
-// next, a film as it begins, a whole break; and every film's trailer. Each is a stretch of the running order still to
-// come, so what plays is the channel itself, at that second.
+// The channel's moments, to be looked at without waiting for a film to end: a whole break, a trailer of each tone, what is
+// next, a film as it begins, each of the channel's own films; and every film's trailer. Each is a stretch of the running
+// order still to come, so what plays is the channel itself, at that second.
 import { planBreak, type Piece } from "../break/plan";
 import type { Clock } from "../../clock/clock";
-import type { Frame } from "../../player/posters";
+import { smallFrameUrl } from "../../player/posters";
 import { TRAILERS } from "../content/trailers";
 import { MOMENTS } from "../content/words";
 import { TOLD_OF } from "../director";
 import type { Programme } from "../schedule/programme";
 import type { Showing } from "../schedule/types";
+import { SPOTS, stillUrl, type Spot } from "../spots/spots";
 
 export type Moment = {
   id: string;
   title: string;
   /** what it is, or whose */
   about: string;
-  /** what stands for it: a film's frame, or, where there is none, the eye */
-  picture: { video: string; frame: Frame } | null;
+  /** the address of what stands for it */
+  picture: string;
   /** in ms of channel time */
   from: number;
   to: number;
 };
 
-/** A whole break begins with this much of the film before it, and ends with this much of the one after. */
+/** A whole break, and the way into one, begin with this much of the film before; a break ends with some of the next. */
 const BEFORE_MS = 14_000;
 /** A film's name has come and gone by then. */
 const AFTER_MS = 16_000;
@@ -41,60 +42,56 @@ function* breaksOf(programme: Programme, now: number): Generator<Break> {
   }
 }
 
-const pictureOf = (piece: Piece) =>
-  piece.kind === "trailer"
-    ? { video: piece.trailer.video, frame: piece.trailer.stills?.[0] ?? piece.of.film.frame }
-    : piece.kind === "between"
-      ? { video: piece.films[0].film.video, frame: piece.films[0].film.frame }
-      : null;
+const pictureOf = (piece: Piece) => {
+  if (piece.kind === "spot") return stillUrl(piece.spot);
+  if (piece.kind === "between") return frameOf(piece.films[0]);
+  return smallFrameUrl(piece.trailer.video, piece.trailer.stills?.[0] ?? piece.of.film.frame);
+};
+const frameOf = ({ film }: Showing) => smallFrameUrl(film.video, film.frame);
 
 export function momentsOf(programme: Programme, now: number): { kinds: Moment[]; trailers: Moment[] } {
   const waited = new Set(TRAILERS.map((t) => t.video));
+  const spots = new Map<string, Piece>(); // the first of each still to come
   const trailers: Moment[] = [];
   let whole: Break | null = null;
   for (const b of breaksOf(programme, now)) {
     const told = b.pieces.filter((p) => p.kind === "trailer");
-    // one of each tone, to see the most in one break
+    // one of each tone, to see the most in one break; with two trailers in it, it begins with the way out of a film
     if (!whole && new Set(told.map((p) => p.trailer.tone)).size === 2) whole = b;
+    for (const p of b.pieces) if (p.kind === "spot" && !spots.has(p.spot)) spots.set(p.spot, p);
     for (const p of told) {
       if (!waited.delete(p.trailer.video)) continue;
       const { title, from } = p.of.film;
       trailers.push({ id: p.trailer.video, title, about: from, picture: pictureOf(p), from: p.from, to: p.to });
     }
-    if (whole && !waited.size) break;
+    if (whole && !waited.size && spots.size === SPOTS.length) break;
   }
   if (!whole) return { kinds: [], trailers };
 
   const { showing, next, pieces } = whole;
-  const film = { video: next.film.video, frame: next.film.frame };
   const kind = (id: keyof typeof MOMENTS.kinds, span: Pick<Moment, "from" | "to" | "picture">): Moment => ({
     id,
     ...MOMENTS.kinds[id],
     ...span,
   });
-  const piece = (is: (p: Piece) => boolean) => {
-    const p = pieces.find(is)!;
-    return { from: p.from, to: p.to, picture: pictureOf(p) };
-  };
-  const tone = (t: string) => piece((p) => p.kind === "trailer" && p.trailer.tone === t);
+  const of = (id: keyof typeof MOMENTS.kinds, p: Piece | undefined) =>
+    p ? [kind(id, { from: p.from, to: p.to, picture: pictureOf(p) })] : [];
+  const tone = (t: string) => pieces.find((p) => p.kind === "trailer" && p.trailer.tone === t);
+  const spot = (id: Spot) => of(id, spots.get(id));
   return {
     kinds: [
-      kind("break", {
-        from: showing.ends - BEFORE_MS,
-        to: next.start + AFTER_MS,
-        picture: { video: showing.film.video, frame: showing.film.frame },
-      }),
-      kind(
-        "opening",
-        piece((p) => p.kind === "opening"),
-      ),
-      kind("hard", tone("hard")),
-      kind("quiet", tone("quiet")),
-      kind(
+      kind("break", { from: showing.ends - BEFORE_MS, to: next.start + AFTER_MS, picture: frameOf(showing) }),
+      ...spot("opening"),
+      ...of("hard", tone("hard")),
+      ...of("quiet", tone("quiet")),
+      ...of(
         "next",
-        piece((p) => p.kind === "between"),
+        pieces.find((p) => p.kind === "between"),
       ),
-      kind("now", { from: next.start - 1000, to: next.start + AFTER_MS, picture: film }),
+      kind("now", { from: next.start - 1000, to: next.start + AFTER_MS, picture: frameOf(next) }),
+      ...(["desert", "ruin", "sky", "earth"] as const).flatMap(spot),
+      kind("leave", { from: showing.ends - BEFORE_MS, to: pieces[0].to, picture: pictureOf(pieces[0]) }),
+      ...spot("enter"),
     ],
     trailers,
   };

@@ -6,7 +6,7 @@ import type { Film, Listing, Showing, Subject } from "./types";
 
 /** Films start on the clock's fives, hours a voice can say and a family can keep. */
 export const GRID_MS = 5 * 60_000;
-/** The least time between two films: the next one's trailer and the channel's opening. */
+/** The least time between two films: the way out of one, the next one's trailer, and the channel's opening. */
 export const BREAK_MIN_S = 100;
 
 export const lengthOf = (film: Film) => film.end - film.start;
@@ -27,6 +27,7 @@ export function createProgramme({ films, parts, since }: Listing): Programme {
   const shown: Showing[] = [];
   const turns = new Map<Subject, number>(); // how many of each subject's films have been on
   const steps = parts.map(() => 0); // how many films each part of the day has shown
+  let part = -1; // the one the last film was of
   const of = (subject: Subject) => films.filter((f) => f.subject === subject);
 
   // the part whose hour came last; before the earliest hour, the one still on from the day before
@@ -46,7 +47,9 @@ export function createProgramme({ films, parts, since }: Listing): Programme {
     const pool = of(subject);
     const film = pool[turn % pool.length];
     const ends = start + lengthOf(film) * 1000;
-    shown.push({ film, start, ends, until: Math.ceil((ends + BREAK_MIN_S * 1000) / GRID_MS) * GRID_MS });
+    const until = Math.ceil((ends + BREAK_MIN_S * 1000) / GRID_MS) * GRID_MS;
+    shown.push({ film, start, ends, until, ...(i !== part && { opens: true as const }) });
+    part = i;
   }
 
   const indexAt = (now: number) => {

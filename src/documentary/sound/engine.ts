@@ -99,22 +99,20 @@ export function createSound(makeContext: () => AudioContext | null = defaultCont
         p.played.push(s);
       });
 
-    for (const { at: asked, clips, tape } of score.said)
+    for (const { at: asked, clips } of score.said)
       void Promise.all(clips.map((c) => buffer(clipUrl(c)))).then((buffers) => {
-        const late = clock() - asked;
-        if (on !== p || (late > LATE_S && !tape)) return;
-        const missed = tape ? Math.max(0, late) : 0;
+        if (on !== p || clock() - asked > LATE_S) return;
         let t = Math.max(asked, clock());
         const from = t;
         for (const b of buffers) {
-          if (!b || b.duration <= missed) continue;
+          if (!b) continue;
           const s = ctx.createBufferSource();
           s.buffer = b;
           s.connect(p.voice);
           const at = when(t);
-          s.start(at, missed);
+          s.start(at);
           p.said.push({ source: s, at });
-          t += b.duration - missed + BREATH_S;
+          t += b.duration + BREATH_S;
         }
         if (t === from) return;
         // the music steps back for him, and comes forward again when he has done

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // What stands in metal in front of a cut (src/documentary/title/solid.ts), drawn by the page as the channel draws it.
 
-test("a film's name stands alone, though the mark stood there before it", async ({ page }) => {
+test("a film's name stands alone, though another stood there before it", async ({ page }) => {
   await page.goto("/about/");
   const { ink, extra } = await page.evaluate(async () => {
     const path = "/src/documentary/title/solid.ts";
@@ -21,15 +21,15 @@ test("a film's name stands alone, though the mark stood there before it", async 
 
     const fresh = stage();
     fresh.solid.name(name);
-    fresh.solid.draw({ of: "title", far: 5, ...look });
+    fresh.solid.draw({ far: 5, ...look });
     const alone = pixels(fresh.canvas);
 
-    // as in the channel: its opening, with the mark, then the film; then a break, and the next film's trailer
+    // as in the channel: one film's trailer, then another's
     const used = stage();
-    await used.solid.loadMark();
-    used.solid.draw({ of: "mark", far: 5, ...look });
+    used.solid.name({ ...name, text: "الحيتان الزرقاء" });
+    used.solid.draw({ far: 5, ...look });
     used.solid.name(name);
-    used.solid.draw({ of: "title", far: 5, ...look });
+    used.solid.draw({ far: 5, ...look });
     const after = pixels(used.canvas);
 
     let ink = 0;

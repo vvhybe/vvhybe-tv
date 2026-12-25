@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FONTS, MUSIC, PHOTOGRAPHERS, SOUNDS } from "./credits";
+import { FONTS, MATERIAL, MUSIC, PHOTOGRAPHERS, SOUNDS } from "./credits";
 
 // The credits the about page shows are the ones the repository keeps: every sound in public/sfx, from the source
 // its CREDITS.md and the NOTICE name.
@@ -24,8 +24,17 @@ describe("the credits", () => {
 
   it("name every music the documentary channel plays, and who made it, as its licence asks", () => {
     const kept = readdirSync("public/music").filter((f) => f.endsWith(".mp3") && f !== "break.mp3"); // the children's
-    expect(MUSIC.flatMap((m) => m.files).sort()).toEqual(kept.sort());
+    const files = MUSIC.flatMap((m) => m.files);
+    expect(files.filter((f) => f.endsWith(".mp3")).sort()).toEqual(kept.sort());
+    for (const f of files.filter((f) => f.endsWith(".mp4"))) expect(existsSync(`public/onair/${f}`), f).toBe(true);
     for (const m of MUSIC) for (const part of [m.title, m.author, m.source, m.licence]) expect(notice).toContain(part);
+  });
+
+  it("name whatever the documentary channel's own films are made of", () => {
+    for (const m of MATERIAL) for (const part of [m.title, m.author, m.licence]) expect(notice).toContain(part);
+    const score = JSON.parse(readFileSync("onair/score.json", "utf8")) as { sounds: Record<string, [string, string]> };
+    const recordings = Object.values(score.sounds).filter(([, kind]) => kind === "place" || kind === "hit");
+    expect(MATERIAL.filter((m) => /freesound|pixabay/.test(m.source))).toHaveLength(recordings.length);
   });
 
   it("name whoever photographed the eyes", () => {

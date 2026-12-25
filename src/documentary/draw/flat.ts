@@ -10,16 +10,14 @@ export type FlatView = {
   /** what fills its pupil until it opens */
   pupil: HTMLElement;
   title: HTMLElement;
-  mark: Element & ElementCSSInlineStyle;
   bars: readonly HTMLElement[];
   dark: HTMLElement;
 };
 
 /** How close the eye in the still is. */
 const STILL_NEAR = 1.12;
-/** How far a name, and the mark, stands from the camera when it is drawn at its own size. */
+/** How far a name stands from the camera when it is drawn at its own size. */
 const TITLE_FAR = 3.15;
-const MARK_FAR = 5.1;
 /** How large a name is written, and smaller only where it would not go on one line. */
 const TITLE_PX = 210;
 
@@ -54,12 +52,8 @@ export function createFlat(v: FlatView): Cuts {
 
   function drawSolid(look: SolidLook | undefined) {
     const seen = look ? clamp01((look.seen ?? 1) * look.lit * 1.5) : 0;
-    const title = look?.of === "title";
-    fade(v.title, title ? seen : 0);
-    fade(v.mark, look && !title ? seen : 0);
-    if (!look) return;
-    const k = (title ? TITLE_FAR : MARK_FAR) / look.far;
-    (title ? v.title : v.mark).style.transform = `scale(${k.toFixed(4)})`;
+    fade(v.title, seen);
+    if (look) v.title.style.transform = `scale(${(TITLE_FAR / look.far).toFixed(4)})`;
   }
 
   return {

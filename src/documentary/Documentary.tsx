@@ -28,6 +28,8 @@ import { probe } from "./probe";
 import { createProgramme } from "./schedule/programme";
 import { createScreen } from "./screen";
 import { createSound } from "./sound/engine";
+import { createSpotPlayer, type SpotView } from "./spots/player";
+import { Spots } from "./spots/Spots";
 import { Words, type WordsView } from "./words/Words";
 
 type Props = {
@@ -44,6 +46,7 @@ type Views = {
   flat: FlatView;
   words: WordsView;
   air: AirView;
+  spots: SpotView;
   tooSmall: HTMLElement;
 };
 
@@ -95,6 +98,7 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
       flat: keep("flat"),
       words: keep("words"),
       air: keep("air"),
+      spots: keep("spots"),
       tooSmall: keep("tooSmall"),
     };
   });
@@ -136,6 +140,8 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
       undo.push(() => reel.close());
       const sound = createSound();
       undo.push(() => sound.close());
+      const spots = createSpotPlayer(views.spots, flat);
+      undo.push(() => spots.stop());
       const screen = createScreen({
         cuts,
         reel,
@@ -153,6 +159,7 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
         episode,
         reel,
         sound,
+        spots,
         screen,
         scale: () => scaleNow.current,
         online: () => navigator.onLine,
@@ -216,6 +223,7 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
       {flat ? <FlatStage onView={take.flat} /> : <DrawnStage onView={take.drawn} />}
       <Words plain={flat} onView={take.words} />
       <Air flat={flat} onView={take.air} />
+      <Spots onView={take.spots} />
       <TooSmall onView={take.tooSmall} />
       <SoundHint ref={soundHint} top />
     </>

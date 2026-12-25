@@ -24,6 +24,7 @@ async function open(page: Page, at: number, query = "?tier=flat") {
 }
 const film = (page: Page) => page.locator("[data-player] .yt-fake");
 const words = (page: Page) => page.locator("[data-words]");
+const spot = (page: Page) => page.locator("[data-spot]");
 
 test("joins the film that is on at the second it has reached, the mark over it and its name said once", async ({
   page,
@@ -50,22 +51,34 @@ test("its sound comes on with the first key", async ({ page }) => {
 });
 
 test("breaks at the film's end, and tells of what is coming", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(75_000);
   await open(page, evening.ends - 26_000); // with less of it left, a television goes straight to the break
   await expect(film(page)).toHaveAttribute("data-video", evening.film.video);
   await expect(page.locator("[data-player]")).toBeHidden({ timeout: 35_000 });
-  await expect(words(page).locator("p").first()).toBeAttached();
+  await expect(spot(page)).toBeVisible(); // the way out of it
   await expect(page.locator("[data-air]")).toBeHidden();
+  await expect(words(page).locator("p").first()).toBeAttached({ timeout: 12_000 });
+  await expect(spot(page)).toBeHidden();
 });
 
 test("opens the next film on its hour, after the channel's opening", async ({ page }) => {
   await open(page, next.start - 8_000);
-  await expect(words(page)).toContainText("المجموعة الوثائقية");
+  await expect(spot(page)).toBeVisible();
+  await expect(spot(page).locator("video")).toHaveAttribute("src", "/onair/light/opening.mp4");
   await expect(page.locator("[data-player]")).toBeHidden();
   await expect(film(page)).toHaveAttribute("data-video", next.film.video, { timeout: 15_000 });
   await expect(page.locator("[data-player]")).toBeVisible({ timeout: 15_000 });
   await expect(film(page)).toHaveAttribute("data-state", "1");
-  await expect(words(page).locator("p")).toHaveCount(0);
+  await expect(spot(page)).toBeHidden();
+  await expect(spot(page).locator("video")).not.toHaveAttribute("src"); // a television has one decoder, or two
+});
+
+test("shows the still of one of its own films where the film does not come", async ({ page }) => {
+  await page.route("**/onair/**/*.mp4", (r) => r.abort());
+  await open(page, next.start - 8_000);
+  const still = spot(page).locator("img");
+  await expect(still).toBeVisible();
+  expect(await still.evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth))).toBe(1280);
 });
 
 test("puts another film in the place of one that YouTube refuses here", async ({ page }) => {

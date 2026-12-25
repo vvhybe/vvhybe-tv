@@ -47,7 +47,7 @@ pnpm dev
 
 The door answers at [localhost:5173](http://localhost:5173), the channels at `/kids/` and `/documentary/`, and the about
 page (privacy and credits) at [`/about/`](http://localhost:5173/about/). Hours are in Morocco's time; the children's
-channel sleeps outside them, the documentaries don't. `/moments/` plays the documentary channel's opening, its trailers,
+channel sleeps outside them, the documentaries don't. `/moments/` plays the documentary channel's opening, idents and trailers,
 what is next, a film's beginning and a whole break on request, without waiting for a film to end.
 
 ```sh
@@ -86,8 +86,9 @@ licence is settled.
 - `public/mark.bin`, the 3D mark, is built from `src/mark/mark.ts` before every dev and build run.
 - The icons are drawn from the same mark with `node scripts/icons.ts` ([resvg](https://github.com/linebender/resvg)
   renders them).
-- `public/og.png` and `public/og-documentary.jpg` are the last moments of an ident and of the documentary channel's
-  opening, captured from the dev server with `node --import ./scripts/resolve-ts.ts scripts/og.ts`.
+- `public/onair/`, the documentary channel's opening, idents and bumpers, are drawn and mixed in [`onair/`](onair/).
+- `public/og.png` and `public/og-documentary.jpg` are moments of the two channels' idents, taken with
+  `node scripts/og.ts` (the first from the dev server, the second from the film itself, with ffmpeg).
 
 ## Licence
 

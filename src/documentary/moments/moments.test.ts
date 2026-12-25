@@ -4,6 +4,7 @@ import { LISTING } from "../content/films";
 import { TRAILERS } from "../content/trailers";
 import { TOLD_OF } from "../director";
 import { createProgramme } from "../schedule/programme";
+import { SPOTS } from "../spots/spots";
 import { COLUMNS, momentsOf, runFrom, stepTo } from "./moments";
 
 const programme = createProgramme(LISTING);
@@ -18,15 +19,20 @@ const kind = (id: string) => kinds.find((m) => m.id === id)!;
 
 describe("the channel's moments", () => {
   it("are taken from the running order, all of them still to come", () => {
-    expect(kinds.map((m) => m.id)).toEqual(["break", "opening", "hard", "quiet", "next", "now"]);
+    expect(kinds.map((m) => m.id)).toEqual([
+      ...["break", "opening", "hard", "quiet", "next", "now"],
+      ...["desert", "ruin", "sky", "earth", "leave", "enter"],
+    ]);
+    expect(kinds.length % COLUMNS).toBe(0); // whole rows, or the remote goes astray
     for (const m of [...kinds, ...trailers]) {
       expect(m.from).toBeGreaterThan(now);
-      expect(m.to - m.from).toBeGreaterThan(10_000);
+      expect(m.to - m.from).toBeGreaterThan(8_000);
     }
   });
 
   it("begin and end with what they are named for", () => {
-    expect(on(kind("opening").from).piece?.kind).toBe("opening");
+    for (const spot of SPOTS.filter((s) => s !== "leave"))
+      expect(on(kind(spot).from).piece).toMatchObject({ kind: "spot", spot });
     expect(on(kind("next").from).piece?.kind).toBe("between");
     for (const tone of ["hard", "quiet"]) {
       const { piece } = on(kind(tone).from);
@@ -41,6 +47,13 @@ describe("the channel's moments", () => {
     expect(from).toBeLessThan(showing.ends);
     expect(showing.ends - from).toBeGreaterThan(8_000);
     expect(to).toBeGreaterThan(showing.until + 5_000);
+  });
+
+  it("show the way out of a film after the last of that film: with less of it, the break would begin at once", () => {
+    const { from, to } = kind("leave");
+    const { showing } = on(from);
+    expect(from).toBe(kind("break").from);
+    expect(on(showing.ends).piece).toMatchObject({ kind: "spot", spot: "leave", to });
   });
 
   it("show a film as it begins, until its name has been told", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STATE } from "../player/youtube";
-import { OPENING_S } from "./break/plan";
 import type { Act } from "./break/acts";
+import { closingOf } from "./break/plan";
 import { LISTING } from "./content/films";
 import type { Look } from "./cut/types";
 import type { Take } from "./film/cast";
@@ -10,12 +10,16 @@ import { createProgramme } from "./schedule/programme";
 import type { Screen } from "./screen";
 import { sayFilm } from "./sound/narrators";
 import type { Score } from "./sound/score";
+import { SPOT_S, type Spot } from "./spots/spots";
 
 const programme = createProgramme(LISTING);
 const EVENING = Date.UTC(2026, 11, 25, 20, 30);
 const first = programme.at(EVENING);
 const next = programme.after(EVENING, 1)[0];
+const closing = closingOf(next);
 const S = 1000;
+/** The first film of the next part of the day. */
+const opens = programme.after(EVENING, 12).find((s) => s.opens)!;
 
 /** A television, faked to its edges: the clock, the player (which an advertisement can hold up), the screen. */
 function tv(start: number, { ad = 0, failing = [] as string[], slow = 0 } = {}) {
@@ -64,6 +68,7 @@ function tv(start: number, { ad = 0, failing = [] as string[], slow = 0 } = {}) 
     close: () => void calls.push("close"),
   };
   const played: Score[] = [];
+  const spots = { on: null as Spot | null, at: 0, ready: null as Spot | null, loaded: [] as Spot[] };
   const sound = {
     wake: () => void calls.push("wake"),
     awake: () => calls.includes("wake"),
@@ -79,6 +84,13 @@ function tv(start: number, { ad = 0, failing = [] as string[], slow = 0 } = {}) 
     episode,
     reel,
     sound,
+    spots: {
+      wake: () => void calls.push("wake spots"),
+      load: (all) => void spots.loaded.push(...all),
+      ready: (spot) => void (spots.ready = spot),
+      play: (spot, clock) => void Object.assign(spots, { on: spot, at: clock() }),
+      stop: () => void Object.assign(spots, { on: null, ready: null }),
+    },
     screen,
     scale: () => scale,
     online: () => online,
@@ -90,6 +102,7 @@ function tv(start: number, { ad = 0, failing = [] as string[], slow = 0 } = {}) 
     calls,
     seen,
     played,
+    spots,
     d,
     takes: () => takes,
     /** plays on, ten frames a second */
@@ -157,13 +170,15 @@ describe("the documentary channel's director", () => {
     expect(t.film.level).toBeLessThan(0.7); // leaving
     t.run(first.ends + 0.5 * S);
     expect(t.film.shown).toBe(false);
-    expect(t.played).toHaveLength(1);
+    expect(t.spots.on).toBe("leave");
+    expect(t.seen.look).toBeNull(); // nothing is drawn over it
     expect(t.seen.air).toBe(0);
 
     t.run(next.start - 1 * S);
     expect(t.calls).toContain(`cue ${next.film.video} ${next.film.start}`);
-    expect(t.played.at(-1)!.said[0].clips).toEqual(["dark/opening"]);
+    expect(t.spots.on).toBe(closing);
     t.run(next.start + 2 * S);
+    expect(t.spots.on).toBeNull();
     expect(t.film).toMatchObject({ video: next.film.video, shown: true });
     expect(t.seen.look).toBeNull();
     expect(t.seen.act).toBeNull();
@@ -171,7 +186,7 @@ describe("the documentary channel's director", () => {
 
   it("asks for the next film before the opening, which nothing of YouTube's may hold up", () => {
     const t = tv(first.ends - 60 * S);
-    t.run(next.start - (OPENING_S + 2) * S);
+    t.run(next.start - (SPOT_S.opening + 2) * S);
     expect(t.calls).toContain(`cue ${next.film.video} ${next.film.start}`);
   });
 
@@ -202,11 +217,30 @@ describe("the documentary channel's director", () => {
     expect(t.film.video).toBe(next.film.video);
   });
 
-  it("leaves a film that is too late in time for the opening", () => {
+  it("leaves a film that is too late in time for the way into the next", () => {
     const t = tv(first.ends - 60 * S, { ad: 3600 });
-    t.run(first.until - (OPENING_S - 1) * S);
+    t.run(first.until - (SPOT_S[closing] + 1) * S);
+    expect(t.film.shown).toBe(true);
+    t.run(first.until - (SPOT_S[closing] - 1) * S);
     expect(t.film.shown).toBe(false);
-    expect(t.played.at(-1)!.said[0].clips).toEqual(["dark/opening"]);
+    expect(t.spots.on).toBe(closing);
+  });
+
+  it("opens each part of the day with the channel's opening", () => {
+    const t = tv(opens.start - 60 * S);
+    t.run(opens.start - (SPOT_S.opening + 1) * S);
+    expect(t.spots).toMatchObject({ on: null, ready: "opening" });
+    t.run(opens.start - 1 * S);
+    expect(t.spots.on).toBe("opening");
+    expect(t.spots.loaded).toContain("opening");
+  });
+
+  it("joins one of its own films in its middle, and turns its sound on at the first key", () => {
+    const t = tv(opens.start - 10 * S);
+    expect(t.spots.on).toBe("opening");
+    expect(t.spots.at).toBeCloseTo(SPOT_S.opening - 10, 3);
+    t.d.key({ key: "Enter" });
+    expect(t.calls).toContain("wake spots");
   });
 
   it("puts another film of its subject in the place of one that can't play here", () => {

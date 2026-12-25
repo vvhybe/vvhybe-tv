@@ -1,9 +1,8 @@
-// The page of the channel's moments: six kinds of them, and every trailer, to choose from with a remote, a mouse or a
+// The page of the channel's moments: twelve kinds of them, and every trailer, to choose from with a remote, a mouse or a
 // finger, and see as they are aired. The eye watches over it from the top.
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createClock, fetchTime } from "../../clock/clock";
 import { cx } from "../../lib/cx";
-import { smallFrameUrl } from "../../player/posters";
 import { fullScreen } from "../../tv/fullScreen";
 import { isBack } from "../../tv/remote";
 import { Television } from "../../tv/Television";
@@ -58,7 +57,7 @@ const Card = memo(function Card({ moment, at, looked, onLook, onChoose }: CardPr
     >
       <span className="relative block h-[151px] w-[268px]">
         <img
-          src={picture ? smallFrameUrl(picture.video, picture.frame) : "/eyes/human.webp"}
+          src={picture}
           alt=""
           className={cx("h-full w-full rounded-[10px] object-cover", !looked && "opacity-60")}
         />

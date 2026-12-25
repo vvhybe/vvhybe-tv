@@ -44,9 +44,9 @@ export async function createDrawn(
     eyes.size(quality);
     const solid = createSolid(solidCanvas);
     made.push(solid);
-    // the opening goes on without the mark, and the cuts without their eyes, where they do not come
+    // the cuts go on without their eyes, where they do not come
     const late = new Promise<void>((done) => setTimeout(done, PATIENCE_MS));
-    await Promise.race([Promise.all([eyes.load(), solid.loadMark().catch(() => {})]), late]);
+    await Promise.race([eyes.load(), late]);
     for (const c of Object.values(canvases)) c.addEventListener("webglcontextlost", lost);
 
     return {

@@ -3,7 +3,7 @@
 // a film by the film's own time, so an advertisement of YouTube's pushes its end back and the break grows shorter,
 // never the film; and keeps the next film's hour, which has been told, to the second.
 import { actOf, type Act } from "./break/acts";
-import { clockIn, pieceAt, planBreak, OPENING_S } from "./break/plan";
+import { clockIn, closingOf, pieceAt, planBreak } from "./break/plan";
 import { rise } from "./cut/curves";
 import { ENTER_S, joining } from "./cut/joining";
 import type { Look } from "./cut/types";
@@ -14,6 +14,8 @@ import type { Film, Showing } from "./schedule/types";
 import type { Screen } from "./screen";
 import type { Sound } from "./sound/engine";
 import { sayFilm, sentence, sentenceClock } from "./sound/narrators";
+import type { SpotPlayer } from "./spots/player";
+import { SPOT_S } from "./spots/spots";
 import type { EpisodePlayer } from "../player/episode";
 import { STATE } from "../player/youtube";
 import { createRemote } from "../tv/remote";
@@ -29,6 +31,8 @@ export type DirectorDeps = {
   >;
   reel: Pick<Reel, "open" | "take" | "tick" | "close">;
   sound: Sound;
+  /** the channel's own films */
+  spots: SpotPlayer;
   screen: Screen;
   /** the stage's scale on this screen */
   scale(): number;
@@ -41,19 +45,21 @@ const FULL: Rect = [0, 0, 1920, 1080];
 const UNPLAYABLE = new Set([100, 101, 150]);
 /** The players of a break are made this long before the film ends, and given their shots this long before. */
 const OPEN_S = 40;
+/** One of the channel's own films stands ready this long before its turn. */
+const READY_S = 4;
 const PLAN_S = 8;
 /** How many of the films to come a break may tell of: nearly a day of them. */
 export const TOLD_OF = 26;
-/** The next film is asked for this long before its hour: a little before the opening, whose cuts leave an old television
+/** The next film is asked for this long before its hour: a little before the opening, during which an old television has
  *  no time for what YouTube does then. */
-const CUE_S = OPENING_S + 6;
+const CUE_S = SPOT_S.opening + 6;
 /** How long a film takes to leave, picture and sound. */
 const FADE_S = 0.8;
 /** A film just begun starts at its beginning, not a second into it. */
 const JUST_S = 4;
 /** With less than this left of a film, a television that is switched on goes to what follows. */
 const LITTLE_S = 20;
-/** After the opening, a film that is this late is waited for with the eye open. */
+/** After the break, a film that is this late is waited for with the eye open. */
 const PATIENCE_S = 2.5;
 /** Time that leaps this far between two frames, either way: the television slept, or its clock was put right. */
 const LEAP_S = 60;
@@ -115,6 +121,7 @@ export function createDirector(d: DirectorDeps) {
   const remote = createRemote({
     wake: () => {
       d.sound.wake();
+      d.spots.wake();
       d.episode.mute(false);
     },
     back: () => d.back(),
@@ -135,6 +142,7 @@ export function createDirector(d: DirectorDeps) {
       ),
     );
     d.sound.load(acts.map((a) => a.score));
+    d.spots.load(acts.flatMap((a) => a.spot ?? []));
     return { from, acts };
   };
 
@@ -161,9 +169,14 @@ export function createDirector(d: DirectorDeps) {
     if (act !== b.act) {
       b.act = act;
       d.screen.act(act);
-      if (act) d.sound.play(act.score, () => clockIn(act.piece, d.clock.now()));
+      const clock = () => (act ? clockIn(act.piece, d.clock.now()) : 0);
+      if (act) d.sound.play(act.score, clock);
       else d.sound.stop();
+      if (act?.spot) d.spots.play(act.spot, clock);
+      else d.spots.stop();
     }
+    const coming = b.acts.find((a) => a.piece.from > now);
+    if (coming?.spot && !act?.spot && coming.piece.from - now < READY_S * 1000) d.spots.ready(coming.spot);
     const t = act ? clockIn(act.piece, now) : 0;
     d.screen.look(act ? act.look(t) : DARK, t);
   }
@@ -177,6 +190,7 @@ export function createDirector(d: DirectorDeps) {
     const gone = (now - showing.start) / 1000;
     const into = gone < JUST_S ? 0 : gone;
     d.sound.stop();
+    d.spots.stop();
     d.screen.act(null);
     if (!film || film.start + into > film.end - LITTLE_S)
       return startBreak(plan(film ? now : showing.start, showing.until, now), showing.until);
@@ -230,11 +244,14 @@ export function createDirector(d: DirectorDeps) {
       askedAt = now;
     }
 
-    // it ends when it ends, and always in time for the opening of the next
-    const latest = showing.until - OPENING_S * 1000;
+    // it ends when it ends, and always in time for what the next one begins with
+    const latest = showing.until - SPOT_S[closingOf(d.programme.after(now, 1)[0])] * 1000;
     const ends = f.next?.from ?? Math.min(latest, f.ready === null ? Infinity : now + (film.end - v) * 1000);
     const left = (ends - now) / 1000;
-    if (left < OPEN_S) d.reel.open();
+    if (left < OPEN_S) {
+      d.reel.open();
+      d.spots.load(["leave"]);
+    }
     if (!f.next && left < PLAN_S) f.next = plan(Math.max(now, ends), showing.until, now);
     if (f.next) {
       d.reel.tick(now);
@@ -255,6 +272,7 @@ export function createDirector(d: DirectorDeps) {
   function begin(now: number) {
     const showing = d.programme.at(now);
     d.sound.stop();
+    d.spots.stop();
     d.screen.act(null);
     if (now < showing.ends) return startFilm(now, now);
     startBreak(plan(showing.ends, showing.until, now), showing.until);
@@ -264,6 +282,7 @@ export function createDirector(d: DirectorDeps) {
     d.episode.hide();
     d.reel.close();
     d.sound.stop();
+    d.spots.stop();
     d.screen.air(null);
     on = null;
   }

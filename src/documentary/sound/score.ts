@@ -3,12 +3,7 @@
 export type Narrator = "warm" | "dark";
 
 /** Clips said one after another, from this second. A clip is named by its narrator: "warm/h10". */
-export type Said = {
-  at: number;
-  clips: readonly string[];
-  /** one long recording laid on the piece's clock: it can be joined in its middle */
-  tape?: true;
-};
+export type Said = { at: number; clips: readonly string[] };
 
 export type Score = {
   said: readonly Said[];

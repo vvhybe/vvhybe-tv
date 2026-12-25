@@ -24,10 +24,10 @@ describe("the acts of a break", () => {
   const coming = [showing("buZ5EApEKxo", until), showing("kGGbxIZrEQA", until + 3_600_000), ...after];
   const acts = planBreak(NIGHT, until, coming).map((p) => actOf(p, until));
 
-  it("fills the break from its first moment to its last, the opening at the end", () => {
+  it("fills the break from its first moment to its last, the way into the film at the end", () => {
     expect(acts[0].piece.from).toBe(NIGHT);
     for (let i = 1; i < acts.length; i++) expect(acts[i].piece.from).toBeCloseTo(acts[i - 1].piece.to, 3);
-    expect(acts.at(-1)!.piece).toMatchObject({ kind: "opening", to: until });
+    expect(acts.at(-1)!).toMatchObject({ spot: "enter", piece: { to: until } });
   });
 
   it("can be asked for any moment of it", () => {
@@ -35,7 +35,8 @@ describe("the acts of a break", () => {
       for (let now = act.piece.from; now < act.piece.to; now += 97) {
         const t = clockIn(act.piece, now);
         const look = act.look(t);
-        for (const p of [look.picture, look.over]) {
+        expect(!look).toBe(!!act.spot); // the channel's own films are drawn already
+        for (const p of [look?.picture, look?.over]) {
           if (!p) continue;
           expect(act.shots).toContain(p.shot); // the very shot its player was given
           expect(Number.isFinite(p.k + p.x + p.y + p.o)).toBe(true);
@@ -63,7 +64,7 @@ describe("the acts of a break", () => {
   });
 
   it("says the next film is soon, in the dark voice for the ancients", () => {
-    const [trailer, eyes] = acts;
+    const [, trailer, eyes] = acts;
     expect(trailer.score.said.at(-1)!.clips).toEqual(["dark/buZ5EApEKxo.5", "dark/soon"]);
     expect(eyes.score.said[0].clips).toEqual(["dark/soon", "dark/buZ5EApEKxo"]);
   });

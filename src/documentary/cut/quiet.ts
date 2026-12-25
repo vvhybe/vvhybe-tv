@@ -110,7 +110,6 @@ export function quiet(cut: QuietCut, t: number): Look {
     const dusk = 1 - 0.42 * rise(t, 69.6, 71.5);
     for (const p of [look.picture, look.over]) if (p) p.filter += ` brightness(${dusk.toFixed(3)})`;
     look.solid = {
-      of: "title",
       far: 4.7 - 0.05 * age,
       yaw: -0.1 + 0.03 * age,
       pitch: 0.04,

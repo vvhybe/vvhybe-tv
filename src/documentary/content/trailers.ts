@@ -455,18 +455,3 @@ export const TRAILERS: readonly Trailer[] = [
     match: { x: 0.5, y: 0.5, k: 1.4 },
   },
 ];
-
-/** The channel's opening: each channel's name, and two seconds of what it saw. */
-export const OPENING = {
-  names: ["ناشونال جيوغرافيك أبوظبي", "الجزيرة الوثائقية", "الشرق الوثائقية", "وثائقية دي دبليو"],
-  shots: [
-    { video: "FCxh2zo-xws", at: 318, from: 19.06, to: 20.28, still: 1 },
-    { video: "FCxh2zo-xws", at: 895, from: 20.28, to: 21.53, still: 2 },
-    { video: "esBQncN1t2s", at: 1048, from: 21.53, to: 22.78, still: 1 },
-    { video: "PkXXawrDVU4", at: 80, from: 22.78, to: 24.03, still: 2 },
-    { video: "KYFuN4VCs8M", at: 8, from: 24.03, to: 25.28, still: 3 },
-    { video: "MGovdzgqXwY", at: 78, from: 25.28, to: 26.53, still: 3 },
-    { video: "53HrQysmhT8", at: 20, from: 26.53, to: 27.53, still: 1 },
-    { video: "5jh9BNZoVLk", at: 880, from: 27.53, to: 28.53, still: 3 },
-  ],
-} as const;

@@ -34,4 +34,6 @@ export type Showing = {
   ends: number;
   /** the next film's start */
   until: number;
+  /** the first film of a part of the day: the channel opens on it */
+  opens?: true;
 };

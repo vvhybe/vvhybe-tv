@@ -88,15 +88,6 @@ describe("the documentary channel's sound", () => {
     expect(audio.starts.some((s) => s.src.endsWith("/night.mp3"))).toBe(true);
   });
 
-  it("joins a tape where the piece is", async () => {
-    const audio = fakeAudio();
-    const tape: Score = { said: [{ at: 2, clips: ["dark/opening"], tape: true }], under: 0.3 };
-    createSound(audio.make).play(tape, () => 2.6);
-    await settled();
-    expect(audio.starts).toHaveLength(1);
-    expect(audio.starts[0].offset).toBeCloseTo(0.6);
-  });
-
   it("waits for a key, then begins from the second the piece has come to", async () => {
     const audio = fakeAudio("suspended");
     let t = 0;

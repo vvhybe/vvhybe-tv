@@ -43,6 +43,14 @@ describe("the running order", () => {
     expect(p.at(DAY + 6 * HOUR + 43 * 60_000)).toBe(s); // its break is its time too
   });
 
+  it("marks the first film of each part of the day, and no other", () => {
+    const partOf = (ms: number) => [4, 6, 12, 22].filter((h) => h * HOUR <= (ms - DAY) % (24 * HOUR)).length % 4;
+    const films = [p.at(DAY + 6 * HOUR), ...p.after(DAY + 6 * HOUR, 100)];
+    expect(films[0].opens).toBe(true);
+    for (let i = 1; i < films.length; i++)
+      expect(!!films[i].opens).toBe(partOf(films[i].start) !== partOf(films[i - 1].start));
+  });
+
   it("starts every film on the clock's fives, after a break long enough for a trailer and the opening", () => {
     for (const s of [p.at(DAY + 7 * HOUR), ...p.after(DAY + 7 * HOUR, 200)]) {
       expect(s.start % GRID_MS).toBe(0);

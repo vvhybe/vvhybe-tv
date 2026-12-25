@@ -125,7 +125,7 @@ export type Music = {
   deed?: string;
 };
 
-/** The documentary channel's, in public/music. */
+/** The documentary channel's, in public/music, and in the films of its own that have some (public/onair). */
 export const MUSIC: readonly Music[] = [
   {
     files: ["quiet.mp3", "between.mp3"],
@@ -143,11 +143,135 @@ export const MUSIC: readonly Music[] = [
     licence: "free to use with credit",
   },
   {
-    files: ["opening.mp3"],
-    title: "Hide and Shoot",
-    author: "Soundridemusic",
-    source: "https://www.youtube.com/watch?v=i-NoU5Sedyw",
-    licence: "free to use with credit",
+    files: ["opening.mp4"],
+    title: "Golden Hour",
+    author: "Scott Buckley",
+    source: "https://www.scottbuckley.com.au/library/golden-hour/",
+    licence: "CC BY 4.0",
+    deed: "https://creativecommons.org/licenses/by/4.0/",
+  },
+  {
+    files: ["leave.mp4", "enter.mp4"],
+    title: "Desert City",
+    author: "Kevin MacLeod (incompetech.com)",
+    source: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100564",
+    licence: "CC BY 4.0",
+    deed: "https://creativecommons.org/licenses/by/4.0/",
+  },
+];
+
+export type Material = { title: string; author: string; source: string; licence: string; use: string };
+
+const PIXABAY = "Pixabay Content License";
+const FREESOUND = "https://freesound.org/people";
+
+/** What the documentary channel's own films (public/onair) are made of besides their music: footage, then sounds. */
+export const MATERIAL: readonly Material[] = [
+  {
+    title: "Camels walking in the desert",
+    author: "Mixkit",
+    source: "https://mixkit.co/free-stock-video/camels-walking-in-the-desert-4285/",
+    licence: "Mixkit Stock Video Free License",
+    use: "الصحراء",
+  },
+  {
+    title: "Fortress near the sea",
+    author: "Coverr",
+    source: "https://coverr.co/videos/fortress-near-the-sea-4ba3ilxoox",
+    licence: "Coverr License",
+    use: "آثار التاريخ",
+  },
+  {
+    title: "Time-lapse of VLT",
+    author: "ESO/J. Colosimo",
+    source: "https://www.eso.org/public/videos/colosimo_paranal_03/",
+    licence: "CC BY 4.0",
+    use: "السماء",
+  },
+  {
+    title: "Woman making a clay pot",
+    author: "Coverr",
+    source: "https://coverr.co/videos/woman-making-a-clay-pot-svtsrskxwd",
+    licence: "Coverr License",
+    use: "الفخّار",
+  },
+  {
+    title: "4K Earth Views Extended Cut for Earth Day 2021",
+    author: "NASA",
+    source:
+      "https://images.nasa.gov/details/jsc2021m000138_4K_Earth_Views_Extended_Cut_for_Earth_Day_%202021_210422-4KMP4",
+    licence: "public domain",
+    use: "الأرض",
+  },
+  {
+    title: "Reveal Logo Bumper (524252)",
+    author: "alexzavesa",
+    source: "https://pixabay.com/sound-effects/",
+    licence: PIXABAY,
+    use: "ظهور الشعار",
+  },
+  {
+    title: "#8 Oud Motif F#3.wav",
+    author: "tarane468",
+    source: `${FREESOUND}/tarane468/sounds/550882/`,
+    licence: CC0,
+    use: "نغمة العود",
+  },
+  {
+    title: "sand walk (106366)",
+    author: "freesound_community",
+    source: "https://pixabay.com/sound-effects/",
+    licence: PIXABAY,
+    use: "الخطى في الرمل",
+  },
+  {
+    title: "Chergui wind in Agadir",
+    author: "clement.bernardeau",
+    source: `${FREESOUND}/clement.bernardeau/sounds/718973/`,
+    licence: CC0,
+    use: "ريح الشرقي في أكادير",
+  },
+  {
+    title: "Gentle ocean waves birdsong and gull.WAV",
+    author: "jackmichaelking",
+    source: `${FREESOUND}/jackmichaelking/sounds/518637/`,
+    licence: CC0,
+    use: "البحر",
+  },
+  {
+    title: "Rotating tank turret planetary electric motor",
+    author: "lorefold",
+    source: `${FREESOUND}/lorefold/sounds/607310/`,
+    licence: CC0,
+    use: "قبّة المرصد تدور",
+  },
+  {
+    title: "ceramics_wheel.wav",
+    author: "vasifer",
+    source: `${FREESOUND}/vasifer/sounds/262251/`,
+    licence: CC0,
+    use: "دولاب الفخّار",
+  },
+  {
+    title: "Ambient Rumble",
+    author: "Fission9",
+    source: `${FREESOUND}/Fission9/sounds/460459/`,
+    licence: CC0,
+    use: "صمت الفضاء",
+  },
+  {
+    title: "Whoosh stereo light (transition)",
+    author: "xkeril",
+    source: `${FREESOUND}/xkeril/sounds/701104/`,
+    licence: CC0,
+    use: "الهواء حين تتحرك اللقطات",
+  },
+  {
+    title: "Zenit ET.wav",
+    author: "kulmajaba",
+    source: `${FREESOUND}/kulmajaba/sounds/588610/`,
+    licence: CC0,
+    use: "غالق الكاميرا",
   },
 ];
 

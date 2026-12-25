@@ -180,7 +180,6 @@ export function hard(cut: HardCut, t: number): Look {
   return {
     picture: film({ k: 1.05 + 0.008 * age }, cut.held),
     solid: {
-      of: "title",
       far: 3.15 - 1.5 * hit(t, 20.42, 9) + 0.05 * age,
       yaw: -0.15 + 0.045 * age,
       pitch: 0.07,

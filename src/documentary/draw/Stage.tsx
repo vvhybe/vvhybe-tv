@@ -2,7 +2,6 @@
 // oldest televisions, so their gradient and shadow are written out whole, with none of the variables Tailwind's own use;
 // and whatever moves is told of (will-change), so that it is painted once and then only moved.
 import { memo, useEffect, useRef } from "react";
-import { MARK_H, MARK_PATH, MARK_W } from "../../mark/mark";
 import type { FlatView } from "./flat";
 import type { Canvases } from "./webgl";
 
@@ -31,7 +30,6 @@ export const FlatStage = memo(function FlatStage({ onView }: { onView: (v: FlatV
   const eye = useRef<HTMLDivElement>(null);
   const pupil = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLParagraphElement>(null);
-  const mark = useRef<SVGSVGElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
   const dark = useRef<HTMLDivElement>(null);
@@ -41,7 +39,6 @@ export const FlatStage = memo(function FlatStage({ onView }: { onView: (v: FlatV
         eye: eye.current!,
         pupil: pupil.current!,
         title: title.current!,
-        mark: mark.current!,
         bars: [top.current!, foot.current!],
         dark: dark.current!,
       }),
@@ -69,14 +66,6 @@ export const FlatStage = memo(function FlatStage({ onView }: { onView: (v: FlatV
         dir="rtl"
         className="pointer-events-none invisible absolute inset-x-20 top-[390px] z-6 [background-image:linear-gradient(#fff0cf,#f0b659_50%,#8a4f16)] bg-clip-text text-center font-film leading-[294px] whitespace-nowrap text-transparent will-change-[transform,opacity]"
       />
-      <svg
-        ref={mark}
-        viewBox={`0 0 ${MARK_W} ${MARK_H}`}
-        className={`pointer-events-none invisible absolute top-[190px] left-[780px] z-6 h-[600px] w-[360px] ${MOVES}`}
-        aria-hidden
-      >
-        <path d={MARK_PATH} fill="#d9dade" />
-      </svg>
     </>
   );
 });

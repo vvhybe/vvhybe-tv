@@ -2,6 +2,7 @@
 // few seconds under a cover first, without sound, as its films are fetched; and goes back to the others when it is over.
 import { useEffect, useState } from "react";
 import { cx } from "../../lib/cx";
+import { isBack } from "../../tv/remote";
 import { MOMENTS } from "../content/words";
 import { Documentary } from "../Documentary";
 import { runFrom, type Moment } from "./moments";
@@ -27,6 +28,17 @@ export function Playing({ moment, flat, onDone }: Props) {
     }, LOOK_MS);
     return () => clearInterval(timer);
   }, [run, moment, onDone]);
+
+  // the channel answers a remote only once it is made: the way back is there from the first
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!isBack(e)) return;
+      e.preventDefault();
+      onDone();
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [onDone]);
 
   // the way back for a mouse, while it moves; a remote has its own key
   useEffect(() => {

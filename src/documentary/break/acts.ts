@@ -1,16 +1,16 @@
 // One piece of a break, ready to be played: what it shows at any second, the shots it is made of, what is written and
 // what is said. Whoever cannot read hears all of it: the name of every film told of, and its hour.
-import { OPENING, type Trailer } from "../content/trailers";
+import type { Trailer } from "../content/trailers";
 import { when } from "../content/when";
 import { WORDS } from "../content/words";
 import { between, cardShots } from "../cut/between";
 import { hard, HARD_S, HARD_SLOTS } from "../cut/hard";
-import { opening, OPENING_FROM, OPENING_TO } from "../cut/opening";
 import { quiet, QUIET_FROM, QUIET_SLOTS, QUIET_TO } from "../cut/quiet";
 import type { Look, Shot } from "../cut/types";
 import type { Film, Showing } from "../schedule/types";
 import { NARRATOR } from "../sound/narrators";
 import type { Narrator, Score } from "../sound/score";
+import type { Spot } from "../spots/spots";
 import type { Name } from "../title/solid";
 import type { Frame } from "../../player/posters";
 import type { Word } from "../words/styles";
@@ -18,12 +18,15 @@ import type { Piece } from "./plan";
 
 export type Act = {
   piece: Piece;
-  look(t: number): Look;
+  /** null while one of the channel's own films is on, which is all there is to see */
+  look(t: number): Look | null;
   shots: readonly Shot[];
   words: readonly Word[];
   score: Score;
   /** the film's name, to be made in metal */
   name?: Name;
+  /** one of the channel's own films, which has its sound in it */
+  spot?: Spot;
 };
 
 /** What stands for each shot of a film that can't run: its best still for the first and the last, and each in turn
@@ -156,28 +159,14 @@ function betweenAct(piece: Piece & { kind: "between" }, until: number): Act {
   };
 }
 
-function openingAct(piece: Piece & { kind: "opening" }): Act {
-  const { shots, names } = OPENING;
-  const starts = shots.filter((_, i) => i % 2 === 0).map((s) => s.from); // each channel has two pictures
-  const ends = (i: number) => starts[i + 1] ?? shots[shots.length - 1].to;
-  return {
-    piece,
-    shots,
-    look: (t) => opening({ shots, names: starts }, t),
-    words: [
-      { text: WORDS.presents, style: "low", from: 15.1, to: 19 },
-      ...names.map((text, i): Word => ({ text, style: "name", from: starts[i] + 0.1, to: ends(i) - 0.04 })),
-      { text: WORDS.oneEye, style: "low", from: 28.6, to: 31.3 },
-      { text: WORDS.collection, style: "low", from: 32.1, to: 37.8 },
-      { text: WORDS.official, style: "lowCredit", from: 34.2, to: 37.8 },
-    ],
-    score: {
-      said: [{ at: OPENING_FROM, clips: ["dark/opening"], tape: true }],
-      music: { src: "/music/opening.mp3", from: OPENING_FROM, in: [OPENING_FROM, 17.3], out: [36.4, OPENING_TO] },
-      under: 0.3,
-    },
-  };
-}
+const spotAct = (piece: Piece & { kind: "spot" }): Act => ({
+  piece,
+  shots: [],
+  look: () => null,
+  words: [],
+  score: { said: [], under: 1 },
+  spot: piece.spot,
+});
 
 /** `until`: when the break ends and the next film begins. */
 export const actOf = (piece: Piece, until: number): Act =>
@@ -185,4 +174,4 @@ export const actOf = (piece: Piece, until: number): Act =>
     ? trailerAct(piece, until)
     : piece.kind === "between"
       ? betweenAct(piece, until)
-      : openingAct(piece);
+      : spotAct(piece);

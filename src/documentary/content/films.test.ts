@@ -7,7 +7,6 @@ import { planBreak } from "../break/plan";
 import { sayDocumentary, sayKids } from "../sound/narrators";
 import { clipUrl } from "../sound/score";
 import { LISTING } from "./films";
-import { OPENING } from "./trailers";
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
@@ -23,10 +22,6 @@ describe("the films", () => {
       expect(f.glimpse, f.title).toBeGreaterThanOrEqual(f.start);
       expect(f.glimpse, f.title).toBeLessThan(f.end);
     }
-  });
-
-  it("lend the opening its pictures", () => {
-    for (const s of OPENING.shots) expect(films.map((f) => f.video)).toContain(s.video);
   });
 });
 

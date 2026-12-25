@@ -1,8 +1,7 @@
 // What stands in front of the eye in metal, on a canvas of its own at the screen's whole size, so that its edges stay
-// clean however small the eye behind it has to be drawn: a film's name, or the mark.
+// clean however small the eye behind it has to be drawn: a film's name.
 import * as THREE from "three";
 import type { SolidLook, XY } from "../cut/types";
-import { loadMark } from "../../stage/markMesh";
 import { studio, type Box } from "../../stage/studio";
 import { letters } from "./letters";
 
@@ -16,9 +15,8 @@ export type Name = {
 };
 
 export type SolidStage = {
-  /** makes a name ready; it is drawn as the "title" from then on */
+  /** makes a name ready; it is the one drawn from then on */
   name(n: Name): void;
-  loadMark(): Promise<void>;
   /** draws it; false, and nothing shows, where there is none */
   draw(look: SolidLook | undefined, shake?: XY): boolean;
   /** a small soft copy of the last one drawn: the light it throws round it */
@@ -38,7 +36,6 @@ const ROOM: Box[] = [
 ];
 const LAMP_W = 480;
 const LAMP_H = 270;
-const MARK_H = 2.58;
 
 /** Shallow dents, none alike, in a tile that repeats. */
 function beaten(anisotropy: number) {
@@ -101,7 +98,7 @@ export function createSolid(canvas: HTMLCanvasElement): SolidStage {
     });
 
   type Solid = THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
-  const solids: { title: Solid | null; mark: Solid | null } = { title: null, mark: null };
+  let solid: Solid | null = null;
   let named = "";
 
   const lamp = document.createElement("canvas");
@@ -114,29 +111,15 @@ export function createSolid(canvas: HTMLCanvasElement): SolidStage {
     name(n) {
       if (named === n.text) return;
       named = n.text;
-      if (solids.title) {
-        hold.remove(solids.title);
-        solids.title.geometry.dispose();
-        solids.title.material.dispose();
-      }
+      solid?.geometry.dispose();
+      solid?.material.dispose();
       const font = `${n.weight} 200px "Alexandria Variable", Alexandria, "Baloo Bhaijaan 2 Variable", sans-serif`;
-      solids.title = new THREE.Mesh(letters(n.text, font), metal(n.face, n.rough, n.dents));
-    },
-    async loadMark() {
-      if (solids.mark) return;
-      const g = (await loadMark()).clone();
-      g.computeBoundingBox();
-      const box = g.boundingBox!;
-      const k = MARK_H / (box.max.y - box.min.y);
-      g.rotateX(Math.PI);
-      g.scale(k, k, k);
-      solids.mark = new THREE.Mesh(g, metal([0.8, 0.84, 0.87], 0.16));
+      solid = new THREE.Mesh(letters(n.text, font), metal(n.face, n.rough, n.dents));
+      hold.clear().add(solid); // it stands alone, whatever stood there before
     },
     draw(look, shake = [0, 0]) {
-      const solid = look && solids[look.of];
       const seen = look ? (look.seen ?? 1) * Math.min(1, look.lit * 4) : 0;
       if (!look || !solid || seen <= 0.002) return false;
-      if (hold.children[0] !== solid) hold.clear().add(solid); // it stands alone, whatever stood there before
       camera.position.set(0, 0, look.far);
       hold.position.y = look.rise;
       hold.rotation.set(-look.pitch, look.yaw, 0);
@@ -151,10 +134,8 @@ export function createSolid(canvas: HTMLCanvasElement): SolidStage {
       return true;
     },
     dispose() {
-      for (const s of [solids.title, solids.mark]) {
-        s?.geometry.dispose();
-        s?.material.dispose();
-      }
+      solid?.geometry.dispose();
+      solid?.material.dispose();
       scene.environment?.dispose();
       dents?.dispose();
       renderer.dispose();
