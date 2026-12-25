@@ -71,6 +71,7 @@ function tv(start: number, { ad = 0, failing = [] as string[], slow = 0 } = {}) 
     play: (s: Score) => void played.push(s),
     stop: () => {},
     forget: () => {},
+    close: () => {},
   };
   const d = createDirector({
     clock: { now: () => now },

@@ -15,6 +15,8 @@ export type Sound = {
   stop(): void;
   /** lets go of everything it has fetched but is not playing */
   forget(): void;
+  /** stops, and gives the browser its sound back: it keeps only so many open */
+  close(): void;
 };
 
 type WithWebkit = typeof globalThis & { webkitAudioContext?: typeof AudioContext };
@@ -27,6 +29,8 @@ const defaultContext = () => {
 const BREATH_S = 0.12;
 /** How far a sentence may run on into the next piece, before anything is said there. */
 const FINISH_S = 2.2;
+/** What stops has gone silent after this long. */
+const HUSHED_MS = 600;
 /** A line this late is not begun. */
 const LATE_S = 0.4;
 
@@ -121,7 +125,7 @@ export function createSound(makeContext: () => AudioContext | null = defaultCont
 
   const hush = (g: GainNode) => {
     g.gain.setTargetAtTime(0, ctx!.currentTime, 0.05);
-    setTimeout(() => g.disconnect(), 600);
+    setTimeout(() => g.disconnect(), HUSHED_MS);
   };
 
   function stop() {
@@ -170,5 +174,10 @@ export function createSound(makeContext: () => AudioContext | null = defaultCont
     },
     stop,
     forget: () => kept.clear(),
+    close() {
+      stop();
+      kept.clear();
+      if (ctx) setTimeout(() => void ctx.close(), HUSHED_MS);
+    },
   };
 }

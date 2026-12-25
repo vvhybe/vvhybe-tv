@@ -47,6 +47,8 @@ export async function createBug(canvas: HTMLCanvasElement, boxes?: Box[]): Promi
       (mark.material as THREE.Material).dispose();
       scene.environment?.dispose();
       renderer.dispose();
+      // a browser keeps only so many drawing contexts; but one still on the page may be drawn on again (development)
+      if (!canvas.isConnected) renderer.forceContextLoss();
     },
   };
 }

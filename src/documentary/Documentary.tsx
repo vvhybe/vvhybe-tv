@@ -122,7 +122,7 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
       const reel = createReel(views.reel, make, () => PLAYERS[tier], flat);
       undo.push(() => reel.close());
       const sound = createSound();
-      undo.push(() => sound.stop());
+      undo.push(() => sound.close());
       const screen = createScreen({
         cuts,
         reel,

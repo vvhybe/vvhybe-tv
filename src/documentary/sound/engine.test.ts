@@ -24,6 +24,9 @@ function fakeAudio(state: AudioContextState = "running") {
       ctx.state = "running";
       ctx.onstatechange?.();
     },
+    async close() {
+      ctx.state = "closed";
+    },
     createGain: () => ({ ...node(), gain: param() }),
     createBufferSource() {
       const s = {
@@ -142,6 +145,23 @@ describe("the documentary channel's sound", () => {
     expect(audio.stopped).toContain("/voice/warm/night.mp3");
   });
 
+  it("lets the browser's sound go when the channel is left, once it has faded", async () => {
+    vi.useFakeTimers();
+    try {
+      const audio = fakeAudio();
+      const sound = createSound(audio.make);
+      sound.play(SCORE, () => 0);
+      await vi.advanceTimersByTimeAsync(0);
+      sound.close();
+      expect(audio.stopped).toContain("/music/quiet.mp3");
+      expect(audio.ctx.state).toBe("running"); // still fading
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(audio.ctx.state).toBe("closed");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("is silent, not broken, where there is no Web Audio", () => {
     const sound = createSound(() => null);
     expect(() => {
@@ -149,6 +169,7 @@ describe("the documentary channel's sound", () => {
       sound.play(SCORE, () => 0);
       sound.wake();
       sound.stop();
+      sound.close();
     }).not.toThrow();
   });
 });
