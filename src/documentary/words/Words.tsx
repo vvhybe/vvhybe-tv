@@ -1,4 +1,5 @@
-// The lines a cut writes. Each comes out of a blur and goes back into it, and grows a very little as it stands.
+// The lines a cut writes. Each comes out of a blur and goes back into it, and grows a very little as it stands. For a
+// television that can do no more, `plain`, they only fade.
 import { memo, useEffect, useRef } from "react";
 import { cx } from "../../lib/cx";
 import { rise } from "../cut/curves";
@@ -13,7 +14,7 @@ export type WordsView = {
 const COME_S = 0.5;
 const GO_S = 0.28;
 
-function createWords(root: HTMLElement): WordsView {
+function createWords(root: HTMLElement, plain: boolean): WordsView {
   let lines: { word: Word; el: HTMLElement; seen: number }[] = [];
   return {
     set(words) {
@@ -21,7 +22,7 @@ function createWords(root: HTMLElement): WordsView {
       lines = (words ?? []).map((word) => {
         const el = document.createElement("p");
         el.className = cx(
-          "absolute leading-[1.35] opacity-0",
+          "absolute leading-[1.35] opacity-0 will-change-[transform,opacity]",
           word.style === "veil" ? "inset-x-0" : "inset-x-40",
           STYLE[word.style],
         );
@@ -41,16 +42,18 @@ function createWords(root: HTMLElement): WordsView {
           if (el.textContent !== text) el.textContent = text;
         }
         el.style.opacity = seen.toFixed(3);
-        el.style.filter = seen < 0.99 ? `blur(${((1 - seen) * 9).toFixed(1)}px)` : "none";
+        if (!plain) el.style.filter = seen < 0.99 ? `blur(${((1 - seen) * 9).toFixed(1)}px)` : "none";
         el.style.transform = `scale(${(0.97 + 0.012 * Math.min(6, t - word.from)).toFixed(4)})`;
       }
     },
   };
 }
 
-export const Words = memo(function Words({ onView }: { onView: (v: WordsView) => void }) {
+type Props = { plain: boolean; onView: (v: WordsView) => void };
+
+export const Words = memo(function Words({ plain, onView }: Props) {
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => onView(createWords(root.current!)), [onView]);
+  useEffect(() => onView(createWords(root.current!, plain)), [plain, onView]);
   return (
     <div
       ref={root}

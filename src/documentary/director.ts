@@ -44,8 +44,9 @@ const OPEN_S = 40;
 const PLAN_S = 8;
 /** How many of the films to come a break may tell of: nearly a day of them. */
 export const TOLD_OF = 26;
-/** The next film is asked for this long before its hour. */
-const CUE_S = 12;
+/** The next film is asked for this long before its hour: a little before the opening, whose cuts leave an old television
+ *  no time for what YouTube does then. */
+const CUE_S = OPENING_S + 6;
 /** How long a film takes to leave, picture and sound. */
 const FADE_S = 0.8;
 /** A film just begun starts at its beginning, not a second into it. */

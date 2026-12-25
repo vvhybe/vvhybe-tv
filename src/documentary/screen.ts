@@ -29,13 +29,15 @@ export type ScreenParts = {
   tooSmall: HTMLElement;
   /** where the channel's own film plays */
   film: HTMLElement;
+  /** for a television that can do no more: the film stays where it is, and what is over it moves */
+  plain: boolean;
   scale(): number;
   now(): number;
 };
 
 const WHOLE: Place = { k: 1, x: 0, y: 0 };
 
-export function createScreen({ cuts, reel, words, air, tooSmall, film, scale, now }: ScreenParts): Screen {
+export function createScreen({ cuts, reel, words, air, tooSmall, film, plain, scale, now }: ScreenParts): Screen {
   let on: Pick<Act, "words" | "name"> | null = null;
   let drawing = false;
   let placed = "";
@@ -44,7 +46,7 @@ export function createScreen({ cuts, reel, words, air, tooSmall, film, scale, no
       drawing = !!look;
       cuts.draw(look, t);
       reel.show(look ? [look.picture, look.over].filter((p) => p !== undefined) : [], now());
-      const { k, x, y } = look?.film ?? WHOLE;
+      const { k, x, y } = (!plain && look?.film) || WHOLE;
       const place =
         k === 1 && !x && !y
           ? "none" // a film alone on the screen is left entirely to the browser

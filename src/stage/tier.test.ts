@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lowest, pickTier, pixelsPer, stageMeter, tierFor, tierStore } from "./tier";
+import { isOld, lowest, pickTier, pixelsPer, stageMeter, tierFor, tierStore } from "./tier";
 
 const gl = {} as WebGL2RenderingContext;
 
@@ -26,6 +26,18 @@ describe("the stage's tier", () => {
     expect(pixelsPer("full", 2)).toBe(1.5); // never more than one and a half device pixels per stage pixel
     expect(pixelsPer("lite", 2)).toBeCloseTo(1.05);
     expect(pixelsPer("full", 0)).toBe(1); // a browser that gives no ratio
+  });
+
+  it("knows an old television by its browser", () => {
+    const samsung = (engine: string) =>
+      `Mozilla/5.0 (SMART-TV; Linux; Tizen 4.0) AppleWebKit/537.36 (KHTML, like Gecko) ${engine} TV Safari/537.36`;
+    expect(isOld(samsung("SamsungBrowser/2.1 Chrome/56.0.2924.0"))).toBe(true); // theirs, of 2018
+    expect(isOld(samsung("SamsungBrowser/3.0 Chrome/69.0.3497.106"))).toBe(true); // of 2020
+    expect(isOld(samsung("SamsungBrowser/4.0 Chrome/94.0.4606.31"))).toBe(false);
+    expect(
+      isOld("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"),
+    ).toBe(false);
+    expect(isOld("Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:150.0) Gecko/20100101 Firefox/150.0")).toBe(false);
   });
 
   it("only ever steps down", () => {

@@ -20,6 +20,8 @@ const STILL_NEAR = 1.12;
 /** How far a name, and the mark, stands from the camera when it is drawn at its own size. */
 const TITLE_FAR = 3.15;
 const MARK_FAR = 5.1;
+/** How large a name is written, and smaller only where it would not go on one line. */
+const TITLE_PX = 210;
 
 const fade = (el: ElementCSSInlineStyle, o: number) => {
   el.style.visibility = o > 0.002 ? "visible" : "hidden";
@@ -61,9 +63,12 @@ export function createFlat(v: FlatView): Cuts {
   }
 
   return {
-    name(n) {
-      v.title.textContent = n.text;
-      v.title.style.fontWeight = String(n.weight);
+    name({ text, weight }) {
+      const { title } = v;
+      title.textContent = text;
+      Object.assign(title.style, { fontWeight: String(weight), fontSize: `${TITLE_PX}px` });
+      const over = title.scrollWidth / title.clientWidth;
+      if (over > 1) title.style.fontSize = `${Math.floor(TITLE_PX / over)}px`;
     },
     draw(look, t) {
       void t;

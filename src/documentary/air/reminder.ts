@@ -21,6 +21,8 @@ export type Reminder = {
   turned: number;
   /** the shade under the name */
   shade: number;
+  /** how much of the name has come */
+  told: number;
   /** where the focus has reached, in hundredths of the way from the mark */
   focus: number;
   /** how far the name still is from its place, in pixels */
@@ -28,10 +30,12 @@ export type Reminder = {
 };
 
 export function reminder(r: number): Reminder {
+  const told = r < GO ? rise(r, 0.25, COME) : 1 - rise(r, GO, GONE - 0.1);
   return {
+    told,
     turned: Math.sin(Math.PI * span(r, 0, 2.2)) ** 2,
     shade: ease.inOut(span(r, 0.1, 1.2)) * (1 - ease.inOut(span(r, GO + 0.3, GONE))),
-    focus: -34 + 168 * (r < GO ? rise(r, 0.25, COME) : 1 - rise(r, GO, GONE - 0.1)),
+    focus: -34 + 168 * told,
     off: 16 * (1 - out5(span(r, 0.2, 2.6))) - 0.9 * r,
   };
 }

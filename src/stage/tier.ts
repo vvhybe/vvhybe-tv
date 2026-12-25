@@ -3,6 +3,13 @@
 // is a stutter). A television only ever steps down, and keeps what it measured for its next visit.
 export type Tier = "full" | "lite" | "flat";
 
+/** The first engine of the televisions of 2021. */
+const RECENT = 76;
+
+/** Whether this browser, which a television never changes, is of a set too old for the 3D or for two films at once. */
+export const isOld = (userAgent: string): boolean =>
+  Number(/Chrom(?:e|ium)\/(\d+)/.exec(userAgent)?.[1] ?? Infinity) < RECENT;
+
 const RANK: Record<Tier, number> = { flat: 0, lite: 1, full: 2 };
 
 export const lowest = (a: Tier, b: Tier): Tier => (RANK[a] <= RANK[b] ? a : b);

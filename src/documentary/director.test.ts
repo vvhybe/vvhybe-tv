@@ -168,6 +168,12 @@ describe("the documentary channel's director", () => {
     expect(t.seen.act).toBeNull();
   });
 
+  it("asks for the next film before the opening, which nothing of YouTube's may hold up", () => {
+    const t = tv(first.ends - 60 * S);
+    t.run(next.start - (OPENING_S + 2) * S);
+    expect(t.calls).toContain(`cue ${next.film.video} ${next.film.start}`);
+  });
+
   it("gives every shot of the break to the reel before the film ends", () => {
     const t = tv(first.ends - 60 * S);
     t.run(first.ends - 5 * S);

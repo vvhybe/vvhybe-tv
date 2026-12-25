@@ -7,7 +7,7 @@ import { createClock, fetchTime, keepInSync } from "../clock/clock";
 import { EpisodePlayer } from "../player/episode";
 import { Picture } from "../player/Picture";
 import { loadYouTube, youTubeMaker } from "../player/youtube";
-import { kept, pickTier, stageMeter, webgl, type Tier } from "../stage/tier";
+import { isOld, kept, pickTier, stageMeter, webgl, type Tier } from "../stage/tier";
 import { keepAwake } from "../tv/awake";
 import { fullScreen } from "../tv/fullScreen";
 import { ANY_KEY, isBack } from "../tv/remote";
@@ -44,6 +44,9 @@ type Views = {
 const PLAYERS: Record<Tier, number> = { full: 5, lite: 3, flat: 0 };
 const TIER_KEY = "vvhybe-tv:documentary-tier";
 
+/** What this television is drawn for at first. An old one is never tried with more: trying alone holds it up. */
+const firstTier = (): Tier => (isOld(navigator.userAgent) ? "flat" : (kept(TIER_KEY).get() ?? pickTier(webgl())));
+
 /** Every weight the words are written in, asked for before the first of them. */
 const loadFont = () =>
   Promise.all(
@@ -56,7 +59,7 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
   useEffect(() => {
     scaleNow.current = scale;
   }, [scale]);
-  const [first] = useState<Tier>(() => (forcedFlat ? "flat" : (kept(TIER_KEY).get() ?? pickTier(webgl()))));
+  const [first] = useState<Tier>(() => (forcedFlat ? "flat" : firstTier()));
   const [flat, setFlat] = useState(first === "flat");
   const woken = useRef(awake); // a key has turned the sound on; it stays on if all of it is made again, flat
   const leaving = useRef(onBack);
@@ -116,7 +119,7 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
       undo.push(keepInSync(clock));
       const make = youTubeMaker(YT);
       const episode = new EpisodePlayer(host, make);
-      const reel = createReel(views.reel, make, () => PLAYERS[tier]);
+      const reel = createReel(views.reel, make, () => PLAYERS[tier], flat);
       undo.push(() => reel.close());
       const sound = createSound();
       undo.push(() => sound.stop());
@@ -127,6 +130,7 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
         air: views.air,
         tooSmall: views.tooSmall,
         film: host,
+        plain: flat,
         scale: () => scaleNow.current,
         now: () => clock.now(),
       });
@@ -194,9 +198,9 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
   return (
     <>
       <Reel onView={take.reel} />
-      <Picture ref={playerHost} />
+      <Picture ref={playerHost} moves />
       {flat ? <FlatStage onView={take.flat} /> : <DrawnStage onView={take.drawn} />}
-      <Words onView={take.words} />
+      <Words plain={flat} onView={take.words} />
       <Air flat={flat} onView={take.air} />
       <TooSmall onView={take.tooSmall} />
       <SoundHint ref={soundHint} top />
