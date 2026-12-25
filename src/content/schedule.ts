@@ -1,52 +1,49 @@
-// a draft week: the owner drafts the real one (spec, Open 3)
+// The week, from 2026-12-26: a school day and a day off each have a morning and an afternoon of their own, and the
+// evenings are the same every day.
 //
 // Every episode checked with yt-dlp on 2026-12-15, the rest on 2026-12-16: public, embeddable, no age limit, from its
 // rights holder's channel; Spacetoon's Tom Sawyer, Cocotama and Katouri through YouTube's oEmbed (public, embeddable;
 // it can't tell an age limit) when YouTube stopped answering yt-dlp, and so were the shorts, clips of one and a half
 // to five minutes from each show's own channel that fill the gaps between slots. Compilations air in parts of exactly
 // a half hour or an hour, so their slots run full. Lengths are the uploads' own; cut and credits points are his to
-// find (spec, Open 8).
+// find (spec, Open 8). The shows of 2026-12-26 were checked on 2026-12-25: each show's faces and first episodes with
+// yt-dlp, every episode through oEmbed.
 import type { Day, Schedule, Slot } from "../schedule/types";
 
-const on = (days: Day[], lineup: [time: string, show: string][]): Slot[] =>
+type Lineup = [time: string, show: string][];
+
+const on = (days: Day[], lineup: Lineup): Slot[] =>
   days.flatMap((day) => lineup.map(([time, show]) => ({ day, time, show })));
 
 const EVERY_DAY: Day[] = [1, 2, 3, 4, 5, 6, 7];
+const WEEKDAYS: Day[] = [1, 2, 3, 4, 5];
+const WEEKEND: Day[] = [6, 7];
 const ANCHOR = "2026-12-14";
+/** The day the week below took over: its new shows start here, and those it moved go on from where they were. */
+const NEW_WEEK = "2026-12-26";
 
 /** The mornings are the little ones': gentle shows, and ones that need no words. */
-const MORNING: [time: string, show: string][] = [
+const MORNING: Lineup = [
   ["08:00", "masha"],
   ["08:10", "superwings"],
-  ["08:25", "mickey"],
   ["08:50", "woody"],
   ["09:00", "shaun"],
-  ["09:30", "katouri"],
-  ["10:00", "sofia"],
-  ["10:25", "spidey"],
-  ["10:50", "fixies"],
   ["11:00", "oggy"],
-  ["11:30", "cocotama"],
 ];
-/** Midday is for laughing: the Smurfs and Oscar's Oasis at noon, the comedies, an hour of the Loud House. */
-const MIDDAY: [time: string, show: string][] = [
+/** Midday is for laughing: the Smurfs and Oscar's Oasis at noon, then the comedies. */
+const MIDDAY: Lineup = [
   ["12:00", "smurfs"],
   ["12:30", "oscar"],
-  ["13:00", "phineas"],
   ["13:30", "gumball"],
-  ["13:45", "zafari"],
-  ["14:00", "loud"],
   ["15:00", "daltons"],
-  ["15:30", "ppg"],
   ["16:00", "masha30"],
   ["16:30", "tomjerry"],
 ];
 /**
  * The evenings are the bigger children's: the classics at 17:15 (see the week) and 22:00, the heroes, the hours, the
- * wordless comedies after 20:00, and Chip 'n' Dale's quiet park to close.
+ * wordless comedies after 20:00, and Chip 'n' Dale's quiet park to close. The same every day: evenings are a habit.
  */
-const EVENING: [time: string, show: string][] = [
-  ["17:00", "webarebears"],
+const EVENING: Lineup = [
   ["17:45", "fixies"],
   ["18:00", "ben10"],
   ["19:00", "spongebob"],
@@ -56,6 +53,27 @@ const EVENING: [time: string, show: string][] = [
   ["21:30", "lamput"],
   ["22:00", "sawyer"],
   ["22:30", "disneykids"],
+];
+
+/** A school day's own: Disney Junior's morning, and an hour of the Loud House. */
+const SCHOOL_DAY: Lineup = [
+  ["08:25", "mickey"],
+  ["10:00", "sofia"],
+  ["10:25", "spidey"],
+  ["10:50", "fixies"],
+  ["11:30", "cocotama"],
+  ["13:45", "hani"],
+  ["14:00", "loud"],
+];
+/** The weekend's own: Bluey and an hour of PAW Patrol in the morning, and Grizzy after lunch. */
+const DAY_OFF: Lineup = [
+  ["08:25", "bluey"],
+  ["09:30", "pawpatrol"],
+  ["10:35", "sofia"],
+  ["11:30", "life"],
+  ["13:45", "zafari"],
+  ["14:00", "grizzy"],
+  ["14:50", "woody"],
 ];
 
 export const SCHEDULE: Schedule = {
@@ -69,7 +87,7 @@ export const SCHEDULE: Schedule = {
         { video: "lbrQqdcgki4", label: "الحلقة الأولى", start: 0, end: 1718 },
         { video: "aFWcgg-5-74", label: "الحلقة الثانية", start: 0, end: 1716 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 0 },
     },
     {
       id: "remi",
@@ -80,7 +98,65 @@ export const SCHEDULE: Schedule = {
         { video: "xDoB0r2MSEM", label: "الحلقة الأولى", start: 44.68, end: 1525 },
         { video: "Al17T1UGWCU", label: "الحلقة الثانية", start: 44.45, end: 1525 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 1 },
+    },
+    {
+      // Spacetoon posts two full episodes of each of its treasures, «كنوز سبيستون», this one and the next four: they start
+      // past its 44-second treasure card, at the show's own song. Their faces are the songs' own uploads.
+      id: "romeo",
+      name: "عهد الأصدقاء",
+      from: "سبيستون",
+      face: { poster: "Fxgsy70mKFA", clip: { video: "Fxgsy70mKFA", start: 1 } },
+      episodes: [
+        { video: "3eS7JevK3Dk", label: "الحلقة الأولى", start: 44, end: 1518 },
+        { video: "Iont5G3Yv6o", label: "الحلقة الثانية", start: 44, end: 1518 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
+    },
+    {
+      id: "jana",
+      name: "جنى",
+      from: "سبيستون",
+      face: { poster: "S9xemtXziE8", clip: { video: "S9xemtXziE8", start: 2.9 } },
+      episodes: [
+        { video: "CS8UB369RAM", label: "الحلقة الأولى", start: 44, end: 1443 },
+        { video: "Sq4EiQLUnPA", label: "الحلقة الثانية", start: 44, end: 1449 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
+    },
+    {
+      id: "greengables",
+      name: "ذات الشعر الأحمر",
+      from: "سبيستون",
+      face: { poster: "o5PBaqumBGg", clip: { video: "o5PBaqumBGg", start: 13 } },
+      episodes: [
+        { video: "JMW6ks3HA40", label: "الحلقة الأولى", start: 44, end: 1555 },
+        { video: "jJTmR0f0Yq0", label: "الحلقة الثانية", start: 44, end: 1558 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
+    },
+    {
+      // its song has no upload of its own: the first episode's thumbnail, and its song
+      id: "anawaakhi",
+      name: "أنا وأخي",
+      from: "سبيستون",
+      face: { poster: "_M-sZNslWM8", clip: { video: "_M-sZNslWM8", start: 48 } },
+      episodes: [
+        { video: "_M-sZNslWM8", label: "الحلقة الأولى", start: 44, end: 1530 },
+        { video: "1yxODADlgXA", label: "الحلقة الثانية", start: 44, end: 1532 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
+    },
+    {
+      id: "tico",
+      name: "أسرار المحيط",
+      from: "سبيستون",
+      face: { poster: "AiPrpedIAa8", clip: { video: "AiPrpedIAa8", start: 1 } },
+      episodes: [
+        { video: "9FNqYgnbvTQ", label: "الحلقة الأولى", start: 44, end: 1491 },
+        { video: "6K7UqZ9fFsg", label: "الحلقة الثانية", start: 44, end: 1497 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
     },
     {
       // Spacetoon posts six of its 52 episodes: the first two and the last four. Each opens with Spacetoon's subscribe
@@ -97,7 +173,7 @@ export const SCHEDULE: Schedule = {
         { video: "O9c311lQ6j4", label: "الحلقة 51", start: 11.25, end: 736 },
         { video: "CMQK0KKJlDc", label: "الحلقة 52", start: 11.25, end: 767 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 0 },
     },
     {
       // Spacetoon's only official episodes are the 2020 remake; its face is the classic's. Out of the week until
@@ -203,7 +279,7 @@ export const SCHEDULE: Schedule = {
         { video: "boKxbRuFzr4", label: "أشياؤنا", start: 0, end: 670 },
         { video: "0sCzcNtXp8E", label: "الإجازة", start: 0, end: 651 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 3 },
     },
     {
       // The Fixies' own Arabic channel: its single episodes, each how one thing works. Each opens with the series'
@@ -317,7 +393,7 @@ export const SCHEDULE: Schedule = {
         { video: "BlZEjynk-I8", label: "الفرخ", start: 0, end: 359 },
         { video: "3x7TPBk0LEU", label: "الحبر السري", start: 0, end: 356 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 24 },
     },
     {
       id: "ppg",
@@ -350,7 +426,7 @@ export const SCHEDULE: Schedule = {
         { video: "X0jsrpPFV08", label: "كسوف", start: 0, end: 236 },
         { video: "EEoFfnyFzJs", label: "مباراة الدمى", start: 0, end: 240 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 4 },
     },
     {
       id: "woody",
@@ -417,7 +493,7 @@ export const SCHEDULE: Schedule = {
         { video: "wAY7gKcPZ_w", label: "إصبع في الفطيرة", start: 0, end: 386 },
         { video: "ySXcGG1H_TM", label: "مسار الفضاء", start: 0, end: 389 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 12 },
     },
     {
       id: "life",
@@ -454,7 +530,7 @@ export const SCHEDULE: Schedule = {
         { video: "3oHNuM_5U9s", label: "المناوبات الليلية", start: 0, end: 1589 },
         { video: "UwkD-JdEYlM", label: "وتستمر الحياة", start: 0, end: 1619 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 5 },
     },
     {
       id: "superwings",
@@ -595,7 +671,7 @@ export const SCHEDULE: Schedule = {
         { video: "g2ecM2mXwco", label: "أنا وميكي", start: 0, end: 126 },
         { video: "XOBBjUc4lec", label: "أنا وميكي", start: 0, end: 126 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 0 },
     },
     {
       id: "sofia",
@@ -684,7 +760,39 @@ export const SCHEDULE: Schedule = {
         { video: "-xu8HQkEBa0", label: "حلفاء جدد وتحديات جديدة", start: 0, end: 119 },
         { video: "81QhVTcu-CY", label: "وقت الإنقاذ", start: 0, end: 93 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 12 },
+    },
+    {
+      // Disney Junior's four collections, untitled there too; each ends before its end card
+      id: "bluey",
+      name: "بلووي",
+      from: "ديزني جونيور بالعربي",
+      face: { poster: "MGf1ZLMAqP0", clip: { video: "-nW7ryGrWmc", start: 10 } },
+      episodes: [
+        { video: "-nW7ryGrWmc", label: "مجموعة حلقات 1", start: 0, end: 1168 },
+        { video: "MGf1ZLMAqP0", label: "مجموعة حلقات 2", start: 0, end: 1169 },
+        { video: "ExYO5SUKkpM", label: "مجموعة حلقات 3", start: 0, end: 1169 },
+        { video: "YSIxAIrE1pY", label: "مجموعة حلقات 4", start: 0, end: 949 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
+    },
+    {
+      // Nick Jr. Arabia's hours; those of its spin-off, «Rubble & Crew», are left out
+      id: "pawpatrol",
+      name: "دوريات المخلاب",
+      from: "نيك جونيور العربية",
+      face: { poster: "dSyy9_e8MWs", clip: { video: "Yr4DHhDqgfI", start: 5 } },
+      episodes: [
+        { video: "qwIO95AN__k", label: "مغامرات جزيرة الديناصورات", start: 0, end: 3587 },
+        { video: "VWElYVngYM8", label: "القراصنة والكنز مع زوما", start: 0, end: 3664 },
+        { video: "dSyy9_e8MWs", label: "مهمات الإنقاذ على الشاطئ", start: 0, end: 3646 },
+        { video: "Yr4DHhDqgfI", label: "مهمات إطفاء الحرائق", start: 0, end: 3624 },
+        { video: "j3xsPNc_iFM", label: "إنقاذ بروح الفريق", start: 0, end: 3608 },
+        { video: "pMXqlk3k59U", label: "زراعة النباتات والزهور مع روكي ومارشال", start: 0, end: 3648 },
+        { video: "jHk2DPoxdt0", label: "أحلام الجراء المضحكة", start: 0, end: 3727 },
+        { video: "nrl_qOpOGeU", label: "إنقاذ الصغار مع سكاي", start: 0, end: 3590 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
     },
     {
       id: "spongebob",
@@ -805,7 +913,7 @@ export const SCHEDULE: Schedule = {
         { video: "brDJhIGnrys", label: "مقلب الشبيهين!", start: 0, end: 293 },
         { video: "PoOt199qV0k", label: "لينكولن وتذكرة حفل فرقة سموش", start: 0, end: 276 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 12 },
     },
     {
       id: "shaun",
@@ -974,7 +1082,7 @@ export const SCHEDULE: Schedule = {
         { video: "Z3Y32OtBZHU", label: "مجموعة حلقات", start: 0, end: 1690 },
         { video: "OwG_eLU9TPQ", label: "مجموعة حلقات", start: 0, end: 1374.5, credits: 1334.5 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 4 },
     },
     {
       id: "daltons",
@@ -1116,9 +1224,13 @@ export const SCHEDULE: Schedule = {
         { video: "CpOEXI7Puno", label: "الحلقة 1", start: 0, end: 1519 },
         { video: "MyUIz88IvL8", label: "الحلقة 2", start: 0, end: 1546 },
         { video: "F4sXxnNv414", label: "الحلقة 3", start: 0, end: 1545 },
+        { video: "Sgq2sj45I1Q", label: "الحلقة 4", start: 0, end: 1437 },
         { video: "J8c9K1u-dXA", label: "الحلقة 5", start: 0, end: 1546 },
         { video: "xE4ZIpHsCjE", label: "الحلقة 6", start: 0, end: 1546 },
         { video: "WMO6Mx_gMSM", label: "الحلقة 7", start: 0, end: 1546 },
+        { video: "Tq0madMdODg", label: "الحلقة 8", start: 0, end: 1132 },
+        { video: "w7FOn6LqcT0", label: "الحلقة 9", start: 0, end: 1546 },
+        { video: "ckUeGSMYkYY", label: "الحلقة 10", start: 0, end: 1546 },
         { video: "gDsvrKPvvEc", label: "الحلقة 11", start: 0, end: 1546 },
         { video: "OP3vhI9isb8", label: "الحلقة 12", start: 0, end: 1546 },
         { video: "kZIVnAcow8M", label: "الحلقة 13", start: 0, end: 1547 },
@@ -1146,8 +1258,9 @@ export const SCHEDULE: Schedule = {
         { video: "yh2B8yDclKw", label: "الحلقة 35", start: 0, end: 1548 },
         { video: "ZPRLmIJuprY", label: "الحلقة 36", start: 0, end: 1548 },
         { video: "zuIGkYDyp38", label: "الحلقة 37", start: 0, end: 1548 },
+        { video: "d5My0pdl0TQ", label: "الحلقة 38", start: 0, end: 1521 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 16 },
     },
     {
       id: "cocotama",
@@ -1183,7 +1296,7 @@ export const SCHEDULE: Schedule = {
         { video: "ubiNe0xUePA", label: "لننقذ عالم الكوكوتاما", start: 13.5, end: 1473 },
         { video: "cuu9KfeLGrI", label: "الكوكوتاما معكم دوماً", start: 13.5, end: 1560 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 12 },
     },
     {
       id: "katouri",
@@ -1209,7 +1322,224 @@ export const SCHEDULE: Schedule = {
         { video: "_X-N947rGCk", label: "الصيف في الغابة، الجزء الثاني", start: 1692.5, end: 3410.4, credits: 3370.4 },
         { video: "fUXJBSipW3k", label: "رحلة استكشاف في الغابات مع صغار الكاتوري", start: 0, end: 1740 },
       ],
-      anchor: { date: ANCHOR, episode: 0 },
+      anchor: { date: NEW_WEEK, episode: 2 },
+    },
+    {
+      // all 52 of its episodes, each past Spacetoon's subscribe slate, at the song
+      id: "topogigio",
+      name: "توبو جيجيو",
+      from: "سبيستون",
+      face: { poster: "E01otFA4WQ4", clip: { video: "E01otFA4WQ4", start: 2 } },
+      episodes: [
+        { video: "TZz9AXpbbEI", label: "الحلقة 1", start: 11.25, end: 695 },
+        { video: "A4FoyvkcgnE", label: "الحلقة 2", start: 11.25, end: 691 },
+        { video: "oOHFr-g2HcM", label: "الحلقة 3", start: 11.25, end: 698 },
+        { video: "UAzJ7_R5xIY", label: "الحلقة 4", start: 11.25, end: 692 },
+        { video: "fLW82Nbtdh8", label: "الحلقة 5", start: 11.25, end: 705 },
+        { video: "N9vh4qCJggA", label: "الحلقة 6", start: 11.25, end: 695 },
+        { video: "NQoBm1TZ_AM", label: "الحلقة 7", start: 11.25, end: 688 },
+        { video: "UK72SmYlyPM", label: "الحلقة 8", start: 11.25, end: 688 },
+        { video: "Cttxk7vlWtw", label: "الحلقة 9", start: 11.25, end: 679 },
+        { video: "aXAxkIcA8TE", label: "الحلقة 10", start: 11.25, end: 701 },
+        { video: "mlPz5VmxPBY", label: "الحلقة 11", start: 11.25, end: 683 },
+        { video: "BHqIpYscklk", label: "الحلقة 12", start: 11.25, end: 699 },
+        { video: "maVaTc4XPQQ", label: "الحلقة 13", start: 11.25, end: 704 },
+        { video: "DEj0kZK1LqY", label: "الحلقة 14", start: 11.25, end: 701 },
+        { video: "9WqeHSQOmB4", label: "الحلقة 15", start: 11.25, end: 687 },
+        { video: "4kYKWF1fmZM", label: "الحلقة 16", start: 11.25, end: 692 },
+        { video: "wq44OdnT4WE", label: "الحلقة 17", start: 11.25, end: 702 },
+        { video: "D9StxgBViSQ", label: "الحلقة 18", start: 11.25, end: 671 },
+        { video: "V6jQcP0QcDU", label: "الحلقة 19", start: 11.25, end: 699 },
+        { video: "CiFJfNiHQSg", label: "الحلقة 20", start: 11.25, end: 685 },
+        { video: "lOrTaIEyUC0", label: "الحلقة 21", start: 11.25, end: 707 },
+        { video: "yI2pstVfP28", label: "الحلقة 22", start: 11.25, end: 702 },
+        { video: "up-2hXkZQ-c", label: "الحلقة 23", start: 11.25, end: 702 },
+        { video: "OhQ7_l_T6Rs", label: "الحلقة 24", start: 11.25, end: 697 },
+        { video: "odurMWYurn8", label: "الحلقة 25", start: 11.25, end: 704 },
+        { video: "Me4dZnKJHYo", label: "الحلقة 26", start: 11.25, end: 680 },
+        { video: "SvBxL5DIg30", label: "الحلقة 27", start: 11.25, end: 688 },
+        { video: "Uos14pTye9o", label: "الحلقة 28", start: 11.25, end: 704 },
+        { video: "PLJXd5CEHlE", label: "الحلقة 29", start: 11.25, end: 698 },
+        { video: "0cCWOd_R18s", label: "الحلقة 30", start: 11.25, end: 701 },
+        { video: "2aVHw7ZnxcM", label: "الحلقة 31", start: 11.25, end: 689 },
+        { video: "7cfwdooKFN4", label: "الحلقة 32", start: 11.25, end: 693 },
+        { video: "8UnCWF_fdg0", label: "الحلقة 33", start: 11.25, end: 689 },
+        { video: "MNH75iY52jQ", label: "الحلقة 34", start: 11.25, end: 700 },
+        { video: "dZm7xo2_n9M", label: "الحلقة 35", start: 11.25, end: 693 },
+        { video: "-Is92Pkhquw", label: "الحلقة 36", start: 11.25, end: 693 },
+        { video: "7fBAHNuXBt4", label: "الحلقة 37", start: 11.25, end: 695 },
+        { video: "FTbr9cT8cSk", label: "الحلقة 38", start: 11.25, end: 683 },
+        { video: "9nSmj1biIqs", label: "الحلقة 39", start: 11.25, end: 698 },
+        { video: "4RVrfz-wv_A", label: "الحلقة 40", start: 11.25, end: 693 },
+        { video: "6hZ8QMEmgyg", label: "الحلقة 41", start: 11.25, end: 702 },
+        { video: "tzKE5ranh0s", label: "الحلقة 42", start: 11.25, end: 689 },
+        { video: "AgeHP2EhMNo", label: "الحلقة 43", start: 11.25, end: 678 },
+        { video: "XCP31S72b7A", label: "الحلقة 44", start: 11.25, end: 703 },
+        { video: "EMXLwp45D0Y", label: "الحلقة 45", start: 11.25, end: 696 },
+        { video: "wNJuB9NmbzE", label: "الحلقة 46", start: 11.25, end: 691 },
+        { video: "qcQ1JFIL0LU", label: "الحلقة 47", start: 11.25, end: 698 },
+        { video: "pob_9L9p8GQ", label: "الحلقة 48", start: 11.25, end: 695 },
+        { video: "Ri9hpFFm69k", label: "الحلقة 49", start: 11.25, end: 701 },
+        { video: "Lgnr1Hqwy0E", label: "الحلقة 50", start: 11.25, end: 698 },
+        { video: "e70PMraw89s", label: "الحلقة 51", start: 11.25, end: 678 },
+        { video: "epjhIKp_t6g", label: "الحلقة 52", start: 11.25, end: 689 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
+    },
+    {
+      // Daniel Tiger, two seasons, past Spacetoon's subscribe slate. Its second episode isn't posted; the second season's
+      // 20, 34 and 35 run longer than their quarter of an hour.
+      id: "hani",
+      name: "النمر هاني",
+      from: "سبيستون",
+      face: { poster: "VWDHCfO1nrc", clip: { video: "lOXNx5aTvpE", start: 14 } },
+      episodes: [
+        { video: "lOXNx5aTvpE", label: "الحلقة 1", start: 11.25, end: 759 },
+        { video: "yWU7XTO2SyU", label: "الحلقة 3", start: 11.25, end: 729 },
+        { video: "lUzFZDiK_wg", label: "الحلقة 4", start: 11.25, end: 721 },
+        { video: "7eQoFzn9u7Y", label: "الحلقة 5", start: 11.25, end: 730 },
+        { video: "7iuK8aTWXLs", label: "الحلقة 6", start: 11.25, end: 729 },
+        { video: "l4Mto4Gjn-8", label: "الحلقة 7", start: 11.25, end: 729 },
+        { video: "8z72eB8rHxk", label: "الحلقة 8", start: 11.25, end: 729 },
+        { video: "WbbZy7kuNJM", label: "الحلقة 9", start: 11.25, end: 759 },
+        { video: "SjXywMHPRSk", label: "الحلقة 10", start: 11.25, end: 760 },
+        { video: "eIrXzA6vw44", label: "الحلقة 11", start: 11.25, end: 760 },
+        { video: "4ruNin3ImF4", label: "الحلقة 12", start: 11.25, end: 759 },
+        { video: "lmYrahF0HmY", label: "الحلقة 13", start: 11.25, end: 741 },
+        { video: "yYKPKqYqxYo", label: "الحلقة 14", start: 11.25, end: 759 },
+        { video: "X_hk-wTfigg", label: "الحلقة 15", start: 11.25, end: 759 },
+        { video: "zuz_zb6MvzY", label: "الحلقة 16", start: 11.25, end: 751 },
+        { video: "ijPbJigfYDI", label: "الحلقة 17", start: 11.25, end: 759 },
+        { video: "gt1gO7GccW0", label: "الحلقة 18", start: 11.25, end: 759 },
+        { video: "GuWLQesjoEI", label: "الحلقة 19", start: 11.25, end: 759 },
+        { video: "Ud-NRWdISFQ", label: "الحلقة 20", start: 11.25, end: 759 },
+        { video: "vWsrAx1BzNA", label: "الحلقة 21", start: 11.25, end: 759 },
+        { video: "W5jv43Payq0", label: "الحلقة 22", start: 11.25, end: 759 },
+        { video: "xCV8muRm2DI", label: "الحلقة 23", start: 11.25, end: 760 },
+        { video: "z5mezyCeQBw", label: "الحلقة 24", start: 11.25, end: 759 },
+        { video: "lrvkjMg9fbo", label: "الحلقة 25", start: 11.25, end: 759 },
+        { video: "dkgJov3-N90", label: "الحلقة 26", start: 11.25, end: 747 },
+        { video: "OzXxbBTXhA4", label: "الحلقة 27", start: 11.25, end: 748 },
+        { video: "brubTt_yBok", label: "الحلقة 28", start: 11.25, end: 748 },
+        { video: "q27vCqSn8uY", label: "الحلقة 29", start: 11.25, end: 759 },
+        { video: "iMGUutAFMqU", label: "الحلقة 30", start: 11.25, end: 759 },
+        { video: "iH4rZC_988Y", label: "الحلقة 31", start: 11.25, end: 744 },
+        { video: "ohrITzjbXoE", label: "الحلقة 32", start: 11.25, end: 744 },
+        { video: "KNSQ9M3yGm8", label: "الحلقة 33", start: 11.25, end: 744 },
+        { video: "mH9t4cD6MFc", label: "الحلقة 34", start: 11.25, end: 744 },
+        { video: "lcUdVne8s8c", label: "الحلقة 35", start: 11.25, end: 742 },
+        { video: "NYlxK-xYEC4", label: "الحلقة 36", start: 11.25, end: 729 },
+        { video: "a6xnLiuNXdE", label: "الحلقة 37", start: 11.25, end: 735 },
+        { video: "CCW0xreEdMc", label: "الحلقة 38", start: 11.25, end: 736 },
+        { video: "RgIB2cEBVAs", label: "الحلقة 39", start: 11.25, end: 734 },
+        { video: "_FoKlyW2OfI", label: "الحلقة 40", start: 11.25, end: 736 },
+        { video: "fMr_uRJbbSY", label: "الجزء الثاني، الحلقة 1", start: 11.25, end: 754 },
+        { video: "DPhhJNHM6oA", label: "الجزء الثاني، الحلقة 2", start: 11.25, end: 754 },
+        { video: "PfhxPRF3uj8", label: "الجزء الثاني، الحلقة 3", start: 11.25, end: 754 },
+        { video: "XkUjo25Ex0E", label: "الجزء الثاني، الحلقة 4", start: 11.25, end: 754 },
+        { video: "_Or0r2eeq3M", label: "الجزء الثاني، الحلقة 5", start: 11.25, end: 754 },
+        { video: "V0jY9yOc32Q", label: "الجزء الثاني، الحلقة 6", start: 11.25, end: 754 },
+        { video: "OLTHQrE63jY", label: "الجزء الثاني، الحلقة 7", start: 11.25, end: 754 },
+        { video: "Uc3anhbstXw", label: "الجزء الثاني، الحلقة 8", start: 11.25, end: 754 },
+        { video: "LzTrTG_Ry9A", label: "الجزء الثاني، الحلقة 9", start: 11.25, end: 754 },
+        { video: "l31mvdAQWWA", label: "الجزء الثاني، الحلقة 10", start: 11.25, end: 747 },
+        { video: "S13MV4q0fPE", label: "الجزء الثاني، الحلقة 11", start: 11.25, end: 754 },
+        { video: "TbHoxeub12Y", label: "الجزء الثاني، الحلقة 12", start: 11.25, end: 753 },
+        { video: "0ZPoDCJZg_w", label: "الجزء الثاني، الحلقة 13", start: 11.25, end: 754 },
+        { video: "GBH6k1SIgRk", label: "الجزء الثاني، الحلقة 14", start: 11.25, end: 754 },
+        { video: "ZIAJ_RkazoU", label: "الجزء الثاني، الحلقة 15", start: 11.25, end: 754 },
+        { video: "u1yCxp9_Y6Y", label: "الجزء الثاني، الحلقة 16", start: 11.25, end: 754 },
+        { video: "MMYiFgoCIRU", label: "الجزء الثاني، الحلقة 17", start: 11.25, end: 754 },
+        { video: "dIrMkONSS9A", label: "الجزء الثاني، الحلقة 18", start: 11.25, end: 754 },
+        { video: "jnGSiX2bmgU", label: "الجزء الثاني، الحلقة 19", start: 11.25, end: 786 },
+        { video: "1cCVHyoyRDc", label: "الجزء الثاني، الحلقة 21", start: 11.25, end: 747 },
+        { video: "Xog-jSMrYVE", label: "الجزء الثاني، الحلقة 22", start: 11.25, end: 748 },
+        { video: "fovLdlEzOQc", label: "الجزء الثاني، الحلقة 23", start: 11.25, end: 751 },
+        { video: "GOCVmct6qpQ", label: "الجزء الثاني، الحلقة 24", start: 11.25, end: 751 },
+        { video: "vYdAR6UcxOs", label: "الجزء الثاني، الحلقة 25", start: 11.25, end: 751 },
+        { video: "T3rQYUj_bLg", label: "الجزء الثاني، الحلقة 26", start: 11.25, end: 751 },
+        { video: "yc-hqUVKORE", label: "الجزء الثاني، الحلقة 27", start: 11.25, end: 751 },
+        { video: "UljJYe_frsY", label: "الجزء الثاني، الحلقة 28", start: 11.25, end: 751 },
+        { video: "yk2tTbffsTQ", label: "الجزء الثاني، الحلقة 29", start: 11.25, end: 751 },
+        { video: "w2oWMsAmloI", label: "الجزء الثاني، الحلقة 30", start: 11.25, end: 751 },
+        { video: "7xncrlL7kBE", label: "الجزء الثاني، الحلقة 31", start: 11.25, end: 751 },
+        { video: "S23ESNbLTtM", label: "الجزء الثاني، الحلقة 32", start: 11.25, end: 751 },
+        { video: "PCNy3nJfi7w", label: "الجزء الثاني، الحلقة 33", start: 11.25, end: 751 },
+        { video: "cYxFG2idjj0", label: "الجزء الثاني، الحلقة 36", start: 11.25, end: 751 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
+    },
+    {
+      // the first season (its 30th isn't posted), then the second as far as Spacetoon has it. Tops do the fighting.
+      id: "beyblade",
+      name: "بي بليد إكس",
+      from: "سبيستون",
+      face: { poster: "bId3dM4vEYk", clip: { video: "bId3dM4vEYk", start: 11.5 } },
+      episodes: [
+        { video: "41_L3_I48Eo", label: "الحلقة 1", start: 0, end: 1550 },
+        { video: "mLruvpW12cA", label: "الحلقة 2", start: 0, end: 1550 },
+        { video: "smaQnD3rcCQ", label: "الحلقة 3", start: 0, end: 1550 },
+        { video: "9SrtKACNM5E", label: "الحلقة 4", start: 0, end: 1550 },
+        { video: "1eE4Azkeg10", label: "الحلقة 5", start: 0, end: 1548 },
+        { video: "kXJxZuyj2Ng", label: "الحلقة 6", start: 0, end: 1546 },
+        { video: "1XrfXwRtr4A", label: "الحلقة 7", start: 0, end: 1547 },
+        { video: "n22b9SlZA3E", label: "الحلقة 8", start: 0, end: 1550 },
+        { video: "qVaEwhrcSes", label: "الحلقة 9", start: 0, end: 1551 },
+        { video: "PfXAZG8qzgk", label: "الحلقة 10", start: 0, end: 1551 },
+        { video: "VtnQHP70kXw", label: "الحلقة 11", start: 0, end: 1550 },
+        { video: "oTzhDzDC74k", label: "الحلقة 12", start: 0, end: 1550 },
+        { video: "aAvj_OpWwHw", label: "الحلقة 13", start: 0, end: 1551 },
+        { video: "jt77sUn8C_Q", label: "الحلقة 14", start: 0, end: 1550 },
+        { video: "TGVVWmCc7Ds", label: "الحلقة 15", start: 0, end: 1550 },
+        { video: "YPSdnMrWdLI", label: "الحلقة 16", start: 0, end: 1548 },
+        { video: "3WESCTyaJiE", label: "الحلقة 17", start: 0, end: 1543 },
+        { video: "Aubqcw_oq-Y", label: "الحلقة 18", start: 0, end: 1551 },
+        { video: "Q14qGjnJ7tw", label: "الحلقة 19", start: 0, end: 1551 },
+        { video: "9vPYhUFysWU", label: "الحلقة 20", start: 0, end: 1556 },
+        { video: "8u6agC9hp-k", label: "الحلقة 21", start: 0, end: 1549 },
+        { video: "Q-ESPYzNrlQ", label: "الحلقة 22", start: 0, end: 1549 },
+        { video: "t6t3NRMRC9k", label: "الحلقة 23", start: 0, end: 1550 },
+        { video: "-CJ-a9R3On8", label: "الحلقة 24", start: 0, end: 1551 },
+        { video: "TZKpJ9kkLwc", label: "الحلقة 25", start: 0, end: 1537 },
+        { video: "_ZFVG77NWys", label: "الحلقة 26", start: 0, end: 1517 },
+        { video: "ZU22DH6jEWY", label: "الحلقة 27", start: 0, end: 1542 },
+        { video: "qkQfQLut7W4", label: "الحلقة 28", start: 0, end: 1539 },
+        { video: "YtAWzyhMJAI", label: "الحلقة 29", start: 0, end: 1533 },
+        { video: "GiKSrkFEheU", label: "الحلقة 31", start: 0, end: 1528 },
+        { video: "sKIdeb9WhV0", label: "الحلقة 32", start: 0, end: 1543 },
+        { video: "UYDxcdxlZII", label: "الحلقة 33", start: 0, end: 1539 },
+        { video: "nGtvleJci2M", label: "الحلقة 34", start: 0, end: 1539 },
+        { video: "qTACm7m_U_4", label: "الحلقة 35", start: 0, end: 1543 },
+        { video: "T975Lsm21BU", label: "الحلقة 36", start: 0, end: 1543 },
+        { video: "teZQ4YY08Zs", label: "الحلقة 37", start: 0, end: 1536 },
+        { video: "NImrYynB0ns", label: "الحلقة 38", start: 0, end: 1535 },
+        { video: "r27_TckF9fg", label: "الحلقة 39", start: 0, end: 1538 },
+        { video: "yv5ZhA37maU", label: "الحلقة 40", start: 0, end: 1544 },
+        { video: "sLAd7Hg0e7g", label: "الحلقة 41", start: 0, end: 1543 },
+        { video: "q7Rbk5Ae0oA", label: "الحلقة 42", start: 0, end: 1545 },
+        { video: "wQ6h-6dkgq8", label: "الحلقة 43", start: 0, end: 1538 },
+        { video: "SZAajNFEecw", label: "الحلقة 44", start: 0, end: 1518 },
+        { video: "tZ49EYH94w8", label: "الحلقة 45", start: 0, end: 1540 },
+        { video: "HWb3ALfEcd4", label: "الحلقة 46", start: 0, end: 1542 },
+        { video: "6IHjCaDtC54", label: "الحلقة 47", start: 0, end: 1530 },
+        { video: "IogXnqyUMAE", label: "الحلقة 48", start: 0, end: 1535 },
+        { video: "FomP9NEv83M", label: "الحلقة 49", start: 0, end: 1536 },
+        { video: "Almv7mv67vU", label: "الحلقة 50", start: 0, end: 1536 },
+        { video: "Uv633fQAn-c", label: "الحلقة 51", start: 0, end: 1508 },
+        { video: "0yu3Hq2ME3s", label: "الجزء الثاني، الحلقة 1", start: 0, end: 1567 },
+        { video: "y1QdNERnSy4", label: "الجزء الثاني، الحلقة 2", start: 0, end: 1567 },
+        { video: "aAVoxldGhY0", label: "الجزء الثاني، الحلقة 3", start: 0, end: 1566 },
+        { video: "J87fznOLpsg", label: "الجزء الثاني، الحلقة 4", start: 0, end: 1574 },
+        { video: "I_A5xGInPj8", label: "الجزء الثاني، الحلقة 5", start: 0, end: 1585 },
+        { video: "TcGGgoRt_Zw", label: "الجزء الثاني، الحلقة 6", start: 0, end: 1588 },
+        { video: "SpRRUvfWG38", label: "الجزء الثاني، الحلقة 7", start: 0, end: 1588 },
+        { video: "APNQ8E0zeSI", label: "الجزء الثاني، الحلقة 8", start: 0, end: 1586 },
+        { video: "60yOtWsGR8Q", label: "الجزء الثاني، الحلقة 9", start: 0, end: 1585 },
+        { video: "UA5vRfqQ3Zs", label: "الجزء الثاني، الحلقة 10", start: 0, end: 1588 },
+        { video: "pivIsXOI8w4", label: "الجزء الثاني، الحلقة 11", start: 0, end: 1588 },
+        { video: "2TeupzHFTZk", label: "الجزء الثاني، الحلقة 12", start: 0, end: 1588 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
     },
     {
       id: "smurfs",
@@ -1801,6 +2131,38 @@ export const SCHEDULE: Schedule = {
       anchor: { date: ANCHOR, episode: 0 },
     },
     {
+      // two full episodes and five collections, from Cartoonito's own channel
+      id: "scooby",
+      name: "تمالك نفسك سكوبي دو",
+      short: "سكوبي دو",
+      from: "كارتونيتو",
+      face: { poster: "dW8B370bHts", clip: { video: "dW8B370bHts", start: 0 } },
+      episodes: [
+        { video: "q-wZZUpPSGY", label: "ممنوع الإزعاج", start: 0, end: 1262 },
+        { video: "dW8B370bHts", label: "مبادئ الغموض", start: 0, end: 1260 },
+        { video: "fNvUH-HFO3w", label: "شاغي يهرب دائمًا", start: 0, end: 1150 },
+        { video: "zLvU7uhUP1g", label: "دافني تستطيع", start: 0, end: 1063 },
+        { video: "oN8D_Tc5FrQ", label: "فريد يبالغ في رد فعله", start: 0, end: 1164 },
+        { video: "UATQ8Jf3oP4", label: "فيلما محقة دائمًا", start: 0, end: 1147 },
+        { video: "YHhdYJitDO0", label: "يبحث سكوبي دائمًا عن الطعام", start: 0, end: 1122 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
+    },
+    {
+      // without words; from Cartoonito's channel, which allows embedding (the show's own doesn't)
+      id: "grizzy",
+      name: "غريزي والليمينغز",
+      short: "غريزي",
+      from: "كارتونيتو",
+      face: { poster: "PYnfRjqmE-Q", clip: { video: "CTuDCFkbtmk", start: 10 } },
+      episodes: [
+        { video: "CTuDCFkbtmk", label: "خمسون دقيقة من المرح والفوضى", start: 0, end: 2878 },
+        { video: "PYnfRjqmE-Q", label: "فوضى داخل المقصورة", start: 0, end: 2883 },
+        { video: "YvgnvgPhmxs", label: "مجموعة خاصة", start: 0, end: 2768 },
+      ],
+      anchor: { date: NEW_WEEK, episode: 0 },
+    },
+    {
       // Fun facts (see the schedule's facts): the cartoon pieces of «مدينة المعلومات» (2004, the Gulf states' joint
       // programme production, aired on Spacetoon) that teach a thing, from Spacetoon's own channel. 2.5 min at most.
       id: "factsst",
@@ -1896,18 +2258,43 @@ export const SCHEDULE: Schedule = {
 
   week: [
     ...on(EVERY_DAY, [...MORNING, ...MIDDAY, ...EVENING]),
-    // the classics have two episodes each, so each airs twice a week
-    ...on([1, 5], [["17:15", "sally"]]),
-    ...on([2, 6], [["17:15", "remi"]]),
-    ...on([3, 4, 7], [["17:15", "life"]]),
+    ...on(WEEKDAYS, SCHOOL_DAY),
+    ...on(WEEKEND, DAY_OFF),
+    // slots that take turns, so two days running aren't the same
+    ...on(
+      [1, 3, 5],
+      [
+        ["09:30", "hani"],
+        ["09:45", "topogigio"],
+        ["17:00", "webarebears"],
+      ],
+    ),
+    ...on([2, 4], [["09:30", "katouri"]]),
+    ...on([2, 4, 6, 7], [["17:00", "topogigio"]]),
+    ...on([1, 3, 5, 7], [["13:00", "phineas"]]),
+    ...on([2, 4, 6], [["13:00", "scooby"]]),
+    ...on([1, 2, 3, 4], [["15:30", "beyblade"]]),
+    ...on([5, 6, 7], [["15:30", "ppg"]]),
+    // a classic for each day of the week: Spacetoon posts two episodes of each, so each comes back after a fortnight
+    ...on([1], [["17:15", "sally"]]),
+    ...on([2], [["17:15", "remi"]]),
+    ...on([3], [["17:15", "romeo"]]),
+    ...on([4], [["17:15", "anawaakhi"]]),
+    ...on([5], [["17:15", "greengables"]]),
+    ...on([6], [["17:15", "tico"]]),
+    ...on([7], [["17:15", "jana"]]),
   ],
 
   promos: [
-    { show: "sally", kick: "مسلسل الأسبوع", days: "كل اثنين وجمعة", at: "الساعة 17:15", star: true },
+    { show: "sally", kick: "مسلسل الأسبوع", days: "كل اثنين", at: "الساعة 17:15", star: true },
     { show: "ben10", kick: "ساعة كاملة مع", days: "كل يوم", at: "الساعة 18:00" },
+    { show: "pawpatrol", kick: "ساعة كاملة مع", days: "كل سبت وأحد", at: "الساعة 09:30" },
     { show: "pink", kick: "موعدكم مع", days: "كل مساء", at: "الساعة 20:00" },
+    { show: "romeo", kick: "موعدكم مع", days: "كل أربعاء", at: "الساعة 17:15" },
     { show: "spongebob", kick: "ساعة كاملة مع", days: "كل يوم", at: "الساعة 19:00" },
+    { show: "scooby", kick: "موعدكم مع", days: "كل ثلاثاء وخميس", at: "الساعة 13:00" },
     { show: "mrbean", kick: "موعدكم مع", days: "كل مساء", at: "الساعة 20:30" },
+    { show: "tico", kick: "موعدكم مع", days: "كل سبت", at: "الساعة 17:15" },
   ],
 
   hours: [{ days: EVERY_DAY, from: "08:00", to: "23:00" }],
