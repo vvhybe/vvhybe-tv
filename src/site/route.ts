@@ -1,12 +1,12 @@
-// Where the visitor is: the door, or one of the two channels. The address says it, so a channel can be opened, shared
-// and left with the remote's own Back.
+// Where the visitor is: the door, one of the two channels, or the page of the documentary channel's moments. The address
+// says it, so a channel can be opened, shared and left with the remote's own Back.
 export type ChannelName = "kids" | "documentary";
-export type Route = "door" | ChannelName;
+export type Route = "door" | ChannelName | "moments";
 
-const PATH: Record<Route, string> = { door: "/", kids: "/kids/", documentary: "/documentary/" };
+const PATH: Record<Route, string> = { door: "/", kids: "/kids/", documentary: "/documentary/", moments: "/moments/" };
 
 export const routeOf = (path: string): Route =>
-  (/^\/(kids|documentary)\/?$/.exec(path)?.[1] as ChannelName | undefined) ?? "door";
+  (/^\/(kids|documentary|moments)\/?$/.exec(path)?.[1] as Route | undefined) ?? "door";
 
 type Page = Pick<Window, "history" | "location">;
 

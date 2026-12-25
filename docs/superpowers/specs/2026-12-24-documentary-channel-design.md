@@ -92,6 +92,13 @@ A browser of before 2021 (Chromium under 76; the family's set is of 2018) is dra
 hold it up. Drawn flat, a thing that moves is painted once and then only moved: no filter over the pictures, no blur, the
 next stills ready before their cut, the film left where it is. A test counts what is painted in every kind of moment.
 
+**The moments, on request** (`src/documentary/moments`, at `/moments/`). A break comes once an hour or so, and whoever
+makes the channel wants to see one now. The page offers six kinds of moments (a whole break, the opening, a hard trailer,
+a quiet one, what is next, a film's beginning) and every trailer by its film's name. It holds no copy of any of them: it
+looks through the running order still to come for where each is aired, and runs the channel itself on a clock that stands
+there, under a cover for the eight seconds its films take to load. So what it shows is what is aired. Left and entered
+many times in a row, the channel gives back its sound and its drawing contexts each time.
+
 **What can't play here.** A film refused by YouTube on this television gives its time to another of its subject. The
 weekly check (`pnpm schedule`) asks YouTube after every film, and fails when one is gone or closed to other sites.
 

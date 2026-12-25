@@ -12,6 +12,7 @@ describe("the address", () => {
     ["/kids", "kids"],
     ["/kids/", "kids"],
     ["/documentary/", "documentary"],
+    ["/moments", "moments"],
     ["/documentaryfilms", "door"],
     ["/anything/else", "door"],
   ])("%s is the %s", (path, route) => expect(routeOf(path)).toBe(route));

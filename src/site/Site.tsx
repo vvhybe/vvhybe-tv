@@ -13,12 +13,16 @@ const CHANNEL = {
   kids: lazy(() => load.kids().then((m) => ({ default: m.Channel }))),
   documentary: lazy(() => load.documentary().then((m) => ({ default: m.Documentary }))),
 };
+const Moments = lazy(() => import("../documentary/moments/Moments").then((m) => ({ default: m.Moments })));
 /** Loads a channel's code ahead; what fails here is asked for again when it opens. */
 const ahead = (channel: ChannelName) => void load[channel]().catch(() => {});
 
+/** Whose page it is: the moments are the documentary channel's. */
+const channelOf = (route: Exclude<Route, "door">): ChannelName => (route === "moments" ? "documentary" : route);
+
 export function Site({ flat }: { flat: boolean }) {
   const [route, setRoute] = useState<Route>(() => routeOf(location.pathname));
-  const [last, setLast] = useState<ChannelName>(route === "door" ? "kids" : route);
+  const [last, setLast] = useState<ChannelName>(route === "door" ? "kids" : channelOf(route));
   const [throughDoor, setThroughDoor] = useState(false);
 
   useEffect(() => {
@@ -27,7 +31,7 @@ export function Site({ flat }: { flat: boolean }) {
     return () => removeEventListener("popstate", read);
   }, []);
   useEffect(() => {
-    document.title = route === "door" ? DOOR.title : `vvhybe · ${CHANNEL_NAME[route]}`;
+    document.title = route === "door" ? DOOR.title : `vvhybe · ${CHANNEL_NAME[channelOf(route)]}`;
   }, [route]);
 
   const open = useCallback((channel: ChannelName) => {
@@ -42,6 +46,12 @@ export function Site({ flat }: { flat: boolean }) {
   }, []);
 
   if (route === "door") return <Door first={last} onLook={ahead} onOpen={open} />;
+  if (route === "moments")
+    return (
+      <Suspense>
+        <Moments flat={flat} onBack={back} />
+      </Suspense>
+    );
   const Channel = CHANNEL[route];
   return (
     <Suspense>

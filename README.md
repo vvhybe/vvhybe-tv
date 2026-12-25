@@ -47,7 +47,8 @@ pnpm dev
 
 The door answers at [localhost:5173](http://localhost:5173), the channels at `/kids/` and `/documentary/`, and the about
 page (privacy and credits) at [`/about/`](http://localhost:5173/about/). Hours are in Morocco's time; the children's
-channel sleeps outside them, the documentaries don't.
+channel sleeps outside them, the documentaries don't. `/moments/` plays the documentary channel's opening, its trailers,
+what is next, a film's beginning and a whole break on request, without waiting for a film to end.
 
 ```sh
 pnpm check       # lint, types, formatting

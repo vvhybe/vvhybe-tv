@@ -3,7 +3,7 @@
 // chosen at the door. What it draws over its films, and how many films it runs at once in a break, follow what this
 // television carries.
 import { useEffect, useRef, useState } from "react";
-import { createClock, fetchTime, keepInSync } from "../clock/clock";
+import { createClock, fetchTime, keepInSync, type Clock } from "../clock/clock";
 import { EpisodePlayer } from "../player/episode";
 import { Picture } from "../player/Picture";
 import { loadYouTube, youTubeMaker } from "../player/youtube";
@@ -30,7 +30,14 @@ import { createScreen } from "./screen";
 import { createSound } from "./sound/engine";
 import { Words, type WordsView } from "./words/Words";
 
-type Props = { flat: boolean; awake: boolean; onBack: () => void };
+type Props = {
+  flat: boolean;
+  /** a key has been pressed already: its sound may come on */
+  awake: boolean;
+  onBack: () => void;
+  /** another time than the server's */
+  clock?: Clock;
+};
 type Views = {
   reel: ReelView;
   drawn: Canvases;
@@ -53,7 +60,7 @@ const loadFont = () =>
     [300, 400, 500, 800].map((w) => document.fonts.load(`${w} 80px "Alexandria Variable"`, "فيلم 22:00")),
   ).catch(() => {});
 
-function Rig({ flat: forcedFlat, awake, onBack }: Props) {
+function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
   const scale = useStageScale();
   const scaleNow = useRef(scale);
   useEffect(() => {
@@ -62,6 +69,12 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
   const [first] = useState<Tier>(() => (forcedFlat ? "flat" : firstTier()));
   const [flat, setFlat] = useState(first === "flat");
   const woken = useRef(awake); // a key has turned the sound on; it stays on if all of it is made again, flat
+  const wake = useRef(() => {});
+  useEffect(() => {
+    if (!awake) return;
+    woken.current = true;
+    wake.current();
+  }, [awake]);
   const leaving = useRef(onBack);
   useEffect(() => {
     leaving.current = onBack;
@@ -106,7 +119,7 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
       await Promise.resolve();
       if (gone) return;
       const { clock: asked, quality } = probe();
-      const clock = asked ?? createClock(fetchTime, () => performance.now());
+      const clock = given ?? asked ?? createClock(fetchTime, () => performance.now());
       const [made, , YT] = await Promise.all([
         flat ? createFlat(views.flat) : createDrawn(views.drawn, () => goFlat(false), quality),
         clock.sync(),
@@ -150,10 +163,11 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
         woken.current = true;
         soundHint.current?.setAttribute("data-gone", ""); // the sound is on
       };
-      if (woken.current) {
+      wake.current = () => {
         director.key(ANY_KEY);
         heard();
-      }
+      };
+      if (woken.current) wake.current();
       const onKey = (e: KeyboardEvent) => {
         if (isBack(e)) e.preventDefault(); // the channel goes back itself, once
         director.key(e);
@@ -193,7 +207,7 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
       views.words.set(null);
       delete document.body.dataset.ready;
     };
-  }, [first, flat, views]);
+  }, [first, flat, views, given]);
 
   return (
     <>

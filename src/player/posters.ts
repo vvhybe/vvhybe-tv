@@ -17,6 +17,9 @@ export function showPoster(img: HTMLImageElement, id: string) {
  *  0 is the video's own picture, for the few that have none either. */
 export type Frame = 0 | 1 | 2 | 3;
 
+/** The same frame, small: 320×180, which YouTube has of every video. */
+export const smallFrameUrl = (id: string, n: Frame) => `https://i.ytimg.com/vi/${id}/mq${n || "default"}.jpg`;
+
 /** Shows a video's frame, large where YouTube has it so, else 480×360. */
 export function showFrame(img: HTMLImageElement, id: string, n: Frame) {
   const url = (size: "maxres" | "hq") => `https://i.ytimg.com/vi/${id}/${size}${n || "default"}.jpg`;
