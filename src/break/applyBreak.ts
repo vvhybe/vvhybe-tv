@@ -32,6 +32,7 @@ import {
   type CardKey,
 } from "./timeline";
 import type { BreakMode } from "../tv/small";
+import { written } from "../tv/written";
 
 export type Card = { show: Show; at: string; when: When; promo?: Promo };
 export type BreakDeps = {
@@ -137,7 +138,7 @@ export function applyBreak(view: BreakView, t: number, deps: BreakDeps, mode: Br
   for (const k of CARD_KEYS) {
     shownIf(view.say[k], t >= SAY[k][0] && t < SAY[k][1]);
     const hand = view.say[k].querySelector<HTMLElement>("[data-hand]")!;
-    hand.style.clipPath = `inset(0 0 0 ${((1 - ease.inOut(span(t, ...WRITE[k]))) * 100).toFixed(2)}%)`;
+    hand.style.clipPath = written(ease.inOut(span(t, ...WRITE[k])));
   }
   shownIf(view.again, t >= BK.again[0] && t < BK.again[1]);
   // his star, drawn beside the week's pick, above its frame, never on the picture
