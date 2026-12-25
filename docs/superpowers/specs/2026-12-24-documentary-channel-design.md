@@ -88,6 +88,9 @@ its middle, once there is sound; a film whose break has just told of it is not n
 **Weak televisions.** Three levels, as on the children's channel, measured while it plays: everything; everything at
 fewer pixels and with fewer films at once; or the same cuts drawn flat, from one photograph of the eye and the films'
 stills, with no player but the film's own.
+A browser of before 2021 (Chromium under 76; the family's set is of 2018) is drawn flat from the first: trying more would
+hold it up. Drawn flat, a thing that moves is painted once and then only moved: no filter over the pictures, no blur, the
+next stills ready before their cut, the film left where it is. A test counts what is painted in every kind of moment.
 
 **What can't play here.** A film refused by YouTube on this television gives its time to another of its subject. The
 weekly check (`pnpm schedule`) asks YouTube after every film, and fails when one is gone or closed to other sites.
