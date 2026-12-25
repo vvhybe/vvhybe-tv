@@ -103,7 +103,6 @@ export function createSolid(canvas: HTMLCanvasElement): SolidStage {
   type Solid = THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
   const solids: { title: Solid | null; mark: Solid | null } = { title: null, mark: null };
   let named = "";
-  let held: Solid | null = null;
 
   const lamp = document.createElement("canvas");
   lamp.width = LAMP_W;
@@ -122,7 +121,6 @@ export function createSolid(canvas: HTMLCanvasElement): SolidStage {
       }
       const font = `${n.weight} 200px "Alexandria Variable", Alexandria, "Baloo Bhaijaan 2 Variable", sans-serif`;
       solids.title = new THREE.Mesh(letters(n.text, font), metal(n.face, n.rough, n.dents));
-      held = null;
     },
     async loadMark() {
       if (solids.mark) return;
@@ -138,11 +136,7 @@ export function createSolid(canvas: HTMLCanvasElement): SolidStage {
       const solid = look && solids[look.of];
       const seen = look ? (look.seen ?? 1) * Math.min(1, look.lit * 4) : 0;
       if (!look || !solid || seen <= 0.002) return false;
-      if (held !== solid) {
-        if (held) hold.remove(held);
-        hold.add(solid);
-        held = solid;
-      }
+      if (hold.children[0] !== solid) hold.clear().add(solid); // it stands alone, whatever stood there before
       camera.position.set(0, 0, look.far);
       hold.position.y = look.rise;
       hold.rotation.set(-look.pitch, look.yaw, 0);
