@@ -9,5 +9,8 @@ public/mark.bin
 # the mockup is the reference, kept as it was found
 mockup/
 
+# a score is read a cue to a line
+onair/score.json
+
 # prose keeps its own line breaks and tables
 *.md

@@ -6,7 +6,6 @@ public/music/*.mp3
 !public/music/quiet.mp3
 !public/music/between.mp3
 !public/music/hard.mp3
-!public/music/opening.mp3
 
 # the plan's working notes
 .superpowers/
@@ -20,3 +19,6 @@ playwright-report/
 
 # built from src/mark/mark.ts by scripts/build-mark.ts, before dev and build
 public/mark.bin
+
+# what the channel's own films are drawn and mixed from: other people's recordings and footage (onair/README.md)
+onair/material
