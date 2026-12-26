@@ -18,8 +18,8 @@ type Base = {
    *  Never whoever is interviewed under words about a criminal: they would be taken for him. */
   stills?: readonly Frame[];
 };
-export type HardTrailer = Base & Pick<HardCut, "tint" | "grade" | "held" | "match"> & { tone: "hard" };
-export type QuietTrailer = Base & Pick<QuietCut, "tint" | "first" | "kin"> & { tone: "quiet" };
+export type HardTrailer = Base & Pick<HardCut, "grade" | "held" | "match"> & { tone: "hard" };
+export type QuietTrailer = Base & Pick<QuietCut, "first" | "kin"> & { tone: "quiet" };
 export type Trailer = HardTrailer | QuietTrailer;
 
 const GOLD: Pick<Name, "face" | "rough" | "dents"> = { face: [1, 0.66, 0.25], rough: 0.27, dents: 3 };
@@ -28,29 +28,14 @@ const RUST: Pick<Name, "face" | "rough" | "dents"> = { face: [0.86, 0.42, 0.24],
 const HONEY: Pick<Name, "face" | "rough"> = { face: [1, 0.78, 0.45], rough: 0.22 };
 const ICE: Pick<Name, "face" | "rough"> = { face: [0.78, 0.88, 1], rough: 0.2 };
 
-/** Sand, and it is an eye. */
-const SAND = {
-  deep: [0.03, 0.01, 0.002],
-  mid: [0.42, 0.17, 0.03],
-  tip: [1, 0.72, 0.36],
-  ring: [0.95, 0.34, 0.03],
-} as const;
-/** Honey, with a little olive round the pupil. */
-const WARM = {
-  deep: [0.03, 0.013, 0.003],
-  mid: [0.36, 0.19, 0.045],
-  tip: [1, 0.84, 0.52],
-  ring: [0.3, 0.34, 0.12],
-} as const;
-
 const ANCIENT = {
-  grade: "contrast(1.18) saturate(.82) sepia(.12) brightness(.92)",
-  held: "contrast(1.25) saturate(.8) sepia(.2) brightness(.36)",
-};
+  grade: { veil: [0.16, 0.1, 0.04], by: 0.16 },
+  held: { veil: [0.05, 0.028, 0.01], by: 0.66 },
+} as const;
 const COLD = {
-  grade: "contrast(1.2) saturate(.72) brightness(.9)",
-  held: "contrast(1.25) saturate(.6) brightness(.34)",
-};
+  grade: { veil: [0.03, 0.07, 0.11], by: 0.17 },
+  held: { veil: [0.01, 0.022, 0.035], by: 0.68 },
+} as const;
 
 export const TRAILERS: readonly Trailer[] = [
   {
@@ -60,7 +45,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["خطوةٌ صغيرة…", "…نحو بحرٍ لا ينتهي"],
     name: { text: "كوكب عدائي", weight: 500, ...HONEY },
     under: "المحيطات: عواصف التغيير",
-    tint: WARM,
     first: { x: 0.415, y: 0.43, k: 1.7 },
     kin: "lion",
   },
@@ -71,7 +55,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["فوق الغيوم…", "…بيتٌ على حافة السماء"],
     name: { text: "النسر الذهبي", weight: 500, ...HONEY },
     under: "وهج الشمس الأول",
-    tint: WARM,
     first: { x: 0.39, y: 0.36, k: 1.7 },
     kin: "hawk",
   },
@@ -82,7 +65,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["في آخر الشمال…", "…جزيرةٌ من ثلجٍ وضوء"],
     name: { text: "جزيرة بافن", weight: 500, ...ICE },
     under: "أسرار البقاء في أقصى شمال العالم",
-    tint: WARM,
     first: { x: 0.65, y: 0.33, k: 1.7 },
     kin: "wolf",
   },
@@ -94,7 +76,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "توت عنخ آمون", weight: 800, ...GOLD },
     under: "الفرعون الأخير",
     stills: [0, 1, 2],
-    tint: SAND,
     ...ANCIENT,
     match: { x: 0.5, y: 0.42, k: 1.5 },
   },
@@ -105,7 +86,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["بحرٌ متجمّد، وليلٌ لا ينتهي", "ثم تحرّكت البوارج", "سفنٌ من فولاذ", "ورجالٌ لم يعودوا"],
     name: { text: "صراع البوارج", weight: 800, ...STEEL },
     under: "أسطول الحلفاء في مواجهة هتلر",
-    tint: SAND,
     ...COLD,
     match: { x: 0.5, y: 0.5, k: 1.15 },
   },
@@ -116,7 +96,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["ليلةٌ هادئة، في مدينةٍ نائمة", "ثم اشتعل كلُّ شيء", "عدوٌّ لا يُرى", "ولا يُسمَع"],
     name: { text: "تشيرنوبل", weight: 800, ...RUST },
     under: "كيف وقعت الكارثة؟",
-    tint: SAND,
     ...COLD,
     match: { x: 0.45, y: 0.62, k: 1.6 },
   },
@@ -127,7 +106,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["قالوا: إنها لا تغرق", "ثم جاء الليل", "قرنٌ من الأسئلة", "وعشرون عامًا من البحث"],
     name: { text: "تيتانيك", weight: 800, ...STEEL },
     under: "عشرون عامًا مع جيمس كاميرون",
-    tint: SAND,
     ...COLD,
     match: { x: 0.5, y: 0.5, k: 1.4 },
   },
@@ -139,7 +117,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "دينارو", weight: 800, ...STEEL },
     under: "آخر زعماء المافيا",
     stills: [0],
-    tint: SAND,
     ...COLD,
     match: { x: 0.44, y: 0.36, k: 1.7 },
   },
@@ -151,7 +128,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "تلسكوب هابل", weight: 500, ...ICE },
     under: "ماذا رأى في أعماق الكون؟",
     stills: [0],
-    tint: WARM,
     first: { x: 0.5, y: 0.5, k: 1.7 },
     kin: "owl",
   },
@@ -163,7 +139,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "القرصنة السيبرانية", weight: 800, ...STEEL },
     under: "الذات المسروقة",
     stills: [0],
-    tint: SAND,
     ...COLD,
     match: { x: 0.47, y: 0.39, k: 1.6 },
   },
@@ -175,7 +150,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "الأسد المنبوذ", weight: 500, ...HONEY },
     under: "صيادو أفريقيا",
     stills: [2, 1],
-    tint: WARM,
     first: { x: 0.38, y: 0.32, k: 1.7 },
     kin: "lion",
   },
@@ -187,7 +161,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "مذكرات نمر", weight: 500, ...HONEY },
     under: "في العاشرة من عمره",
     stills: [0],
-    tint: WARM,
     first: { x: 0.44, y: 0.31, k: 1.7 },
     kin: "leopard",
   },
@@ -199,7 +172,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "ملاحقة الشفق", weight: 500, ...HONEY },
     under: "الشمس، النجم الأعظم",
     stills: [0],
-    tint: WARM,
     first: { x: 0.5, y: 0.5, k: 1.2 },
     kin: "owl",
   },
@@ -211,7 +183,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "الهقار", weight: 500, ...HONEY },
     under: "أرض العجائب البركانية",
     stills: [0, 1],
-    tint: WARM,
     first: { x: 0.5, y: 0.4, k: 1.9 },
     kin: "cheetah",
   },
@@ -223,7 +194,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "طروادة", weight: 800, ...GOLD },
     under: "المدينة التي أشعلت الحرب",
     stills: [0],
-    tint: SAND,
     ...ANCIENT,
     match: { x: 0.53, y: 0.36, k: 1.6 },
   },
@@ -235,7 +205,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "روما القديمة", weight: 800, ...GOLD },
     under: "كما لم ترها من قبل",
     stills: [0],
-    tint: SAND,
     ...ANCIENT,
     match: { x: 0.61, y: 0.31, k: 1.7 },
   },
@@ -247,7 +216,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "الجحيم", weight: 800, ...STEEL },
     under: "الحرب العالمية الأولى",
     stills: [0, 2, 3],
-    tint: SAND,
     ...COLD,
     match: { x: 0.5, y: 0.4, k: 1.5 },
   },
@@ -259,7 +227,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "الديناصورات", weight: 800, ...RUST },
     under: "لغز الاختفاء",
     stills: [0],
-    tint: SAND,
     ...ANCIENT,
     match: { x: 0.39, y: 0.31, k: 1.7 },
   },
@@ -271,7 +238,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "أسرار البرق", weight: 800, ...ICE },
     under: "ماذا يحدث فوق العاصفة؟",
     stills: [0],
-    tint: SAND,
     ...COLD,
     match: { x: 0.72, y: 0.48, k: 1.85 },
   },
@@ -283,7 +249,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "أزمة الصواريخ", weight: 800, ...RUST },
     under: "كواليس التاريخ",
     stills: [0],
-    tint: SAND,
     ...COLD,
     match: { x: 0.625, y: 0.46, k: 1.4 },
   },
@@ -295,7 +260,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "مدرسة الفيلة", weight: 500, ...HONEY },
     under: "يتامى الفيلة في شمالي كينيا",
     stills: [0],
-    tint: WARM,
     first: { x: 0.62, y: 0.72, k: 1.9 },
     kin: "lion",
   },
@@ -307,7 +271,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "العالم المفقود", weight: 500, ...HONEY },
     under: "فوق جبال فنزويلا",
     stills: [0],
-    tint: WARM,
     first: { x: 0.6, y: 0.42, k: 1.7 },
     kin: "hawk",
   },
@@ -319,7 +282,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "رحّالة المحيطات", weight: 500, ...ICE },
     under: "كوكب القروش",
     stills: [1, 0],
-    tint: WARM,
     first: { x: 0.5, y: 0.5, k: 1.4 },
     kin: "wolf",
   },
@@ -331,7 +293,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "رحلة إلى القمر", weight: 500, ...ICE },
     under: "ما وراء كوكبنا",
     stills: [0],
-    tint: WARM,
     first: { x: 0.47, y: 0.5, k: 1.5 },
     kin: "owl",
   },
@@ -343,7 +304,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "منطاد الحرية", weight: 800, ...STEEL },
     under: "الجزء الأول: الخطة السرية",
     stills: [0],
-    tint: SAND,
     ...COLD,
     match: { x: 0.3, y: 0.36, k: 1.8 },
   },
@@ -355,7 +315,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "قرطاج", weight: 800, ...GOLD },
     under: "المدينة التي تحدّت روما",
     stills: [0],
-    tint: SAND,
     ...ANCIENT,
     match: { x: 0.56, y: 0.45, k: 1.5 },
   },
@@ -366,7 +325,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["في ضباب الجبال…", "…مملكةٌ من خيزران"],
     name: { text: "مملكة الباندا", weight: 500, ...HONEY },
     under: "أسرار الصين البرّية",
-    tint: WARM,
     first: { x: 0.72, y: 0.38, k: 1.85 },
     kin: "owl",
   },
@@ -378,7 +336,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "كهف سون دونغ", weight: 500, ...HONEY },
     under: "أكبر كهف في العالم",
     stills: [0],
-    tint: WARM,
     first: { x: 0.48, y: 0.38, k: 1.7 },
     kin: "leopard",
   },
@@ -390,7 +347,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "مهد القهوة", weight: 500, ...HONEY },
     under: "إثيوبيا",
     stills: [0],
-    tint: WARM,
     first: { x: 0.56, y: 0.44, k: 1.7 },
     kin: "cheetah",
   },
@@ -402,7 +358,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "سانتوريني", weight: 800, ...RUST },
     under: "البركان الذي غيّر المتوسط",
     stills: [0],
-    tint: SAND,
     ...ANCIENT,
     match: { x: 0.47, y: 0.5, k: 1.4 },
   },
@@ -414,7 +369,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "سدّ هوفر", weight: 800, ...STEEL },
     under: "معجزةٌ في قلب الصحراء",
     stills: [0],
-    tint: SAND,
     ...COLD,
     match: { x: 0.58, y: 0.67, k: 1.7 },
   },
@@ -426,7 +380,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "قناة بنما", weight: 800, ...STEEL },
     under: "نهرٌ صنعه الإنسان",
     stills: [0],
-    tint: SAND,
     ...COLD,
     match: { x: 0.5, y: 0.45, k: 1.3 },
   },
@@ -438,7 +391,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "إل دورادو", weight: 800, ...GOLD },
     under: "المدن المفقودة",
     stills: [0],
-    tint: SAND,
     ...ANCIENT,
     match: { x: 0.5, y: 0.4, k: 1.5 },
   },
@@ -450,7 +402,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "مافيا المياه", weight: 800, ...STEEL },
     under: "تجارة العطش في الهند",
     stills: [0],
-    tint: SAND,
     ...COLD,
     match: { x: 0.5, y: 0.5, k: 1.4 },
   },

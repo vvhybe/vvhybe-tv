@@ -1,7 +1,7 @@
 // The shots of a break: the films themselves, played from their channels a few seconds at a time, without sound, by a
 // few YouTube players that take turns (cast.ts). A shot whose player is not running when it comes shows the film's
 // still; if the film arrives while it is on, it takes its place. The players are made for a break and gone after it.
-// For a television that can do no more, it is `plain`: its pictures are only moved and faded, never filtered.
+// Its pictures are only ever moved and faded, never filtered: over playing films no machine has the time for that.
 import type { Picture, Shot } from "../cut/types";
 import { placePlayer, STATE, type MakePlayer, type YTPlayerLike } from "../../player/youtube";
 import { cast, type Role, type Take } from "./cast";
@@ -15,10 +15,6 @@ const WORTH_S = 0.45;
 const OVER_PLATE = 2;
 /** The light left to a still with lettering on it, where our own words stand. */
 const DIM = 0.35;
-
-/** How much of a picture's light a filter leaves it: all that is kept of the filter where it is plain. */
-const lightOf = (filter: string) =>
-  filter.split("brightness(").reduce((k, part, i) => (i ? k * parseFloat(part) : k), 1);
 
 type Player = { box: HTMLElement; api: YTPlayerLike; ready: boolean; video: string | null };
 type Part = Role & { sent?: boolean; done?: boolean };
@@ -43,12 +39,7 @@ export type Reel = {
   close(): void;
 };
 
-export function createReel(
-  { root, stills, makeBox }: ReelView,
-  make: MakePlayer,
-  count: () => number,
-  plain = false,
-): Reel {
+export function createReel({ stills, makeBox }: ReelView, make: MakePlayer, count: () => number): Reel {
   const pictureOf = createStills(stills);
   let players: Player[] = [];
   let parts: Part[] = [];
@@ -56,7 +47,6 @@ export function createReel(
   let still: Take[] = [];
   const refused = new Set<string>(); // films that can't play here
   const seen = new Map<Shot, { live: boolean; still: HTMLImageElement | null }>(); // no still where it ran at once
-  let graded = "";
   let ahead: number | null = null; // which of them the stills are ready from
 
   function open() {
@@ -124,7 +114,7 @@ export function createReel(
     show(pictures, now) {
       for (const shot of [...seen.keys()]) if (!pictures.some((p) => p.shot === shot)) seen.delete(shot);
       const on = new Map<HTMLElement, number>();
-      pictures.forEach(({ shot, o, k, x, y, filter }, i) => {
+      pictures.forEach(({ shot, o, k, x, y }, i) => {
         const part = parts.find((r) => r.shot === shot);
         let s = seen.get(shot);
         if (!s) {
@@ -132,12 +122,11 @@ export function createReel(
           const live = !!part && running(part, now);
           s = { live, still: live ? null : pictureOf.of(shot, busy) };
           seen.set(shot, s);
-          if (s.still && !plain) s.still.style.filter = shot.dim ? `brightness(${DIM})` : "";
         } else if (!s.live && part && (part.to - now) / 1000 > WORTH_S) s.live = running(part, now);
         const el = s.still && !s.live ? s.still : players[part!.player].box;
         on.set(el, OVER_PLATE + i);
         // over the plate, which is black, less of a picture is a darker one
-        const light = plain ? Math.min(1, lightOf(filter ?? "")) * (shot.dim ? DIM : 1) : 1;
+        const light = el === s.still && shot.dim ? DIM : 1;
         el.style.opacity = String(+(o * light).toFixed(3));
         el.style.transform = `translate(${(x * 1920).toFixed(1)}px,${(y * 1080).toFixed(1)}px) scale(${k.toFixed(4)})`;
       });
@@ -145,8 +134,6 @@ export function createReel(
         const z = String(on.get(el) ?? 0);
         if (el.style.zIndex !== z) el.style.zIndex = z;
       }
-      const asked = plain ? "" : (pictures[0]?.filter ?? "");
-      if (asked !== graded) root.style.filter = graded = asked;
     },
     close() {
       for (const p of players) p.box.remove();

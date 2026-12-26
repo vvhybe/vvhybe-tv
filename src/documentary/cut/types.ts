@@ -21,7 +21,7 @@ export type Shot = {
 
 /** Where a film's picture is: `k` how large, `x` and `y` how far off its place in parts of the screen. */
 export type Place = { k: number; x: number; y: number };
-export type Picture = Place & { shot: Shot; o: number; filter?: string };
+export type Picture = Place & { shot: Shot; o: number };
 
 export type EyeLook = {
   of: Creature;
@@ -57,22 +57,6 @@ export type EyesLook = {
   rise?: number;
 };
 
-export type Tint = { deep: RGB; mid: RGB; tip: RGB; ring: RGB };
-
-/** The iris as a landscape, drawn behind the mark. */
-export type IrisLook = {
-  from: XYZ;
-  up: XYZ;
-  pupil: number;
-  radius: number;
-  light: number;
-  core: number;
-  burst: number;
-  sclera: number;
-  focus: number;
-  aperture: number;
-};
-
 /** Solid metal in front of it all: a film's name. */
 export type SolidLook = {
   far: number;
@@ -84,8 +68,14 @@ export type SolidLook = {
   seen?: number;
 };
 
-/** What a film is given at the end: its bars, its grain, the light that strikes it. */
-export type Finish = {
+/**
+ * How a film is graded: a colour laid over it, and how much of it. Never a filter of the style sheet: over a playing film
+ * that has the browser draw the whole screen twice, and halved the frame rate of every trailer.
+ */
+export type Grade = { veil: RGB; by: number };
+
+/** What a film is given at the end: its grade, its bars, its grain, the light that strikes it. */
+export type Finish = Grade & {
   shake: XY;
   ca: number;
   flash: number;
@@ -105,8 +95,6 @@ export type Look = {
   /** where the channel's own film is, when the cut opens onto it */
   film?: Place;
   eyes?: EyesLook;
-  iris?: IrisLook;
   solid?: SolidLook;
-  tint?: Tint;
   finish: Partial<Finish>;
 };

@@ -3,7 +3,7 @@
 import { ease, lerp, span } from "../../lib/motion";
 import { CREATURES } from "../eye/creatures";
 import { behind, gaze, hit, in3, jolt, out5, rise, shotAt } from "./curves";
-import type { Look, Place, RGB, Shot, Tint } from "./types";
+import type { Grade, Look, Place, RGB, Shot } from "./types";
 
 /** When it goes to black: the hour has been said by then. */
 export const HARD_S = 26.4;
@@ -34,10 +34,9 @@ const ACCENTS = [9.96, 10.6, 12.2, 12.6];
 
 export type HardCut = {
   shots: readonly Shot[];
-  tint: Tint;
-  grade: string;
+  grade: Grade;
   /** the same, as dark as the ground of a name */
-  held: string;
+  held: Grade;
   /** in the held shot, what becomes the eye: where it is, 0 to 1, and how large to make it */
   match: Place;
 };
@@ -45,10 +44,17 @@ export type HardCut = {
 const FIRELIGHT: RGB = [1.2, 0.9, 0.52]; // the eye in the light of a tomb
 const LOW = 0.1; // under the bars the film sits a little low, so that its channel's own logo shows whole
 
+/** The name slams at this second, and the film is only its ground from then on. */
+const NAME = 20.42;
+
 export function hard(cut: HardCut, t: number): Look {
+  const look = drawn(cut, t);
+  return look.picture ? { ...look, finish: { ...(t < NAME ? cut.grade : cut.held), ...look.finish } } : look;
+}
+
+function drawn(cut: HardCut, t: number): Look {
   const shot = shotAt(cut.shots, t);
-  const film = (p: Partial<Place> = {}, filter = cut.grade) =>
-    shot && { shot, k: 1.04, x: 0, y: LOW, o: 1, filter, ...p };
+  const film = (p: Partial<Place> = {}) => shot && { shot, k: 1.04, x: 0, y: LOW, o: 1, ...p };
   const black: Look = { finish: { dark: 1 } };
 
   if (t < 2.2)
@@ -172,15 +178,15 @@ export function hard(cut: HardCut, t: number): Look {
     };
   }
 
-  if (t < 20.42 || t >= HARD_S) return black; // nothing at all
+  if (t < NAME || t >= HARD_S) return black; // nothing at all
 
-  const age = t - 20.42;
-  const blow = hit(t, 20.42, 2.6);
+  const age = t - NAME;
+  const blow = hit(t, NAME, 2.6);
   const out = rise(t, HARD_S - 0.4, HARD_S - 0.05);
   return {
-    picture: film({ k: 1.05 + 0.008 * age }, cut.held),
+    picture: film({ k: 1.05 + 0.008 * age }),
     solid: {
-      far: 3.15 - 1.5 * hit(t, 20.42, 9) + 0.05 * age,
+      far: 3.15 - 1.5 * hit(t, NAME, 9) + 0.05 * age,
       yaw: -0.15 + 0.045 * age,
       pitch: 0.07,
       rise: 0.12,
@@ -188,10 +194,10 @@ export function hard(cut: HardCut, t: number): Look {
       lit: (1.25 + blow) * (1 - out),
     },
     finish: {
-      flash: 0.3 * hit(t, 20.42, 6),
+      flash: 0.3 * hit(t, NAME, 6),
       streak: 1.5 * blow,
       rays: 0.12 + 0.6 * blow,
-      shake: jolt(t, 1.3 * hit(t, 20.42, 4)),
+      shake: jolt(t, 1.3 * hit(t, NAME, 4)),
       ca: 0.004 + 0.03 * blow,
       dark: ease.inOut(out),
     },

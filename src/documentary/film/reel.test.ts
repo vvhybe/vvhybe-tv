@@ -14,7 +14,7 @@ const el = () =>
   }) as unknown as El;
 
 /** YouTube's players, faked: each remembers what it was sent to, and plays when it is told it does. */
-function fakes(count: number, { plain = false, pictures = 2 } = {}) {
+function fakes(count: number, { pictures = 2 } = {}) {
   const made: { events: PlayerEvents; state: number; time: number; loads: unknown[]; paused: number; box: El }[] = [];
   const make: MakePlayer = (host, events) => {
     const p = { events, state: -1, time: 0, loads: [] as unknown[], paused: 0, box: host as El };
@@ -34,7 +34,7 @@ function fakes(count: number, { plain = false, pictures = 2 } = {}) {
   };
   const stills = Array.from({ length: pictures }, el) as unknown as HTMLImageElement[];
   const root = el();
-  return { made, stills, root, reel: createReel({ root, stills, makeBox: el }, make, () => count, plain) };
+  return { made, stills, root, reel: createReel({ root, stills, makeBox: el }, make, () => count) };
 }
 const shot = (video: string, at: number): Shot => ({ video, at, from: 0, to: 2, still: 2 });
 const whole = (s: Shot, o = 1): Picture => ({ shot: s, o, k: 1, x: 0, y: 0 });
@@ -72,9 +72,9 @@ describe("the reel", () => {
     const { reel, stills } = fakes(0);
     reel.take([]);
     reel.show([whole({ ...a, dim: true })], 0);
-    expect(stills[0].style.filter).toBe("brightness(0.35)");
+    expect(Number(stills[0].style.opacity)).toBeCloseTo(0.35); // over the plate, which is black
     reel.show([whole(shot("bbb", 5))], 1);
-    expect(stills[0].style.filter).toBe("");
+    expect(Number(stills[0].style.opacity)).toBe(1);
   });
 
   it("never shows a film that is somewhere else in itself", () => {
@@ -123,15 +123,14 @@ describe("the reel", () => {
     expect(stills.filter(onTop)).toHaveLength(2);
   });
 
-  it("only moves and fades its pictures for a television that can do no more, as dark as they were meant", () => {
-    const { reel, stills, root } = fakes(0, { plain: true });
-    reel.take([]);
-    reel.show([{ ...whole(a, 0.5), filter: "sepia(.4) brightness(.8) brightness(0.5)" }], 0);
-    expect(root.style.filter ?? "").toBe("");
-    expect(Number(stills[0].style.opacity)).toBeCloseTo(0.2);
-    reel.show([whole({ ...a, dim: true })], 1);
-    expect(stills[0].style.filter ?? "").toBe("");
-    expect(Number(stills[0].style.opacity)).toBeCloseTo(0.35);
+  it("only moves and fades its pictures: a filter over playing films halves the frame rate", () => {
+    const { reel, made, stills, root } = fakes(1);
+    reel.take([{ shot: a, from: 5000, to: 7000 }]);
+    made[0].events.onReady();
+    reel.tick(2000);
+    Object.assign(made[0], { state: STATE.PLAYING, time: 100.4 });
+    reel.show([whole(a), whole({ ...shot("bbb", 5), dim: true }, 0.5)], 5500);
+    expect([root, made[0].box, ...stills].map((e) => e.style.filter ?? "")).toEqual(["", "", "", ""]);
   });
 
   it("stops a film when its shot is over, and never sends for one that was refused", () => {

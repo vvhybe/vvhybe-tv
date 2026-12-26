@@ -68,7 +68,8 @@ export function createFlat(v: FlatView): Cuts {
       void t;
       drawEye(look?.eyes);
       drawSolid(look?.solid);
-      fade(v.dark, look?.finish.dark ?? 0);
+      const { dark = 0, by = 0 } = look?.finish ?? {};
+      fade(v.dark, 1 - (1 - dark) * (1 - by)); // of a film's grade, only its darkness
       const bars = look ? (look.finish.bars ?? 0.128) * 1080 : 0;
       v.bars.forEach((bar, i) => {
         bar.style.visibility = bars ? "visible" : "hidden";

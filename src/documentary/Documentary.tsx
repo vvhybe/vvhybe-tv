@@ -50,8 +50,11 @@ type Views = {
   tooSmall: HTMLElement;
 };
 
-/** How many films run at once in a break: each is a whole player of YouTube's. */
-const PLAYERS: Record<Tier, number> = { full: 5, lite: 3, flat: 0 };
+/**
+ * How many films run at once in a break: each is a whole player of YouTube's. Three keep every shot of a quiet trailer
+ * running, and all of a hard one's but the shortest; a fourth and a fifth cost half the frame rate.
+ */
+const PLAYERS: Record<Tier, number> = { full: 3, lite: 2, flat: 0 };
 const TIER_KEY = "vvhybe-tv:documentary-tier";
 
 /** What this television is drawn for at first. An old one is never tried with more: trying alone holds it up. */
@@ -136,7 +139,7 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
       undo.push(keepInSync(clock));
       const make = youTubeMaker(YT);
       const episode = new EpisodePlayer(host, make);
-      const reel = createReel(views.reel, make, () => PLAYERS[tier], flat);
+      const reel = createReel(views.reel, make, () => PLAYERS[tier]);
       undo.push(() => reel.close());
       const sound = createSound();
       undo.push(() => sound.close());

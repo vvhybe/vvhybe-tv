@@ -4,7 +4,7 @@
 import { ease, lerp } from "../../lib/motion";
 import type { Creature } from "../eye/creatures";
 import { behind, gaze, lastAt, rise } from "./curves";
-import type { EyeLook, Look, Picture, Place, RGB, Shot, Tint } from "./types";
+import type { EyeLook, Grade, Look, Picture, Place, RGB, Shot } from "./types";
 
 export const QUIET_FROM = 43.3;
 export const QUIET_TO = 76.6;
@@ -22,7 +22,6 @@ export const QUIET_SLOTS: readonly (readonly [number, number])[] = [
 
 export type QuietCut = {
   shots: readonly Shot[];
-  tint: Tint;
   /** in the second shot, the creature's eye: where it is, 0 to 1, and how large to make it */
   first: Place;
   /** the eye that grows out of it: the nearest to its own */
@@ -33,8 +32,10 @@ const COME = [47.35, 48.7, 49.85, 51.0, 52.1, 53.25];
 const OURS = 54.45;
 const LIVING: Exclude<Creature, "human">[] = ["lion", "hawk", "leopard", "owl", "cheetah", "wolf"];
 const EVENING: RGB = [1.05, 1, 0.92];
-const DAY = "sepia(.42) saturate(1.35) brightness(1.04)";
-const LATER = "sepia(.1) saturate(1.1) brightness(1.05)";
+/** The haze of a warm day over the first of it, nearly none later, and the evening behind the name. */
+const DAY: Grade = { veil: [0.62, 0.42, 0.2], by: 0.12 };
+const LATER: Grade = { veil: [0.62, 0.42, 0.2], by: 0.03 };
+const DUSK: RGB = [0.012, 0.008, 0.004];
 
 /** The six creatures, the film's own kin first, and then us. */
 function eyesOf(kin: QuietCut["kin"]) {
@@ -52,7 +53,7 @@ export function quiet(cut: QuietCut, t: number): Look {
     bloom: 0.16,
     dark: 1 - rise(t, 43.35, 44.8) + rise(t, QUIET_TO - 0.9, QUIET_TO - 0.05),
   };
-  const look: Look = { tint: cut.tint, finish };
+  const look: Look = { finish };
 
   const [under, over] = cut.shots.filter((s) => t >= s.from && t < s.to);
   const still = (shot: Shot): Picture => ({
@@ -61,9 +62,11 @@ export function quiet(cut: QuietCut, t: number): Look {
     x: 0,
     y: 0,
     o: 1,
-    filter: t < 52 ? DAY : LATER,
   });
-  if (under) look.picture = still(under);
+  if (under) {
+    look.picture = still(under);
+    Object.assign(finish, t < 52 ? DAY : LATER);
+  }
   if (over) look.over = { ...still(over), o: rise(t, over.from, under.to) };
 
   if (look.picture && t > 45.6 && t < 50) {
@@ -107,8 +110,7 @@ export function quiet(cut: QuietCut, t: number): Look {
   if (t > 69) {
     const age = t - 69.25;
     const up = rise(t, 69.2, 71.6);
-    const dusk = 1 - 0.42 * rise(t, 69.6, 71.5);
-    for (const p of [look.picture, look.over]) if (p) p.filter += ` brightness(${dusk.toFixed(3)})`;
+    if (t > 69.6) Object.assign(finish, { veil: DUSK, by: 0.42 * rise(t, 69.6, 71.5) });
     look.solid = {
       far: 4.7 - 0.05 * age,
       yaw: -0.1 + 0.03 * age,

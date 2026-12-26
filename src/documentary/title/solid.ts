@@ -1,8 +1,8 @@
-// What stands in front of the eye in metal, on a canvas of its own at the screen's whole size, so that its edges stay
-// clean however small the eye behind it has to be drawn: a film's name.
+// What stands in metal in front of a film, on a canvas of its own (band.ts): its name.
 import * as THREE from "three";
 import type { SolidLook, XY } from "../cut/types";
 import { studio, type Box } from "../../stage/studio";
+import { BAND } from "./band";
 import { letters } from "./letters";
 
 export type Name = {
@@ -78,11 +78,12 @@ export function createSolid(canvas: HTMLCanvasElement): SolidStage {
   });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.setPixelRatio(1);
-  renderer.setSize(1920, 1080, false);
+  renderer.setSize(1920 * BAND.density, BAND.height * BAND.density, false);
   renderer.setClearColor(0, 0);
   const scene = new THREE.Scene();
   scene.environment = studio(renderer, ROOM, { ground: 0x070503, blur: 0.012 });
   const camera = new THREE.PerspectiveCamera((2 * Math.atan(0.42) * 180) / Math.PI, 16 / 9, 0.1, 40);
+  camera.setViewOffset(1920, 1080, 0, BAND.top, 1920, BAND.height);
   const hold = new THREE.Group();
   scene.add(hold);
   let dents: THREE.Texture | null = null;
@@ -116,6 +117,7 @@ export function createSolid(canvas: HTMLCanvasElement): SolidStage {
       const font = `${n.weight} 200px "Alexandria Variable", Alexandria, "Baloo Bhaijaan 2 Variable", sans-serif`;
       solid = new THREE.Mesh(letters(n.text, font), metal(n.face, n.rough, n.dents));
       hold.clear().add(solid); // it stands alone, whatever stood there before
+      renderer.render(scene, camera); // unseen: the first picture of it is the slow one, and must not be the blow itself
     },
     draw(look, shake = [0, 0]) {
       const seen = look ? (look.seen ?? 1) * Math.min(1, look.lit * 4) : 0;
@@ -130,7 +132,8 @@ export function createSolid(canvas: HTMLCanvasElement): SolidStage {
       canvas.style.transform = `translate(${(-shake[0] * 1920).toFixed(1)}px,${(shake[1] * 1080).toFixed(1)}px)`;
       soft.clearRect(0, 0, LAMP_W, LAMP_H);
       soft.globalAlpha = seen;
-      soft.drawImage(canvas, 0, 0, LAMP_W, LAMP_H);
+      const k = LAMP_H / 1080;
+      soft.drawImage(canvas, 0, BAND.top * k, LAMP_W, BAND.height * k);
       return true;
     },
     dispose() {

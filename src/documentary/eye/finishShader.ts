@@ -21,7 +21,7 @@ float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 void main(){ vec2 d = (at - uv) * len / 56.; vec2 p = uv + d * h2(gl_FragCoord.xy); vec3 c = vec3(0.); float w = 1.; for (int i = 0; i < 56; i++) { c += min(texture(src, p).rgb, vec3(6.)) * w; w *= .958; p += d; } o = vec4(c / 22., 1.); }`;
 
 export const FINISH = `
-uniform sampler2D scene, soft, bloom, wide, rays; uniform vec2 shake; uniform vec3 streakC; uniform float ca, flash, streak, bars, grain, time, expo, rayK, bloomK, dark, vig, asp;
+uniform sampler2D scene, soft, bloom, wide, rays; uniform vec2 shake; uniform vec3 streakC, veil; uniform float by; uniform float ca, flash, streak, bars, grain, time, expo, rayK, bloomK, dark, vig, asp;
 float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 aces(vec3 x){ return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 vec4 pick(vec2 p){ vec4 s = texture(scene, p); if (s.a > .03) s.rgb = mix(s.rgb, texture(soft, p).rgb, smoothstep(.03, .5, s.a)); return s; }
@@ -33,10 +33,10 @@ void main(){
   x += streakC * streak * (exp(-abs(c.y) * 95.) * exp(-c.x * c.x * 13.) * .55 + exp(-abs(c.y) * 17.) * exp(-c.x * c.x * 7.) * .26);
   x = aces(x * expo) + flash;
   float v = 1. - vig * smoothstep(.16, 1.05, r2);
-  x *= v * (1. - dark);
+  x = (x + hole * by * veil) * v * (1. - dark);
   float g = (h2(gl_FragCoord.xy + fract(time) * 91.7) - .5) * grain;
   x += g * (.35 + .65 * (1. - hole));
-  float a = 1. - hole * v * (1. - dark) * (1. - max(-g, 0.) * 1.4);
+  float a = 1. - hole * (1. - by) * v * (1. - dark) * (1. - max(-g, 0.) * 1.4);
   float bar = step(abs(c.y), .5 - bars);
   o = vec4(max(x, 0.) * bar, mix(1., clamp(a, 0., 1.), bar));
 }`;

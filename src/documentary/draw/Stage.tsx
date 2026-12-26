@@ -3,6 +3,7 @@
 // and whatever moves is told of (will-change), so that it is painted once and then only moved.
 import { memo, useEffect, useRef } from "react";
 import type { FlatView } from "./flat";
+import { BAND } from "../title/band";
 import type { Canvases } from "./webgl";
 
 const LAYER = "pointer-events-none invisible absolute inset-0 h-[1080px] w-[1920px]";
@@ -17,7 +18,12 @@ export const DrawnStage = memo(function DrawnStage({ onView }: { onView: (v: Can
     <>
       <canvas ref={eyes} data-eyes className={`${LAYER} z-3`} />
       <canvas ref={finish} data-finish className={`${LAYER} z-4`} />
-      <canvas ref={solid} data-solid className={`${LAYER} z-6`} />
+      <canvas
+        ref={solid}
+        data-solid
+        className="pointer-events-none invisible absolute left-0 z-6 w-[1920px]"
+        style={{ top: BAND.top, height: BAND.height }}
+      />
     </>
   );
 });

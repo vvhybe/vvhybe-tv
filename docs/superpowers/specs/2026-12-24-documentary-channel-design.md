@@ -95,6 +95,13 @@ A browser of before 2021 (Chromium under 76; the family's set is of 2018) is dra
 hold it up. Drawn flat, a thing that moves is painted once and then only moved: no filter over the pictures, no blur, the
 next stills ready before their cut, the film left where it is. A test counts what is painted in every kind of moment.
 
+**What a break may cost.** Measured on 2026-12-26 in Firefox and Chrome at 1920×1080, on a PC with Intel graphics and films
+running in a trailer: 21 frames a second in the quick cuts, and visible hitches. Three rules came of it. A film is graded by a
+colour laid over it by the canvas that is already there, never by a filter of the style sheet, which has the browser draw
+the whole screen twice. A canvas is no larger than what is drawn on it: a name in metal has a band of the screen
+(`title/band.ts`), and the light, which is soft, a small canvas stretched. And three films run at once, not five; only the
+hard trailer's shots under half a second go to stills for it. The same trailer then keeps to 60.
+
 **The moments, on request** (`src/documentary/moments`, at `/moments/`). A break comes once an hour or so, and whoever
 makes the channel wants to see one now. The page offers twelve kinds of moments (a whole break, the opening, a hard trailer,
 a quiet one, what is next, a film's beginning, the idents and the bumpers) and every trailer by its film's name. It holds no copy of any of them: it
