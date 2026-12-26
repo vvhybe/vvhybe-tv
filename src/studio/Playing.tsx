@@ -2,6 +2,7 @@
 // few seconds under a cover first, without sound, as its films are fetched; and goes back to the others when it is over.
 import { useEffect, useState } from "react";
 import { cx } from "../lib/cx";
+import { REST_MS } from "../tv/pointer";
 import { isBack } from "../tv/remote";
 import { Documentary } from "../documentary/Documentary";
 import { runFrom, type Moment } from "./moments";
@@ -10,7 +11,6 @@ import { STUDIO } from "./words";
 /** What the films of a cut take to be ready, as they are on the air. */
 const COVER_MS = 8000;
 const LOOK_MS = 100;
-const POINTER_MS = 2500;
 
 type Props = { moment: Moment; flat: boolean; onDone: () => void };
 
@@ -40,10 +40,10 @@ export function Playing({ moment, flat, onDone }: Props) {
     return () => removeEventListener("keydown", onKey);
   }, [onDone]);
 
-  // the way back for a mouse, while it moves; a remote has its own key
+  // the way back for a mouse, gone when the pointer goes; a remote has its own key
   useEffect(() => {
     if (!pointed) return;
-    const timer = setTimeout(() => setPointed(0), POINTER_MS);
+    const timer = setTimeout(() => setPointed(0), REST_MS);
     return () => clearTimeout(timer);
   }, [pointed]);
 

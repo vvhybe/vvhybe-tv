@@ -8,6 +8,7 @@ import { BreakLayer, type BreakView } from "../break/BreakLayer";
 import { createClock, fetchTime, keepInSync } from "../clock/clock";
 import { keepAwake } from "../tv/awake";
 import { fullScreen } from "../tv/fullScreen";
+import { usePointerAtRest } from "../tv/pointer";
 import { ANY_KEY, isBack } from "../tv/remote";
 import { SCHEDULE } from "../content/schedule";
 import { ClipPlayer } from "../player/clip";
@@ -198,6 +199,7 @@ function Rig({ flat: forcedFlat, awake, onBack }: Props) {
 }
 
 export function Channel(props: Props) {
+  usePointerAtRest();
   return (
     <Television>
       <Rig {...props} />

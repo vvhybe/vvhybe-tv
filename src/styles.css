@@ -45,3 +45,9 @@
     }
   }
 }
+
+/* a pointer left lying over a channel, whatever is under it (src/tv/pointer.ts) */
+html[data-pointer-rests],
+html[data-pointer-rests] * {
+  cursor: none !important;
+}

@@ -10,6 +10,7 @@ import { loadYouTube, youTubeMaker } from "../player/youtube";
 import { isOld, kept, pickTier, stageMeter, webgl, type Tier } from "../stage/tier";
 import { keepAwake } from "../tv/awake";
 import { fullScreen } from "../tv/fullScreen";
+import { usePointerAtRest } from "../tv/pointer";
 import { ANY_KEY, isBack } from "../tv/remote";
 import { SoundHint } from "../tv/SoundHint";
 import { Television, useStageScale } from "../tv/Television";
@@ -242,6 +243,7 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
 }
 
 export function Documentary(props: Props) {
+  usePointerAtRest();
   return (
     // what it shares with the children's channel is written in this channel's own face
     <div className="contents [--font-ar:var(--font-film)]">
