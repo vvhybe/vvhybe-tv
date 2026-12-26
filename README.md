@@ -52,7 +52,7 @@ channel sleeps outside them, the documentaries don't.
 `/studio/` is the maker's own page, behind a login: what both channels show this second, and every moment of the documentary
 channel, played on request. Three secrets in Cloudflare's settings open it: `STUDIO_USER`, `STUDIO_PASSWORD` (16 letters or more), and
 `TURNSTILE_SECRET`, of the Turnstile widget whose sitekey is in `functions/studio`. Until all three are set, and a version has
-been published since, it is closed to everybody. `pnpm studio` opens it on this
+been published since, it is closed to everybody. Every secret and where it is read is in [`.env.example`](.env.example). `pnpm studio` opens it on this
 machine alone, at [localhost:4186/studio/](http://localhost:4186/studio/), without one.
 
 ```sh

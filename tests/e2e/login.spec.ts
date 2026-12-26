@@ -28,7 +28,7 @@ test("the studio opens to its login, and stays open to that browser alone", asyn
   await expect(page.locator("[data-studio]")).toHaveCount(0);
 
   await signIn(page, "not the password at all");
-  await expect(page.getByRole("alert")).toContainText("غير صحيحة");
+  await expect(page.getByRole("alert")).toContainText("Wrong name or password");
 
   await signIn(page, STUDIO_LOGIN.STUDIO_PASSWORD);
   await expect(page.locator("[data-monitor=kids]")).toBeVisible();
@@ -47,6 +47,6 @@ test("the right login alone is not enough, where nobody says it is a person", as
   await turnstile(page, "a made-up one");
   await page.goto("/studio/");
   await signIn(page, STUDIO_LOGIN.STUDIO_PASSWORD);
-  await expect(page.getByRole("alert")).toContainText("إنسان");
+  await expect(page.getByRole("alert")).toContainText("human");
   await expect(page.locator("[data-studio]")).toHaveCount(0);
 });
