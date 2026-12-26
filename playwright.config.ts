@@ -9,6 +9,9 @@ const dev = "http://localhost:4179";
 const DRAWN = [/stage3d/, /break\.spec/, /scenes\.spec/, /solid\.spec/, /studio\.spec/];
 const chrome = { ...devices["Desktop Chrome"], colorScheme: "dark" as const }; // the television is always night
 
+/** For the tests' own preview, on this machine: no login of anybody's. */
+export const STUDIO_LOGIN = { STUDIO_USER: "tester", STUDIO_PASSWORD: "only for the tests, on localhost" };
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
@@ -17,7 +20,8 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: remote ?? local, colorScheme: "dark", trace: "on-first-retry" },
   projects: [
-    { name: "chromium", testIgnore: DRAWN, use: chrome },
+    // a deployed site has a login of its own, which no test knows
+    { name: "chromium", testIgnore: [...DRAWN, ...(remote ? [/login\.spec/] : [])], use: chrome },
     ...(remote
       ? []
       : [
@@ -31,7 +35,7 @@ export default defineConfig({
   webServer: remote
     ? undefined
     : [
-        { command: "pnpm preview", url: local, reuseExistingServer: !process.env.CI },
+        { command: "pnpm preview", url: local, reuseExistingServer: !process.env.CI, env: STUDIO_LOGIN },
         // --bypass-lock: Vite allows one dev server per project, and one may already be running for development
         { command: "pnpm dev --port 4179 --strictPort --bypass-lock", url: dev, reuseExistingServer: !process.env.CI },
       ],

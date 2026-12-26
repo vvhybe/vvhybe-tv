@@ -16,5 +16,5 @@
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx"
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "tests", "scripts", "functions", "src/**/*.test.ts"]
+  "include": ["vite.config.ts", "playwright.config.ts", "tests", "scripts", "functions", "server", "src/**/*.test.ts"]
 }

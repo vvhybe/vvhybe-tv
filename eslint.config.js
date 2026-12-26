@@ -4,7 +4,18 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "dist-studio", "test-results", "playwright-report", ".superpowers", ".remember", "mockup"] },
+  {
+    ignores: [
+      "dist",
+      "dist-studio",
+      "server/studio/site.js",
+      "test-results",
+      "playwright-report",
+      ".superpowers",
+      ".remember",
+      "mockup",
+    ],
+  },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, tseslint.configs.recommended, reactHooks.configs.flat.recommended],

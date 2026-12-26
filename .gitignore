@@ -18,6 +18,9 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 
+# the studio, packed behind its login by scripts/pack-studio.ts, at every build
+server/studio/site.js
+
 # built from src/mark/mark.ts by scripts/build-mark.ts, before dev and build
 public/mark.bin
 

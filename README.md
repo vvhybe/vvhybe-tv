@@ -49,8 +49,10 @@ The door answers at [localhost:5173](http://localhost:5173), the channels at `/k
 page (privacy and credits) at [`/about/`](http://localhost:5173/about/). Hours are in Morocco's time; the children's
 channel sleeps outside them, the documentaries don't. 
 
-`pnpm studio` builds the maker's own page and serves it at `localhost:4186/studio/`: what both channels show this second, and
-every moment of the documentary channel, played on request. It is never part of what `pnpm build` publishes.
+`/studio/` is the maker's own page, behind a login: what both channels show this second, and every moment of the documentary
+channel, played on request. The login is two secrets in Cloudflare's settings, `STUDIO_USER` and `STUDIO_PASSWORD` (16 letters
+or more); until both are set, and a version has been published since, it is closed to everybody. `pnpm studio` opens it on this
+machine alone, at [localhost:4186/studio/](http://localhost:4186/studio/), without one.
 
 ```sh
 pnpm check       # lint, types, formatting

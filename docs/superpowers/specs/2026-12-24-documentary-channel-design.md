@@ -110,13 +110,22 @@ opening's places far behind. The lens, the mark in silver with its upper bowl cu
 into it (`lens/`). The trailers have no device at all: only the film. The seconds picked for each are the same; what the eye
 filled is filled by the film's `glimpse` and by its shortest shots, seen a first time in the dark.
 
-**The studio** (`src/studio`, `pnpm studio`, then `localhost:4186/studio/`). The maker's own page: what both channels show this
-second, how far it has got and what follows; and the documentary channel's moments, twelve kinds and every trailer, for whoever
-does not want to wait an hour for a break. It holds no copy of any of them: it looks through the running order still to
-come for where each is aired, and runs the channel itself on a clock that stands there, under a cover for the eight
-seconds its films take to load. So what it shows is what is aired. Left and entered many times in a row, the channel
-gives back its sound and its drawing contexts each time. It is not published: the build leaves it out whole
-(`tests/e2e/published.spec.ts` looks for it in what is sent out), rather than hide it behind an address.
+**The studio** (`src/studio`, at `/studio/`). The maker's own page: what both channels show this second, how far it has got and what
+follows; and the documentary channel's moments, twelve kinds and every trailer, for whoever does not want to wait an hour
+for a break. It holds no copy of any of them: it looks through the running order still to come for where each is aired, and
+runs the channel itself on a clock that stands there, under a cover for the eight seconds its films take to load. So what
+it shows is what is aired. It only shows: what the channels air is in the code, and changes only when a new version is
+published.
+
+**Its login** (`server/studio`, `functions/studio`). One name and one password, kept as secrets in Cloudflare's settings
+(`STUDIO_USER`, `STUDIO_PASSWORD`) and nowhere else. With none set, or a password under 16 letters, the studio is closed to
+everybody. A session is a signed note of when it ends (12 hours), in a cookie no script can read; the key is made from the
+login, so a new password ends every session. Five wrong guesses rest an address for a quarter of an hour. It answers to
+`tv.vvhybe.app` only, not to Cloudflare's copies of each version.
+
+Its files are packed into the function that guards them (`scripts/pack-studio.ts`), not put among the public ones. Measured in
+Cloudflare's own engine on 2026-12-26: an address such as `/%73tudio/…` goes round a function to the public files. There is
+nothing of the studio there to find, and `tests/e2e/published.spec.ts` keeps it so.
 
 **What can't play here.** A film refused by YouTube on this television gives its time to another of its subject. The
 weekly check (`pnpm schedule`) asks YouTube after every film, and fails when one is gone or closed to other sites.

@@ -7,6 +7,7 @@ export const STUDIO = {
   all: "كل المقدمات",
   ready: "لحظةً، ونبدأ",
   back: "رجوع",
+  out: "خروج",
   kinds: {
     break: { title: "فاصل كامل", about: "من آخر فيلم إلى أول ما يليه" },
     opening: { title: "افتتاح القناة", about: "مع أول فيلم من كل فترة" },

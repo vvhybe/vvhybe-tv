@@ -36,6 +36,9 @@ function useStudio() {
   return studio;
 }
 
+/** Ends the session; the page asked for again is the front page. */
+const signOut = () => void fetch("/studio/logout", { method: "POST" }).finally(() => location.reload());
+
 type CardProps = {
   moment: Moment;
   at: number;
@@ -150,6 +153,16 @@ export function Studio({ flat, onBack }: Props) {
           <p className="absolute top-[124px] right-[76px] text-[24px] leading-[1.5] font-light text-sand/70">
             {STUDIO.how}
           </p>
+          {/* on the maker's own machine there is no login to leave (`pnpm studio`) */}
+          {!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (
+            <button
+              type="button"
+              onClick={signOut}
+              className="absolute top-[132px] left-[76px] cursor-pointer text-[20px] text-sand/60 hover:text-sand"
+            >
+              {STUDIO.out}
+            </button>
+          )}
           <Monitors clock={clock} />
         </header>
         {moments && (

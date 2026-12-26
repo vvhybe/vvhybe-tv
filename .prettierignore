@@ -6,6 +6,7 @@ test-results/
 playwright-report/
 .superpowers/
 public/mark.bin
+server/studio/site.js
 
 # the mockup is the reference, kept as it was found
 mockup/
