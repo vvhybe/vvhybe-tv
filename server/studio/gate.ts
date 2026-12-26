@@ -2,11 +2,11 @@
 // function (scripts/pack-studio.ts), never put among the site's public ones, so there is no address that goes round it.
 // It only ever shows; there is nothing in it, or behind it, that changes what the channels air.
 import { TRIES, type Attempts } from "./attempts.ts";
-import { CHALLENGES, isHuman, TOKEN_FIELD, turnstileOf, type Env as TurnstileEnv, type Turnstile } from "./human.ts";
+import { CHALLENGES, isHuman, TOKEN_FIELD, type Env as TurnstileEnv } from "./human.ts";
 import { loginOf, matches, openSession, SESSION_S, sessionHolds, type Env as LoginEnv, type Login } from "./login.ts";
 import { frontPage, type Said } from "./page.ts";
 
-/** What its owner sets, in Cloudflare's settings: a name, a password, and Turnstile's two keys. */
+/** What its owner sets, in Cloudflare's settings: a name, a password, and Turnstile's secret. */
 export type Env = LoginEnv & TurnstileEnv;
 
 export type StudioSite = {
@@ -23,6 +23,8 @@ export type GateDeps = {
   pause(): Promise<void>;
   /** the only names the studio answers to: not the copies Cloudflare makes of every version, each at its own address */
   hosts: ReadonlySet<string>;
+  /** of the Turnstile widget made for these hosts */
+  sitekey: string;
   /** asks Cloudflare what a token is worth */
   ask: typeof fetch;
 };
@@ -85,19 +87,19 @@ async function formIn(request: Request) {
   return text.length > FORM_MAX ? null : new URLSearchParams(text);
 }
 
-async function signIn(request: Request, login: Login, turnstile: Turnstile, d: GateDeps) {
+async function signIn(request: Request, login: Login, secret: string, d: GateDeps) {
   const { hostname } = new URL(request.url);
   const ip = request.headers.get("cf-connecting-ip");
   const address = ip ?? "nobody";
-  if ((await d.attempts.of(address)) >= TRIES) return front(429, "wait", turnstile.sitekey);
+  if ((await d.attempts.of(address)) >= TRIES) return front(429, "wait", d.sitekey);
   const form = await formIn(request);
   if (!form) return plain(400, "");
   // before the password is looked at: a program does not learn even that it was wrong
-  if (!(await isHuman(turnstile, form.get(TOKEN_FIELD) ?? "", { hostname, address: ip }, d.ask)))
-    return front(403, "robot", turnstile.sitekey);
+  if (!(await isHuman(secret, form.get(TOKEN_FIELD) ?? "", { hostname, address: ip }, d.ask)))
+    return front(403, "robot", d.sitekey);
   if (!(await matches(login, form.get("user") ?? "", form.get("password") ?? ""))) {
     await Promise.all([d.attempts.add(address), d.pause()]);
-    return front(401, "wrong", turnstile.sitekey);
+    return front(401, "wrong", d.sitekey);
   }
   await d.attempts.forget(address);
   return goHome(cookieOf(await openSession(login, d.now()), SESSION_S));
@@ -107,19 +109,19 @@ export async function studio(request: Request, env: Env, d: GateDeps): Promise<R
   const { hostname, origin, pathname } = new URL(request.url);
   if (!d.hosts.has(hostname)) return plain(404, "");
   const login = loginOf(env);
-  const turnstile = turnstileOf(env);
-  if (!login || !turnstile) return front(503, "closed", null);
+  const secret = env.TURNSTILE_SECRET;
+  if (!login || !secret) return front(503, "closed", null);
 
   if (request.method === "POST") {
     // only a page of this very site may ask for something to be done
     if (request.headers.get("origin") !== origin) return plain(403, "");
-    if (pathname === "/studio/login") return signIn(request, login, turnstile, d);
+    if (pathname === "/studio/login") return signIn(request, login, secret, d);
     if (pathname === "/studio/logout") return goHome(cookieOf("", 0));
     return plain(405, "", { allow: "GET, HEAD" });
   }
   if (request.method !== "GET" && request.method !== "HEAD") return plain(405, "", { allow: "GET, HEAD" });
 
-  if (!(await sessionHolds(login, sessionIn(request), d.now()))) return front(401, null, turnstile.sitekey);
+  if (!(await sessionHolds(login, sessionIn(request), d.now()))) return front(401, null, d.sitekey);
   const file = Object.hasOwn(d.site.files, pathname) ? d.site.files[pathname] : null;
   if (!file)
     return pathname === HOME

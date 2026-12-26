@@ -63,6 +63,7 @@ function studioGate(): Plugin {
             now: Date.now,
             pause: async () => {},
             hosts: new Set(["localhost"]),
+            sitekey: "1x00000000000000000000AA", // Cloudflare's own, for testing
             // the tests' stand-in for Cloudflare's answer (tests/e2e/login.spec.ts)
             ask: async (_, init) => {
               const success = (init?.body as URLSearchParams).get("response") === "the tests' token";

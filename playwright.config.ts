@@ -13,7 +13,6 @@ const chrome = { ...devices["Desktop Chrome"], colorScheme: "dark" as const }; /
 export const STUDIO_LOGIN = {
   STUDIO_USER: "tester",
   STUDIO_PASSWORD: "only for the tests, on localhost",
-  TURNSTILE_SITEKEY: "1x00000000000000000000AA", // Cloudflare's own, for testing
   TURNSTILE_SECRET: "of no use anywhere",
 };
 

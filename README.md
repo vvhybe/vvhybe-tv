@@ -50,9 +50,9 @@ page (privacy and credits) at [`/about/`](http://localhost:5173/about/). Hours a
 channel sleeps outside them, the documentaries don't. 
 
 `/studio/` is the maker's own page, behind a login: what both channels show this second, and every moment of the documentary
-channel, played on request. Four values in Cloudflare's settings open it: `STUDIO_USER`, `STUDIO_PASSWORD` (16 letters or more), and the
-two keys of a Turnstile widget made for `tv.vvhybe.app`, `TURNSTILE_SITEKEY` and `TURNSTILE_SECRET`. Until all four are set, and
-a version has been published since, it is closed to everybody. `pnpm studio` opens it on this
+channel, played on request. Three secrets in Cloudflare's settings open it: `STUDIO_USER`, `STUDIO_PASSWORD` (16 letters or more), and
+`TURNSTILE_SECRET`, of the Turnstile widget whose sitekey is in `functions/studio`. Until all three are set, and a version has
+been published since, it is closed to everybody. `pnpm studio` opens it on this
 machine alone, at [localhost:4186/studio/](http://localhost:4186/studio/), without one.
 
 ```sh

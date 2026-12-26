@@ -6,8 +6,9 @@ import { openSession, SESSION_S } from "./login";
 const ORIGIN = "https://tv.vvhybe.app";
 const NOW = Date.UTC(2026, 11, 26, 12);
 const LOGIN = { user: "director", password: "sixteen letters, at least" };
-const KEYS = { TURNSTILE_SITEKEY: "0x4AAAAAAAexampleKey", TURNSTILE_SECRET: "turnstile's own secret" };
-const ENV: Env = { STUDIO_USER: LOGIN.user, STUDIO_PASSWORD: LOGIN.password, ...KEYS };
+const SITEKEY = "0x4AAAAAAAexampleKey";
+const TURNSTILE_SECRET = "turnstile's own secret";
+const ENV: Env = { STUDIO_USER: LOGIN.user, STUDIO_PASSWORD: LOGIN.password, TURNSTILE_SECRET };
 const TOKEN = "a person's token";
 const SECRET = "the studio itself";
 const site: StudioSite = {
@@ -40,7 +41,7 @@ const cloudflare = (said: unknown = yes, status = 200) =>
   vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const asked = init!.body as URLSearchParams;
     expect(url).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
-    expect(asked.get("secret")).toBe(KEYS.TURNSTILE_SECRET);
+    expect(asked.get("secret")).toBe(TURNSTILE_SECRET);
     return Response.json(asked.get("response") === TOKEN ? said : { success: false }, { status });
   });
 
@@ -57,6 +58,7 @@ function gate(env: Env = ENV, askCloudflare: typeof fetch = cloudflare()) {
       now: () => now,
       pause,
       hosts: new Set(["tv.vvhybe.app"]),
+      sitekey: SITEKEY,
       ask: askCloudflare,
     });
   };
@@ -95,7 +97,7 @@ describe("the studio's gate", () => {
     expect(cookie).not.toContain(LOGIN.password);
   });
 
-  it("is closed to everybody where the login or a key of Turnstile's is missing, or the password is short", async () => {
+  it("is closed to everybody where the login or Turnstile's secret is missing, or the password is short", async () => {
     for (const env of [
       {},
       ...Object.keys(ENV).flatMap((name) => [
@@ -103,7 +105,6 @@ describe("the studio's gate", () => {
         { ...ENV, [name]: "" },
       ]),
       { ...ENV, STUDIO_PASSWORD: "fifteen letters" },
-      { ...ENV, TURNSTILE_SITEKEY: '"><script>alert(1)</script>' },
     ] as Env[]) {
       const g = gate(env);
       for (const r of [
@@ -153,8 +154,8 @@ describe("the studio's gate", () => {
     const g = gate();
     for (const r of [await g.ask("/studio/"), await g.signIn("x", "y"), await g.signIn("x", "y", { token: "no" })]) {
       const text = await r.text();
-      expect(text).toContain(`data-sitekey="${KEYS.TURNSTILE_SITEKEY}" data-action="studio-login"`);
-      expect(text).not.toContain(KEYS.TURNSTILE_SECRET);
+      expect(text).toContain(`data-sitekey="${SITEKEY}" data-action="studio-login"`);
+      expect(text).not.toContain(TURNSTILE_SECRET);
     }
   });
 

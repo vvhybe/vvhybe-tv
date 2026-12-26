@@ -26,3 +26,9 @@ public/mark.bin
 
 # what the channel's own films are drawn and mixed from: other people's recordings and footage (onair/README.md)
 onair/material
+
+# secrets: never in the repository
+.env
+.env.*
+!.env.example
+.dev.vars*
