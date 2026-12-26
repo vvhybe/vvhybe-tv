@@ -1,6 +1,7 @@
 # generated, or not ours to format
 pnpm-lock.yaml
 dist/
+dist-studio/
 test-results/
 playwright-report/
 .superpowers/

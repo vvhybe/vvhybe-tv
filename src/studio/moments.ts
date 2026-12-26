@@ -1,15 +1,15 @@
-// The channel's moments, to be looked at without waiting for a film to end: a whole break, a trailer of each tone, what is
+// The documentary channel's moments, to be looked at without waiting for a film to end: a whole break, a trailer of each tone, what is
 // next, a film as it begins, each of the channel's own films; and every film's trailer. Each is a stretch of the running
 // order still to come, so what plays is the channel itself, at that second.
-import { planBreak, type Piece } from "../break/plan";
-import type { Clock } from "../../clock/clock";
-import { smallFrameUrl } from "../../player/posters";
-import { TRAILERS } from "../content/trailers";
-import { MOMENTS } from "../content/words";
-import { TOLD_OF } from "../director";
-import type { Programme } from "../schedule/programme";
-import type { Showing } from "../schedule/types";
-import { SPOTS, stillUrl, type Spot } from "../spots/spots";
+import { planBreak, type Piece } from "../documentary/break/plan";
+import type { Clock } from "../clock/clock";
+import { smallFrameUrl } from "../player/posters";
+import { TRAILERS } from "../documentary/content/trailers";
+import { TOLD_OF } from "../documentary/director";
+import type { Programme } from "../documentary/schedule/programme";
+import type { Showing } from "../documentary/schedule/types";
+import { SPOTS, stillUrl, type Spot } from "../documentary/spots/spots";
+import { STUDIO } from "./words";
 
 export type Moment = {
   id: string;
@@ -69,12 +69,12 @@ export function momentsOf(programme: Programme, now: number): { kinds: Moment[];
   if (!whole) return { kinds: [], trailers };
 
   const { showing, next, pieces } = whole;
-  const kind = (id: keyof typeof MOMENTS.kinds, span: Pick<Moment, "from" | "to" | "picture">): Moment => ({
+  const kind = (id: keyof typeof STUDIO.kinds, span: Pick<Moment, "from" | "to" | "picture">): Moment => ({
     id,
-    ...MOMENTS.kinds[id],
+    ...STUDIO.kinds[id],
     ...span,
   });
-  const of = (id: keyof typeof MOMENTS.kinds, p: Piece | undefined) =>
+  const of = (id: keyof typeof STUDIO.kinds, p: Piece | undefined) =>
     p ? [kind(id, { from: p.from, to: p.to, picture: pictureOf(p) })] : [];
   const tone = (t: string) => pieces.find((p) => p.kind === "trailer" && p.trailer.tone === t);
   const spot = (id: Spot) => of(id, spots.get(id));

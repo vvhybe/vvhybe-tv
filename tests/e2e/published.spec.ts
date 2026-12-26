@@ -1,0 +1,22 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { STUDIO } from "../../src/studio/words";
+
+// What is published has no studio in it: its address is the door's, and none of its words are in what is sent out.
+
+for (const path of ["/studio/", "/moments/"])
+  test(`${path} is only another way to the door`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator("[data-door]")).toBeVisible();
+    await expect(page.locator("[data-studio]")).toHaveCount(0);
+  });
+
+test("none of the studio is in the published files", () => {
+  test.skip(!existsSync("dist/assets"), "a deployed site is being tested");
+  const files = readdirSync("dist/assets").filter((f) => f.endsWith(".js"));
+  expect(files.length).toBeGreaterThan(3);
+  for (const f of files) {
+    const text = readFileSync(`dist/assets/${f}`, "utf8");
+    for (const word of [STUDIO.title, STUDIO.how, STUDIO.all, "data-monitor"]) expect(text).not.toContain(word);
+  }
+});

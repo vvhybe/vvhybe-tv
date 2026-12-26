@@ -12,6 +12,7 @@ public/music/*.mp3
 
 node_modules/
 dist/
+dist-studio/
 .vite/
 test-results/
 playwright-report/

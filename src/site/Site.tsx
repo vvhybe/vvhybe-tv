@@ -13,25 +13,34 @@ const CHANNEL = {
   kids: lazy(() => load.kids().then((m) => ({ default: m.Channel }))),
   documentary: lazy(() => load.documentary().then((m) => ({ default: m.Documentary }))),
 };
-const Moments = lazy(() => import("../documentary/moments/Moments").then((m) => ({ default: m.Moments })));
+/** The studio is the maker's own: in development, and in `pnpm studio`. What is published has none of it. */
+const Studio =
+  import.meta.env.DEV || import.meta.env.MODE === "studio"
+    ? lazy(() => import("../studio/Studio").then((m) => ({ default: m.Studio })))
+    : null;
+const here = () => routeOf(location.pathname, !!Studio);
 /** Loads a channel's code ahead; what fails here is asked for again when it opens. */
 const ahead = (channel: ChannelName) => void load[channel]().catch(() => {});
 
-/** Whose page it is: the moments are the documentary channel's. */
-const channelOf = (route: Exclude<Route, "door">): ChannelName => (route === "moments" ? "documentary" : route);
+const TITLE: Record<Route, string> = {
+  door: DOOR.title,
+  kids: `vvhybe · ${CHANNEL_NAME.kids}`,
+  documentary: `vvhybe · ${CHANNEL_NAME.documentary}`,
+  studio: "vvhybe · studio",
+};
 
 export function Site({ flat }: { flat: boolean }) {
-  const [route, setRoute] = useState<Route>(() => routeOf(location.pathname));
-  const [last, setLast] = useState<ChannelName>(route === "door" ? "kids" : channelOf(route));
+  const [route, setRoute] = useState(here);
+  const [last, setLast] = useState<ChannelName>(route === "documentary" ? route : "kids");
   const [throughDoor, setThroughDoor] = useState(false);
 
   useEffect(() => {
-    const read = () => setRoute(routeOf(location.pathname));
+    const read = () => setRoute(here());
     addEventListener("popstate", read);
     return () => removeEventListener("popstate", read);
   }, []);
   useEffect(() => {
-    document.title = route === "door" ? DOOR.title : `vvhybe · ${CHANNEL_NAME[channelOf(route)]}`;
+    document.title = TITLE[route];
   }, [route]);
 
   const open = useCallback((channel: ChannelName) => {
@@ -42,15 +51,17 @@ export function Site({ flat }: { flat: boolean }) {
   }, []);
   const back = useCallback(() => {
     leave();
-    setRoute(routeOf(location.pathname)); // popstate says the rest, when the door is a step back
+    setRoute(here()); // popstate says the rest, when the door is a step back
   }, []);
 
   if (route === "door") return <Door first={last} onLook={ahead} onOpen={open} />;
-  if (route === "moments")
+  if (route === "studio")
     return (
-      <Suspense>
-        <Moments flat={flat} onBack={back} />
-      </Suspense>
+      Studio && (
+        <Suspense>
+          <Studio flat={flat} onBack={back} />
+        </Suspense>
+      )
     );
   const Channel = CHANNEL[route];
   return (

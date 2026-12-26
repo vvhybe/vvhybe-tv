@@ -1,11 +1,11 @@
 // One of the channel's moments, played: the channel itself, on a clock that stands where the moment begins. It runs a
 // few seconds under a cover first, without sound, as its films are fetched; and goes back to the others when it is over.
 import { useEffect, useState } from "react";
-import { cx } from "../../lib/cx";
-import { isBack } from "../../tv/remote";
-import { MOMENTS } from "../content/words";
-import { Documentary } from "../Documentary";
+import { cx } from "../lib/cx";
+import { isBack } from "../tv/remote";
+import { Documentary } from "../documentary/Documentary";
 import { runFrom, type Moment } from "./moments";
+import { STUDIO } from "./words";
 
 /** What the films of a cut take to be ready, as they are on the air. */
 const COVER_MS = 8000;
@@ -62,7 +62,7 @@ export function Playing({ moment, flat, onDone }: Props) {
       >
         <div className={cx("flex flex-col items-center", shown && "invisible")}>
           <h1 className="text-[4vw] leading-[1.4] font-medium">{moment.title}</h1>
-          <p className="text-[1.6vw] leading-[1.8] font-light text-sand/70">{MOMENTS.ready}</p>
+          <p className="text-[1.6vw] leading-[1.8] font-light text-sand/70">{STUDIO.ready}</p>
           <div className="mt-[2vw] h-0.5 w-[24vw] bg-sand/15">
             <div
               className="h-full origin-right bg-ember transition-transform ease-linear"
@@ -80,7 +80,7 @@ export function Playing({ moment, flat, onDone }: Props) {
           !pointed && "pointer-events-none opacity-0",
         )}
       >
-        {MOMENTS.back}
+        {STUDIO.back}
       </button>
     </div>
   );

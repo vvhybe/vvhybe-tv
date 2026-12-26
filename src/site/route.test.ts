@@ -12,10 +12,16 @@ describe("the address", () => {
     ["/kids", "kids"],
     ["/kids/", "kids"],
     ["/documentary/", "documentary"],
-    ["/moments", "moments"],
+    ["/studio/", "door"],
+    ["/moments/", "door"],
     ["/documentaryfilms", "door"],
     ["/anything/else", "door"],
   ])("%s is the %s", (path, route) => expect(routeOf(path)).toBe(route));
+
+  it("has a studio only where there is one", () => {
+    expect(routeOf("/studio/", true)).toBe("studio");
+    expect(routeOf("/studio", true)).toBe("studio");
+  });
 
   it("opens a channel one step on, keeping what the address asks for", () => {
     const p = page(null, "?tier=flat");

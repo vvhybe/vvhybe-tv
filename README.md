@@ -47,8 +47,10 @@ pnpm dev
 
 The door answers at [localhost:5173](http://localhost:5173), the channels at `/kids/` and `/documentary/`, and the about
 page (privacy and credits) at [`/about/`](http://localhost:5173/about/). Hours are in Morocco's time; the children's
-channel sleeps outside them, the documentaries don't. `/moments/` plays the documentary channel's opening, idents and trailers,
-what is next, a film's beginning and a whole break on request, without waiting for a film to end.
+channel sleeps outside them, the documentaries don't. 
+
+`pnpm studio` builds the maker's own page and serves it at `localhost:4186/studio/`: what both channels show this second, and
+every moment of the documentary channel, played on request. It is never part of what `pnpm build` publishes.
 
 ```sh
 pnpm check       # lint, types, formatting

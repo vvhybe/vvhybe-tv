@@ -1,36 +1,39 @@
-// The page of the channel's moments: twelve kinds of them, and every trailer, to choose from with a remote, a mouse or a
-// finger, and see as they are aired. The eye watches over it from the top.
+// The studio: the maker's own page, never published (site/Site.tsx). Both channels as they are now; and the documentary
+// channel's moments, twelve kinds of them and every trailer, to choose from with a mouse or a remote and see as they
+// are aired.
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createClock, fetchTime } from "../../clock/clock";
-import { cx } from "../../lib/cx";
-import { fullScreen } from "../../tv/fullScreen";
-import { isBack } from "../../tv/remote";
-import { Television } from "../../tv/Television";
-import { LISTING } from "../content/films";
-import { MOMENTS } from "../content/words";
-import { createProgramme } from "../schedule/programme";
+import { createClock, fetchTime, type Clock } from "../clock/clock";
+import { cx } from "../lib/cx";
+import { fullScreen } from "../tv/fullScreen";
+import { isBack } from "../tv/remote";
+import { Television } from "../tv/Television";
+import { LISTING } from "../documentary/content/films";
+import { createProgramme } from "../documentary/schedule/programme";
 import { COLUMNS, momentsOf, stepTo, type Moment } from "./moments";
+import { Monitors } from "./Monitors";
 import { Playing } from "./Playing";
+import { STUDIO } from "./words";
 
 type Props = { flat: boolean; onBack: () => void };
 
 const SCREEN_H = 1080;
+const H2 = "mb-6 text-[32px] leading-[1.4] font-medium";
 
-/** The moments still to come, once the hour is known. */
-function useMoments() {
-  const [moments, setMoments] = useState<ReturnType<typeof momentsOf> | null>(null);
+/** The server's clock, and the moments still to come, once the hour is known. */
+function useStudio() {
+  const [studio, setStudio] = useState<{ clock: Clock; moments: ReturnType<typeof momentsOf> } | null>(null);
   useEffect(() => {
     let gone = false;
     const clock = createClock(fetchTime, () => performance.now());
     void clock
       .sync()
-      .then(() => !gone && setMoments(momentsOf(createProgramme(LISTING), clock.now())))
+      .then(() => !gone && setStudio({ clock, moments: momentsOf(createProgramme(LISTING), clock.now()) }))
       .catch(() => {}); // no network, and nothing to show without it
     return () => {
       gone = true;
     };
   }, []);
-  return moments;
+  return studio;
 }
 
 type CardProps = {
@@ -81,8 +84,8 @@ function lookAt(list: HTMLElement | null, at: number) {
   list.scrollTop = at < COLUMNS ? 0 : card.offsetTop - (SCREEN_H - card.offsetHeight) / 2;
 }
 
-export function Moments({ flat, onBack }: Props) {
-  const moments = useMoments();
+export function Studio({ flat, onBack }: Props) {
+  const { clock = null, moments = null } = useStudio() ?? {};
   const [looked, setLooked] = useState(0);
   const [playing, setPlaying] = useState<Moment | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -137,23 +140,23 @@ export function Moments({ flat, onBack }: Props) {
     <Television>
       <div
         ref={root}
-        data-moments
+        data-studio
         lang="ar"
         dir="rtl"
         className="absolute inset-0 [scrollbar-width:none] overflow-x-hidden overflow-y-auto bg-black font-film text-sand [&::-webkit-scrollbar]:hidden"
       >
-        <header className="relative h-[430px] overflow-hidden">
-          <img src="/eyes/open.webp" alt="" className="absolute -top-[250px] -left-[330px] h-[1080px] w-[1920px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,#000,transparent_70%)]" />
-          <h1 className="absolute right-[76px] bottom-[96px] text-[72px] leading-[1.3] font-medium">{MOMENTS.title}</h1>
-          <p className="absolute right-[76px] bottom-[42px] text-[28px] leading-[1.5] font-light text-sand/75">
-            {MOMENTS.how}
+        <header className="relative h-[486px]">
+          <h1 className="absolute top-[40px] right-[76px] text-[62px] leading-[1.3] font-medium">{STUDIO.title}</h1>
+          <p className="absolute top-[124px] right-[76px] text-[24px] leading-[1.5] font-light text-sand/70">
+            {STUDIO.how}
           </p>
+          <Monitors clock={clock} />
         </header>
         {moments && (
-          <main className="px-[76px] pt-2 pb-16">
+          <main className="px-[76px] pb-16">
+            <h2 className={H2}>{STUDIO.moments}</h2>
             {row(moments.kinds, 0)}
-            <h2 className="mt-4 mb-8 text-[38px] leading-[1.4] font-medium">{MOMENTS.all}</h2>
+            <h2 className={cx(H2, "mt-4")}>{STUDIO.all}</h2>
             {row(moments.trailers, moments.kinds.length)}
           </main>
         )}

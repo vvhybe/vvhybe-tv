@@ -6,7 +6,7 @@ const local = "http://localhost:4178";
 // the probes (src/stage/StageProbe.tsx, src/break/BreakProbe.tsx, src/tv/SceneProbe.tsx) exist only in development, and
 // only there can a page be asked for one module of the channel, so their tests run against Vite's dev server
 const dev = "http://localhost:4179";
-const DRAWN = [/stage3d/, /break\.spec/, /scenes\.spec/, /solid\.spec/];
+const DRAWN = [/stage3d/, /break\.spec/, /scenes\.spec/, /solid\.spec/, /studio\.spec/];
 const chrome = { ...devices["Desktop Chrome"], colorScheme: "dark" as const }; // the television is always night
 
 export default defineConfig({

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { pieceAt, planBreak } from "../break/plan";
-import { LISTING } from "../content/films";
-import { TRAILERS } from "../content/trailers";
-import { TOLD_OF } from "../director";
-import { createProgramme } from "../schedule/programme";
-import { SPOTS } from "../spots/spots";
+import { pieceAt, planBreak } from "../documentary/break/plan";
+import { LISTING } from "../documentary/content/films";
+import { TRAILERS } from "../documentary/content/trailers";
+import { TOLD_OF } from "../documentary/director";
+import { createProgramme } from "../documentary/schedule/programme";
+import { SPOTS } from "../documentary/spots/spots";
 import { COLUMNS, momentsOf, runFrom, stepTo } from "./moments";
 
 const programme = createProgramme(LISTING);
