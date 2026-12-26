@@ -1,7 +1,6 @@
 // /studio, and everything under it: only for whoever has the login (server/studio/gate.ts).
 import { attemptsIn } from "../../server/studio/attempts.ts";
-import { studio } from "../../server/studio/gate.ts";
-import type { Env } from "../../server/studio/login.ts";
+import { studio, type Env } from "../../server/studio/gate.ts";
 import { site } from "../../server/studio/site.js";
 
 const HOSTS = new Set(["tv.vvhybe.app"]);
@@ -14,4 +13,5 @@ export const onRequest = ({ request, env }: { request: Request; env: Env }) =>
     now: () => Date.now(),
     pause: () => new Promise((done) => setTimeout(done, PAUSE_MS)),
     hosts: HOSTS,
+    ask: (...request) => fetch(...request),
   });

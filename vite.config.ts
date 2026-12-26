@@ -57,7 +57,18 @@ function studioGate(): Plugin {
             ...(body.length && { body: Buffer.concat(body) }),
           }),
           process.env,
-          { site, attempts: attemptsIn(cache), now: Date.now, pause: async () => {}, hosts: new Set(["localhost"]) },
+          {
+            site,
+            attempts: attemptsIn(cache),
+            now: Date.now,
+            pause: async () => {},
+            hosts: new Set(["localhost"]),
+            // the tests' stand-in for Cloudflare's answer (tests/e2e/login.spec.ts)
+            ask: async (_, init) => {
+              const success = (init?.body as URLSearchParams).get("response") === "the tests' token";
+              return Response.json({ success, action: "studio-login", hostname: "localhost" });
+            },
+          },
         );
         res.statusCode = answer.status;
         answer.headers.forEach((value, name) => res.setHeader(name, value));

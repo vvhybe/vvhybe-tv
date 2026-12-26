@@ -10,7 +10,12 @@ const DRAWN = [/stage3d/, /break\.spec/, /scenes\.spec/, /solid\.spec/, /studio\
 const chrome = { ...devices["Desktop Chrome"], colorScheme: "dark" as const }; // the television is always night
 
 /** For the tests' own preview, on this machine: no login of anybody's. */
-export const STUDIO_LOGIN = { STUDIO_USER: "tester", STUDIO_PASSWORD: "only for the tests, on localhost" };
+export const STUDIO_LOGIN = {
+  STUDIO_USER: "tester",
+  STUDIO_PASSWORD: "only for the tests, on localhost",
+  TURNSTILE_SITEKEY: "1x00000000000000000000AA", // Cloudflare's own, for testing
+  TURNSTILE_SECRET: "of no use anywhere",
+};
 
 export default defineConfig({
   testDir: "tests/e2e",

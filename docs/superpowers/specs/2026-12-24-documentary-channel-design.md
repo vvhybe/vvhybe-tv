@@ -120,7 +120,10 @@ published.
 **Its login** (`server/studio`, `functions/studio`). One name and one password, kept as secrets in Cloudflare's settings
 (`STUDIO_USER`, `STUDIO_PASSWORD`) and nowhere else. With none set, or a password under 16 letters, the studio is closed to
 everybody. A session is a signed note of when it ends (12 hours), in a cookie no script can read; the key is made from the
-login, so a new password ends every session. Five wrong guesses rest an address for a quarter of an hour. It answers to
+login, so a new password ends every session. Turnstile, Cloudflare's own test of whether it is a person, comes before the
+password: the function asks Cloudflare what each token is worth, and takes only one made on this page of this host, so a
+program never learns whether a password was right. Its two keys are kept with the login (`TURNSTILE_SITEKEY`,
+`TURNSTILE_SECRET`), and without them the studio is closed too. Five wrong guesses rest an address for a quarter of an hour. It answers to
 `tv.vvhybe.app` only, not to Cloudflare's copies of each version.
 
 Its files are packed into the function that guards them (`scripts/pack-studio.ts`), not put among the public ones. Measured in

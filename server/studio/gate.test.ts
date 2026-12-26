@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { attemptsIn, household, REST_S, TRIES } from "./attempts";
-import { studio, type StudioSite } from "./gate";
-import { openSession, SESSION_S, type Env } from "./login";
+import { studio, type Env, type StudioSite } from "./gate";
+import { openSession, SESSION_S } from "./login";
 
 const ORIGIN = "https://tv.vvhybe.app";
 const NOW = Date.UTC(2026, 11, 26, 12);
 const LOGIN = { user: "director", password: "sixteen letters, at least" };
-const ENV: Env = { STUDIO_USER: LOGIN.user, STUDIO_PASSWORD: LOGIN.password };
+const KEYS = { TURNSTILE_SITEKEY: "0x4AAAAAAAexampleKey", TURNSTILE_SECRET: "turnstile's own secret" };
+const ENV: Env = { STUDIO_USER: LOGIN.user, STUDIO_PASSWORD: LOGIN.password, ...KEYS };
+const TOKEN = "a person's token";
 const SECRET = "the studio itself";
 const site: StudioSite = {
   headers: { "content-security-policy": "default-src 'self'" },
@@ -32,7 +34,17 @@ function fakeCache(now: () => number) {
   } as unknown as Pick<Cache, "match" | "put" | "delete">;
 }
 
-function gate(env: Env = ENV) {
+/** What Cloudflare says of a token, faked: yes to one, and only when it is asked as it should be. */
+const yes = { success: true, action: "studio-login", hostname: "tv.vvhybe.app" };
+const cloudflare = (said: unknown = yes, status = 200) =>
+  vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    const asked = init!.body as URLSearchParams;
+    expect(url).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+    expect(asked.get("secret")).toBe(KEYS.TURNSTILE_SECRET);
+    return Response.json(asked.get("response") === TOKEN ? said : { success: false }, { status });
+  });
+
+function gate(env: Env = ENV, askCloudflare: typeof fetch = cloudflare()) {
   let now = NOW;
   const pause = vi.fn(async () => {});
   const attempts = attemptsIn(fakeCache(() => now));
@@ -45,14 +57,19 @@ function gate(env: Env = ENV) {
       now: () => now,
       pause,
       hosts: new Set(["tv.vvhybe.app"]),
+      ask: askCloudflare,
     });
   };
-  const signIn = (user: string, password: string, { ip = "192.0.2.7", ...headers }: Record<string, string> = {}) =>
+  const signIn = (
+    user: string,
+    password: string,
+    { ip = "192.0.2.7", token = TOKEN, ...headers }: Record<string, string> = {},
+  ) =>
     ask("/studio/login", {
       method: "POST",
       ip,
       headers: { origin: ORIGIN, "content-type": "application/x-www-form-urlencoded", ...headers },
-      body: new URLSearchParams({ user, password }).toString(),
+      body: new URLSearchParams({ user, password, "cf-turnstile-response": token }).toString(),
     });
   const withCookie = (cookie: string, path = "/studio/") => ask(path, { headers: { cookie } });
   return { ask, signIn, withCookie, pause, wait: (s: number) => void (now += s * 1000) };
@@ -78,14 +95,16 @@ describe("the studio's gate", () => {
     expect(cookie).not.toContain(LOGIN.password);
   });
 
-  it("is closed to everybody where no login is set, or a short one", async () => {
+  it("is closed to everybody where the login or a key of Turnstile's is missing, or the password is short", async () => {
     for (const env of [
       {},
-      { STUDIO_USER: "director" },
-      { STUDIO_PASSWORD: LOGIN.password },
-      { STUDIO_USER: "director", STUDIO_PASSWORD: "" },
-      { STUDIO_USER: "director", STUDIO_PASSWORD: "fifteen letters" },
-    ]) {
+      ...Object.keys(ENV).flatMap((name) => [
+        { ...ENV, [name]: undefined },
+        { ...ENV, [name]: "" },
+      ]),
+      { ...ENV, STUDIO_PASSWORD: "fifteen letters" },
+      { ...ENV, TURNSTILE_SITEKEY: '"><script>alert(1)</script>' },
+    ] as Env[]) {
       const g = gate(env);
       for (const r of [
         await g.ask("/studio/"),
@@ -95,8 +114,47 @@ describe("the studio's gate", () => {
       ]) {
         expect(r.status).toBe(503);
         expect(r.headers.get("set-cookie")).toBeNull();
-        expect(await r.text()).not.toContain(SECRET);
+        const text = await r.text();
+        expect(text).not.toContain(SECRET);
+        expect(text).not.toContain("<script");
       }
+    }
+  });
+
+  it("does not look at a password before Cloudflare has said it is a person", async () => {
+    for (const [said, status] of [
+      [{ ...yes, success: false }, 200],
+      [{ ...yes, success: "true" }, 200],
+      [{ ...yes, action: "contact" }, 200], // a token of another page
+      [{ ...yes, hostname: "example.com" }, 200], // of another site, or Cloudflare's own for testing
+      [{ success: true }, 200],
+      [yes, 500],
+      [null, 200],
+    ] as const) {
+      const g = gate(ENV, cloudflare(said, status));
+      const right = await g.signIn(LOGIN.user, LOGIN.password);
+      const wrong = await g.signIn(LOGIN.user, "a wrong password, as long");
+      for (const r of [right, wrong]) expect([r.status, r.headers.get("set-cookie")]).toEqual([403, null]);
+      expect(await right.text()).toBe(await wrong.text());
+    }
+  });
+
+  it("stays shut when Cloudflare does not answer, or there is no token to ask about", async () => {
+    const silent = gate(ENV, () => Promise.reject(new Error("no network")));
+    expect((await silent.signIn(LOGIN.user, LOGIN.password)).status).toBe(403);
+    const ask = cloudflare();
+    const g = gate(ENV, ask);
+    for (const token of ["", "x".repeat(2049)])
+      expect((await g.signIn(LOGIN.user, LOGIN.password, { token })).status).toBe(403);
+    expect(ask).not.toHaveBeenCalled();
+  });
+
+  it("tells the page its sitekey, and nobody the secret", async () => {
+    const g = gate();
+    for (const r of [await g.ask("/studio/"), await g.signIn("x", "y"), await g.signIn("x", "y", { token: "no" })]) {
+      const text = await r.text();
+      expect(text).toContain(`data-sitekey="${KEYS.TURNSTILE_SITEKEY}" data-action="studio-login"`);
+      expect(text).not.toContain(KEYS.TURNSTILE_SECRET);
     }
   });
 
@@ -200,6 +258,10 @@ describe("the studio's gate", () => {
     expect(r.headers.get("content-security-policy")).toContain("default-src 'none'");
     expect(r.headers.get("x-robots-tag")).toContain("noindex");
     expect(r.headers.get("cache-control")).toContain("no-store");
-    expect(await r.text()).not.toContain("<script");
+    // Turnstile's script is the only one there is, or may be
+    expect(r.headers.get("content-security-policy")).toContain("script-src https://challenges.cloudflare.com;");
+    expect((await r.text()).match(/<script[^>]*>/g)).toEqual([
+      '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer>',
+    ]);
   });
 });

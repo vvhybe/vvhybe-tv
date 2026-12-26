@@ -2,8 +2,12 @@
 // function (scripts/pack-studio.ts), never put among the site's public ones, so there is no address that goes round it.
 // It only ever shows; there is nothing in it, or behind it, that changes what the channels air.
 import { TRIES, type Attempts } from "./attempts.ts";
-import { loginOf, matches, openSession, SESSION_S, sessionHolds, type Env, type Login } from "./login.ts";
+import { CHALLENGES, isHuman, TOKEN_FIELD, turnstileOf, type Env as TurnstileEnv, type Turnstile } from "./human.ts";
+import { loginOf, matches, openSession, SESSION_S, sessionHolds, type Env as LoginEnv, type Login } from "./login.ts";
 import { frontPage, type Said } from "./page.ts";
+
+/** What its owner sets, in Cloudflare's settings: a name, a password, and Turnstile's two keys. */
+export type Env = LoginEnv & TurnstileEnv;
 
 export type StudioSite = {
   /** the headers the site gives its own pages (public/_headers) */
@@ -19,13 +23,15 @@ export type GateDeps = {
   pause(): Promise<void>;
   /** the only names the studio answers to: not the copies Cloudflare makes of every version, each at its own address */
   hosts: ReadonlySet<string>;
+  /** asks Cloudflare what a token is worth */
+  ask: typeof fetch;
 };
 
 /** `__Host-`: a browser takes it over HTTPS only, and gives it back to this very host only. */
 const COOKIE = "__Host-studio";
 const HOME = "/studio/";
-/** The most a name and a password can take. */
-const FORM_MAX = 2048;
+/** The most a name, a password and a token can take. */
+const FORM_MAX = 4096;
 
 const PRIVATE = {
   "cache-control": "private, no-store",
@@ -40,6 +46,8 @@ const FRONT_CSP = [
   "default-src 'none'",
   "img-src 'self'",
   "style-src 'unsafe-inline'",
+  `script-src ${CHALLENGES}`,
+  `frame-src ${CHALLENGES}`,
   "form-action 'self'",
   "base-uri 'none'",
   "frame-ancestors 'none'",
@@ -47,14 +55,13 @@ const FRONT_CSP = [
 
 const plain = (status: number, text: string, headers: Record<string, string> = {}) =>
   new Response(text, { status, headers: { ...PRIVATE, "content-type": "text/plain; charset=utf-8", ...headers } });
-const front = (status: number, said: Said = null, headers: Record<string, string> = {}) =>
-  new Response(frontPage(said), {
+const front = (status: number, said: Said, sitekey: string | null) =>
+  new Response(frontPage(said, sitekey), {
     status,
     headers: {
       ...PRIVATE,
       "content-type": "text/html; charset=utf-8",
       "content-security-policy": FRONT_CSP,
-      ...headers,
     },
   });
 const goHome = (cookie: string) =>
@@ -78,14 +85,19 @@ async function formIn(request: Request) {
   return text.length > FORM_MAX ? null : new URLSearchParams(text);
 }
 
-async function signIn(request: Request, login: Login, d: GateDeps) {
-  const address = request.headers.get("cf-connecting-ip") ?? "nobody";
-  if ((await d.attempts.of(address)) >= TRIES) return front(429, "wait");
+async function signIn(request: Request, login: Login, turnstile: Turnstile, d: GateDeps) {
+  const { hostname } = new URL(request.url);
+  const ip = request.headers.get("cf-connecting-ip");
+  const address = ip ?? "nobody";
+  if ((await d.attempts.of(address)) >= TRIES) return front(429, "wait", turnstile.sitekey);
   const form = await formIn(request);
   if (!form) return plain(400, "");
+  // before the password is looked at: a program does not learn even that it was wrong
+  if (!(await isHuman(turnstile, form.get(TOKEN_FIELD) ?? "", { hostname, address: ip }, d.ask)))
+    return front(403, "robot", turnstile.sitekey);
   if (!(await matches(login, form.get("user") ?? "", form.get("password") ?? ""))) {
     await Promise.all([d.attempts.add(address), d.pause()]);
-    return front(401, "wrong");
+    return front(401, "wrong", turnstile.sitekey);
   }
   await d.attempts.forget(address);
   return goHome(cookieOf(await openSession(login, d.now()), SESSION_S));
@@ -95,18 +107,19 @@ export async function studio(request: Request, env: Env, d: GateDeps): Promise<R
   const { hostname, origin, pathname } = new URL(request.url);
   if (!d.hosts.has(hostname)) return plain(404, "");
   const login = loginOf(env);
-  if (!login) return front(503, "closed");
+  const turnstile = turnstileOf(env);
+  if (!login || !turnstile) return front(503, "closed", null);
 
   if (request.method === "POST") {
     // only a page of this very site may ask for something to be done
     if (request.headers.get("origin") !== origin) return plain(403, "");
-    if (pathname === "/studio/login") return signIn(request, login, d);
+    if (pathname === "/studio/login") return signIn(request, login, turnstile, d);
     if (pathname === "/studio/logout") return goHome(cookieOf("", 0));
     return plain(405, "", { allow: "GET, HEAD" });
   }
   if (request.method !== "GET" && request.method !== "HEAD") return plain(405, "", { allow: "GET, HEAD" });
 
-  if (!(await sessionHolds(login, sessionIn(request), d.now()))) return front(401);
+  if (!(await sessionHolds(login, sessionIn(request), d.now()))) return front(401, null, turnstile.sitekey);
   const file = Object.hasOwn(d.site.files, pathname) ? d.site.files[pathname] : null;
   if (!file)
     return pathname === HOME
