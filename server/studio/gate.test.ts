@@ -172,6 +172,18 @@ describe("the studio's gate", () => {
     }
   });
 
+  it("takes no notice of a line break or a space that came along when a value was pasted", async () => {
+    const g = gate({
+      STUDIO_USER: `${LOGIN.user}\n`,
+      STUDIO_PASSWORD: ` ${LOGIN.password}\r\n`,
+      TURNSTILE_SECRET: `${TURNSTILE_SECRET}\n`,
+    });
+    expect((await g.signIn(LOGIN.user, LOGIN.password)).status).toBe(303);
+    expect((await g.signIn(LOGIN.user, `${LOGIN.password} `)).status).toBe(303);
+    expect((await gate({ ...ENV, STUDIO_PASSWORD: `fifteen letters\n` }).ask("/studio/")).status).toBe(503);
+    expect((await gate({ ...ENV, TURNSTILE_SECRET: "\n" }).ask("/studio/")).status).toBe(503);
+  });
+
   it("turns away a wrong name, a wrong password, and both, with one and the same answer", async () => {
     const g = gate();
     const answers = [

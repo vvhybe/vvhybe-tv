@@ -8,8 +8,12 @@ export type Login = { user: string; password: string };
 export const PASSWORD_MIN = 16;
 export const SESSION_S = 12 * 3600;
 
+/** A value without what a paste may bring along at its ends: Cloudflare's box for one takes line breaks, and shows none. */
+export const pasted = (value: string | null | undefined) => value?.trim() ?? "";
+
 /** The login, or null where none is set, or one that is too weak: then nobody may, rather than everybody. */
-export function loginOf({ STUDIO_USER: user, STUDIO_PASSWORD: password }: Env): Login | null {
+export function loginOf(env: Env): Login | null {
+  const [user, password] = [pasted(env.STUDIO_USER), pasted(env.STUDIO_PASSWORD)];
   return user && password && password.length >= PASSWORD_MIN ? { user, password } : null;
 }
 

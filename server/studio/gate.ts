@@ -3,7 +3,16 @@
 // It only ever shows; there is nothing in it, or behind it, that changes what the channels air.
 import { TRIES, type Attempts } from "./attempts.ts";
 import { CHALLENGES, isHuman, TOKEN_FIELD, type Env as TurnstileEnv } from "./human.ts";
-import { loginOf, matches, openSession, SESSION_S, sessionHolds, type Env as LoginEnv, type Login } from "./login.ts";
+import {
+  loginOf,
+  matches,
+  openSession,
+  pasted,
+  SESSION_S,
+  sessionHolds,
+  type Env as LoginEnv,
+  type Login,
+} from "./login.ts";
 import { frontPage, type Said } from "./page.ts";
 
 /** What its owner sets, in Cloudflare's settings: a name, a password, and Turnstile's secret. */
@@ -97,7 +106,7 @@ async function signIn(request: Request, login: Login, secret: string, d: GateDep
   // before the password is looked at: a program does not learn even that it was wrong
   if (!(await isHuman(secret, form.get(TOKEN_FIELD) ?? "", { hostname, address: ip }, d.ask)))
     return front(403, "robot", d.sitekey);
-  if (!(await matches(login, form.get("user") ?? "", form.get("password") ?? ""))) {
+  if (!(await matches(login, pasted(form.get("user")), pasted(form.get("password"))))) {
     await Promise.all([d.attempts.add(address), d.pause()]);
     return front(401, "wrong", d.sitekey);
   }
@@ -109,7 +118,7 @@ export async function studio(request: Request, env: Env, d: GateDeps): Promise<R
   const { hostname, origin, pathname } = new URL(request.url);
   if (!d.hosts.has(hostname)) return plain(404, "");
   const login = loginOf(env);
-  const secret = env.TURNSTILE_SECRET;
+  const secret = pasted(env.TURNSTILE_SECRET);
   if (!login || !secret) return front(503, "closed", null);
 
   if (request.method === "POST") {
