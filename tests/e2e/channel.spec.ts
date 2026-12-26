@@ -65,10 +65,15 @@ test("switched on before a slot, it tunes in, plays with YouTube's title and log
   // between slots: the next one's face, under «التالي»
   await expect(page.locator('[data-say="next"][data-on] [data-hand]')).toHaveText(slot.show.name);
 
-  await page.clock.runFor(9000); // the slot's signal: static, the player hidden
+  // on to a moment of the slot, however long the page took to load: its signal lasts 2.7 seconds
+  const into = async (s: number) => {
+    const at = -10_000 + (await page.evaluate(() => Date.now())) - browserFrom;
+    await page.clock.runFor(s * 1000 - at);
+  };
+  await into(1.5); // the slot's signal: static, the player hidden
   await expect(page.locator("[data-signal][data-on]")).toBeVisible();
   await expect(page.locator("[data-player]")).toBeHidden();
-  await page.clock.runFor(3500); // on air
+  await into(5); // on air
   await expect(page.locator("[data-player]")).toBeVisible();
   expect(await place(page)).toEqual([0, 0, 1920, 1080]);
   await expect(page.locator("[data-band] [data-name]")).toHaveText(slot.show.name);
