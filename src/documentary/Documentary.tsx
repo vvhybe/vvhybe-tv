@@ -24,6 +24,9 @@ import { DrawnStage, FlatStage } from "./draw/Stage";
 import { createDrawn, type Canvases } from "./draw/webgl";
 import { createReel, type ReelView } from "./film/reel";
 import { Reel } from "./film/Reel";
+import { Lens } from "./lens/Lens";
+import type { LensView } from "./lens/lens";
+import { Plates, type PlatesView } from "./plate/Plates";
 import { probe } from "./probe";
 import { createProgramme } from "./schedule/programme";
 import { createScreen } from "./screen";
@@ -44,6 +47,8 @@ type Views = {
   reel: ReelView;
   drawn: Canvases;
   flat: FlatView;
+  plates: PlatesView;
+  lens: LensView;
   words: WordsView;
   air: AirView;
   spots: SpotView;
@@ -99,6 +104,8 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
       reel: keep("reel"),
       drawn: keep("drawn"),
       flat: keep("flat"),
+      plates: keep("plates"),
+      lens: keep("lens"),
       words: keep("words"),
       air: keep("air"),
       spots: keep("spots"),
@@ -151,8 +158,8 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
         words: views.words,
         air: views.air,
         tooSmall: views.tooSmall,
-        film: host,
-        plain: flat,
+        plates: views.plates,
+        lens: views.lens,
         scale: () => scaleNow.current,
         now: () => clock.now(),
       });
@@ -213,7 +220,6 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
       for (const u of undo) u();
       cuts?.dispose();
       host.replaceChildren();
-      host.style.transform = "none";
       views.words.set(null);
       delete document.body.dataset.ready;
     };
@@ -223,6 +229,8 @@ function Rig({ flat: forcedFlat, awake, onBack, clock: given }: Props) {
     <>
       <Reel onView={take.reel} />
       <Picture ref={playerHost} moves />
+      <Plates onView={take.plates} />
+      <Lens onView={take.lens} />
       {flat ? <FlatStage onView={take.flat} /> : <DrawnStage onView={take.drawn} />}
       <Words plain={flat} onView={take.words} />
       <Air flat={flat} onView={take.air} />

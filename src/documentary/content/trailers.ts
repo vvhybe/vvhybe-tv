@@ -1,9 +1,8 @@
-// The films that have a trailer, and what each is made of: seconds of the film, one for every place in its tone's cut
+// The films that have a trailer, and what each is made of: seconds of the film, which its tone's cut puts in their places
 // (HARD_SLOTS, QUIET_SLOTS), picked by eye from YouTube's own preview pictures; the lines, written and said; and what
 // its name is made of. The films are played from their channels, never copied.
 import type { Frame } from "../../player/posters";
 import type { HardCut } from "../cut/hard";
-import type { QuietCut } from "../cut/quiet";
 import type { Name } from "../title/solid";
 
 type Base = {
@@ -18,8 +17,8 @@ type Base = {
    *  Never whoever is interviewed under words about a criminal: they would be taken for him. */
   stills?: readonly Frame[];
 };
-export type HardTrailer = Base & Pick<HardCut, "grade" | "held" | "match"> & { tone: "hard" };
-export type QuietTrailer = Base & Pick<QuietCut, "first" | "kin"> & { tone: "quiet" };
+export type HardTrailer = Base & Pick<HardCut, "grade" | "held"> & { tone: "hard" };
+export type QuietTrailer = Base & { tone: "quiet" };
 export type Trailer = HardTrailer | QuietTrailer;
 
 const GOLD: Pick<Name, "face" | "rough" | "dents"> = { face: [1, 0.66, 0.25], rough: 0.27, dents: 3 };
@@ -45,8 +44,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["خطوةٌ صغيرة…", "…نحو بحرٍ لا ينتهي"],
     name: { text: "كوكب عدائي", weight: 500, ...HONEY },
     under: "المحيطات: عواصف التغيير",
-    first: { x: 0.415, y: 0.43, k: 1.7 },
-    kin: "lion",
   },
   {
     tone: "quiet",
@@ -55,8 +52,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["فوق الغيوم…", "…بيتٌ على حافة السماء"],
     name: { text: "النسر الذهبي", weight: 500, ...HONEY },
     under: "وهج الشمس الأول",
-    first: { x: 0.39, y: 0.36, k: 1.7 },
-    kin: "hawk",
   },
   {
     tone: "quiet",
@@ -65,8 +60,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["في آخر الشمال…", "…جزيرةٌ من ثلجٍ وضوء"],
     name: { text: "جزيرة بافن", weight: 500, ...ICE },
     under: "أسرار البقاء في أقصى شمال العالم",
-    first: { x: 0.65, y: 0.33, k: 1.7 },
-    kin: "wolf",
   },
   {
     tone: "hard",
@@ -77,7 +70,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "الفرعون الأخير",
     stills: [0, 1, 2],
     ...ANCIENT,
-    match: { x: 0.5, y: 0.42, k: 1.5 },
   },
   {
     tone: "hard",
@@ -87,7 +79,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "صراع البوارج", weight: 800, ...STEEL },
     under: "أسطول الحلفاء في مواجهة هتلر",
     ...COLD,
-    match: { x: 0.5, y: 0.5, k: 1.15 },
   },
   {
     tone: "hard",
@@ -97,7 +88,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "تشيرنوبل", weight: 800, ...RUST },
     under: "كيف وقعت الكارثة؟",
     ...COLD,
-    match: { x: 0.45, y: 0.62, k: 1.6 },
   },
   {
     tone: "hard",
@@ -107,7 +97,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "تيتانيك", weight: 800, ...STEEL },
     under: "عشرون عامًا مع جيمس كاميرون",
     ...COLD,
-    match: { x: 0.5, y: 0.5, k: 1.4 },
   },
   {
     tone: "hard",
@@ -118,7 +107,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "آخر زعماء المافيا",
     stills: [0],
     ...COLD,
-    match: { x: 0.44, y: 0.36, k: 1.7 },
   },
   {
     tone: "quiet",
@@ -128,8 +116,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "تلسكوب هابل", weight: 500, ...ICE },
     under: "ماذا رأى في أعماق الكون؟",
     stills: [0],
-    first: { x: 0.5, y: 0.5, k: 1.7 },
-    kin: "owl",
   },
   {
     tone: "hard",
@@ -140,7 +126,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "الذات المسروقة",
     stills: [0],
     ...COLD,
-    match: { x: 0.47, y: 0.39, k: 1.6 },
   },
   {
     tone: "quiet",
@@ -150,8 +135,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "الأسد المنبوذ", weight: 500, ...HONEY },
     under: "صيادو أفريقيا",
     stills: [2, 1],
-    first: { x: 0.38, y: 0.32, k: 1.7 },
-    kin: "lion",
   },
   {
     tone: "quiet",
@@ -161,8 +144,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "مذكرات نمر", weight: 500, ...HONEY },
     under: "في العاشرة من عمره",
     stills: [0],
-    first: { x: 0.44, y: 0.31, k: 1.7 },
-    kin: "leopard",
   },
   {
     tone: "quiet",
@@ -172,8 +153,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "ملاحقة الشفق", weight: 500, ...HONEY },
     under: "الشمس، النجم الأعظم",
     stills: [0],
-    first: { x: 0.5, y: 0.5, k: 1.2 },
-    kin: "owl",
   },
   {
     tone: "quiet",
@@ -183,8 +162,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "الهقار", weight: 500, ...HONEY },
     under: "أرض العجائب البركانية",
     stills: [0, 1],
-    first: { x: 0.5, y: 0.4, k: 1.9 },
-    kin: "cheetah",
   },
   {
     tone: "hard",
@@ -195,7 +172,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "المدينة التي أشعلت الحرب",
     stills: [0],
     ...ANCIENT,
-    match: { x: 0.53, y: 0.36, k: 1.6 },
   },
   {
     tone: "hard",
@@ -206,7 +182,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "كما لم ترها من قبل",
     stills: [0],
     ...ANCIENT,
-    match: { x: 0.61, y: 0.31, k: 1.7 },
   },
   {
     tone: "hard",
@@ -217,7 +192,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "الحرب العالمية الأولى",
     stills: [0, 2, 3],
     ...COLD,
-    match: { x: 0.5, y: 0.4, k: 1.5 },
   },
   {
     tone: "hard",
@@ -228,7 +202,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "لغز الاختفاء",
     stills: [0],
     ...ANCIENT,
-    match: { x: 0.39, y: 0.31, k: 1.7 },
   },
   {
     tone: "hard",
@@ -239,7 +212,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "ماذا يحدث فوق العاصفة؟",
     stills: [0],
     ...COLD,
-    match: { x: 0.72, y: 0.48, k: 1.85 },
   },
   {
     tone: "hard",
@@ -250,7 +222,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "كواليس التاريخ",
     stills: [0],
     ...COLD,
-    match: { x: 0.625, y: 0.46, k: 1.4 },
   },
   {
     tone: "quiet",
@@ -260,8 +231,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "مدرسة الفيلة", weight: 500, ...HONEY },
     under: "يتامى الفيلة في شمالي كينيا",
     stills: [0],
-    first: { x: 0.62, y: 0.72, k: 1.9 },
-    kin: "lion",
   },
   {
     tone: "quiet",
@@ -271,8 +240,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "العالم المفقود", weight: 500, ...HONEY },
     under: "فوق جبال فنزويلا",
     stills: [0],
-    first: { x: 0.6, y: 0.42, k: 1.7 },
-    kin: "hawk",
   },
   {
     tone: "quiet",
@@ -282,8 +249,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "رحّالة المحيطات", weight: 500, ...ICE },
     under: "كوكب القروش",
     stills: [1, 0],
-    first: { x: 0.5, y: 0.5, k: 1.4 },
-    kin: "wolf",
   },
   {
     tone: "quiet",
@@ -293,8 +258,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "رحلة إلى القمر", weight: 500, ...ICE },
     under: "ما وراء كوكبنا",
     stills: [0],
-    first: { x: 0.47, y: 0.5, k: 1.5 },
-    kin: "owl",
   },
   {
     tone: "hard",
@@ -305,7 +268,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "الجزء الأول: الخطة السرية",
     stills: [0],
     ...COLD,
-    match: { x: 0.3, y: 0.36, k: 1.8 },
   },
   {
     tone: "hard",
@@ -316,7 +278,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "المدينة التي تحدّت روما",
     stills: [0],
     ...ANCIENT,
-    match: { x: 0.56, y: 0.45, k: 1.5 },
   },
   {
     tone: "quiet",
@@ -325,8 +286,6 @@ export const TRAILERS: readonly Trailer[] = [
     lines: ["في ضباب الجبال…", "…مملكةٌ من خيزران"],
     name: { text: "مملكة الباندا", weight: 500, ...HONEY },
     under: "أسرار الصين البرّية",
-    first: { x: 0.72, y: 0.38, k: 1.85 },
-    kin: "owl",
   },
   {
     tone: "quiet",
@@ -336,8 +295,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "كهف سون دونغ", weight: 500, ...HONEY },
     under: "أكبر كهف في العالم",
     stills: [0],
-    first: { x: 0.48, y: 0.38, k: 1.7 },
-    kin: "leopard",
   },
   {
     tone: "quiet",
@@ -347,8 +304,6 @@ export const TRAILERS: readonly Trailer[] = [
     name: { text: "مهد القهوة", weight: 500, ...HONEY },
     under: "إثيوبيا",
     stills: [0],
-    first: { x: 0.56, y: 0.44, k: 1.7 },
-    kin: "cheetah",
   },
   {
     tone: "hard",
@@ -359,7 +314,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "البركان الذي غيّر المتوسط",
     stills: [0],
     ...ANCIENT,
-    match: { x: 0.47, y: 0.5, k: 1.4 },
   },
   {
     tone: "hard",
@@ -370,7 +324,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "معجزةٌ في قلب الصحراء",
     stills: [0],
     ...COLD,
-    match: { x: 0.58, y: 0.67, k: 1.7 },
   },
   {
     tone: "hard",
@@ -381,7 +334,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "نهرٌ صنعه الإنسان",
     stills: [0],
     ...COLD,
-    match: { x: 0.5, y: 0.45, k: 1.3 },
   },
   {
     tone: "hard",
@@ -392,7 +344,6 @@ export const TRAILERS: readonly Trailer[] = [
     under: "المدن المفقودة",
     stills: [0],
     ...ANCIENT,
-    match: { x: 0.5, y: 0.4, k: 1.5 },
   },
   {
     tone: "hard",
@@ -403,6 +354,5 @@ export const TRAILERS: readonly Trailer[] = [
     under: "تجارة العطش في الهند",
     stills: [0],
     ...COLD,
-    match: { x: 0.5, y: 0.5, k: 1.4 },
   },
 ];

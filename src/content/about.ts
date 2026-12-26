@@ -59,10 +59,6 @@ export const ABOUT = {
         " المفتوح، لا يقلّدان صوت أحد.",
       ] satisfies Run[],
     },
-    photographs: {
-      heading: "صور العيون",
-      text: "صورٌ حقيقية، من موقع Unsplash وبرخصته، التقطها:",
-    },
     code: {
       heading: "الشيفرة والشعار",
       text: [

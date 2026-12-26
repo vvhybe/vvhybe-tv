@@ -73,7 +73,7 @@ test("the door shows both channels without the policy refusing anything", async 
   const refused = await underPolicy(page);
   await page.route("https://i.ytimg.com/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: PICTURE }));
   await page.goto("/");
-  await expect(page.locator("[data-side=documentary] img").nth(1)).toBeVisible();
+  await expect(page.locator("[data-side=documentary] img")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   expect(refused).toEqual([]);
 });

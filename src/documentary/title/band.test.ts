@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRAILERS, type HardTrailer, type QuietTrailer } from "../content/trailers";
+import { TRAILERS, type HardTrailer } from "../content/trailers";
 import { hard, HARD_S } from "../cut/hard";
 import { quiet, QUIET_TO } from "../cut/quiet";
 import type { SolidLook } from "../cut/types";
@@ -20,15 +20,13 @@ function* named(look: (t: number) => { solid?: SolidLook }, from: number, to: nu
     if (solid) yield { t, solid };
   }
 }
-const tone = <T>(t: string) => TRAILERS.find((x) => x.tone === t) as T;
 
 describe("the band a name is drawn on", () => {
   it("holds the whole of every name, but for the two frames in which one slams", () => {
-    const h = tone<HardTrailer>("hard");
-    const q = tone<QuietTrailer>("quiet");
+    const h = TRAILERS.find((x): x is HardTrailer => x.tone === "hard")!;
     const out = [
       ...named((t) => hard({ ...h, shots: [] }, t), 20.42 + 2 / 60, HARD_S),
-      ...named((t) => quiet({ ...q, shots: [] }, t), 69, QUIET_TO),
+      ...named((t) => quiet({ shots: [] }, t), 69, QUIET_TO),
     ].filter(({ solid }) => {
       const [top, foot] = edges(solid);
       return top < BAND.top || foot > BAND.top + BAND.height;

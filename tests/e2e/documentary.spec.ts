@@ -158,7 +158,7 @@ test.describe("drawn flat, a picture is moved and never painted again", () => {
 
   for (const [what, at] of [
     ["in a trailer", into("trailer", 9)],
-    ["among the eyes, between two trailers", into("between", 4)],
+    ["as the films to come are told of, between two trailers", into("between", 4)],
     ["in the opening", next.start - 10_000],
     ["as a film's name is told", evening.start + 600_000],
   ] as const)

@@ -25,9 +25,9 @@ export const STYLE = {
   calmUnder: `top-[650px] text-[50px] font-normal ${DUSK}`,
   calmHour: `top-[744px] text-[46px] font-normal text-[#f6d9a6] tabular-nums ${DARK}`,
   calmCredit: `top-[940px] text-[30px] font-normal ${DUSK}`,
-  // under an eye that waits in the dark
+  // under the mark that waits in the dark
   low: `top-[858px] text-[76px] font-medium ${DARK}`,
-  // under the eyes, between two trailers, on the dark they go down into
+  // under the plates, between two trailers
   veil: "top-[560px] h-[520px] [background-image:linear-gradient(transparent,rgb(0_0_0/.85)_45%,#000)]",
   kick: "top-[748px] text-[46px] font-medium text-ember tabular-nums",
   title: "top-[812px] text-[88px] font-medium",

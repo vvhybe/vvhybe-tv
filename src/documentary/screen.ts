@@ -1,10 +1,12 @@
-// The screen the director plays on: a moment of a cut, put on its layers. The films under it, live or their stills;
-// the channel's own film, where the cut opens onto it; what is drawn over them; the words; and the mark on the air.
+// The screen the director plays on: a moment of a cut, put on its layers. The films under it, live or their stills, some in
+// plates; the lens, over the channel's own film; what is drawn over them; the words; and the mark on the air.
 import type { Act } from "./break/acts";
 import type { AirView } from "./air/Air";
-import type { Look, Place } from "./cut/types";
+import type { Look } from "./cut/types";
 import type { Cuts } from "./draw/cuts";
 import type { Reel } from "./film/reel";
+import { drawLens, type LensView } from "./lens/lens";
+import type { PlatesView } from "./plate/Plates";
 import type { Film } from "./schedule/types";
 import type { WordsView } from "./words/Words";
 
@@ -27,31 +29,23 @@ export type ScreenParts = {
   words: WordsView;
   air: AirView;
   tooSmall: HTMLElement;
-  /** where the channel's own film plays */
-  film: HTMLElement;
-  /** for a television that can do no more: the film stays where it is, and what is over it moves */
-  plain: boolean;
+  plates: PlatesView;
+  lens: LensView;
   scale(): number;
   now(): number;
 };
 
-const WHOLE: Place = { k: 1, x: 0, y: 0 };
-
-export function createScreen({ cuts, reel, words, air, tooSmall, film, plain, scale, now }: ScreenParts): Screen {
+export function createScreen({ cuts, reel, plates, lens, words, air, tooSmall, scale, now }: ScreenParts): Screen {
   let on: Pick<Act, "words" | "name"> | null = null;
   let drawing = false;
-  let placed = "";
   return {
     look(look, t) {
       drawing = !!look;
       cuts.draw(look, t);
-      reel.show(look ? [look.picture, look.over].filter((p) => p !== undefined) : [], now());
-      const { k, x, y } = (!plain && look?.film) || WHOLE;
-      const place =
-        k === 1 && !x && !y
-          ? "none" // a film alone on the screen is left entirely to the browser
-          : `translate(${(x * 1920).toFixed(1)}px,${(y * 1080).toFixed(1)}px) scale(${k.toFixed(4)})`;
-      if (place !== placed) film.style.transform = placed = place;
+      const pictures = look?.pictures ?? [];
+      reel.show(pictures, now(), look?.room);
+      plates.draw(pictures);
+      drawLens(lens, look?.lens);
       if (on) words.draw(t);
     },
     act(act) {

@@ -22,6 +22,15 @@ onair/finish.sh /tmp/films /tmp/mixes public/onair opening desert
 `node onair/render.mjs /tmp/films desert@5.2` draws one moment of a film, to look at. A change of length goes into
 `SPOT_S` too (`src/documentary/spots/spots.ts`; its test compares the two).
 
+Two stills for the channel itself come from the same films: the mark as a lens, its upper bowl cut open, and the room the
+plates of a break stand in.
+
+```sh
+node onair/render.mjs /tmp/films enter@6.1 opening@21.5
+python3 onair/lens.py /tmp/films/enter-6.1.jpg public/lens/mark.webp    # needs numpy and Pillow; says where the bowl is
+python3 onair/room.py /tmp/films/opening-21.5.jpg public/lens/room.webp
+```
+
 `finish.sh` writes each film twice: whole, and in `public/onair/light/` at 30 frames a second and H.264's level 4.0, for a
 television that is drawn for lightly. Samsung promises level 4.1 on its sets of 2018, the family's among them.
 

@@ -1,5 +1,5 @@
 // The last thing drawn over a cut, on a see-through canvas: the light a name throws round it, glow, light shafts, grain,
-// bars and the dark. Everywhere else the canvas is a hole, and the film or the eye under it shows, with the light falling
+// bars and the dark. Everywhere else the canvas is a hole, and the film under it shows, with the light falling
 // on it.
 import type { Finish } from "../cut/types";
 import { createPicture, createProgram, createTarget, freeTarget, openGl, type Program, type Value } from "./gl";

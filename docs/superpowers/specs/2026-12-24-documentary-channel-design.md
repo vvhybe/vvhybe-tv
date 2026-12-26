@@ -27,7 +27,7 @@ the last resort.
 - **One question at the door.** Two choices, reached with the arrows and OK, a mouse or a finger. Each shows what is on
   now. The key that chooses is also the one that lets the sound start and the screen fill.
 - **A channel, not a library.** No list, no search. One running order, the same on every television.
-- **Its own dress.** Cinema and suspense: a real eye that opens onto the film, a metal title, a narrator. Nothing of
+- **Its own dress.** Cinema and suspense: the mark as a window onto the film, a metal title, a narrator. Nothing of
   the children's channel but the mark in the corner and the clock.
 - **Two tones.** Hard for history, war and crime; quiet for the living world. A science film takes whichever suits it.
 - **The film is left alone.** On air there is the mark. The film's name comes out of it a moment after each break and
@@ -72,7 +72,7 @@ are round ones. All of it is worked out from the list and the clock, so every te
 half minutes. An advertisement of YouTube's pushes the film's end back and shortens the break, never the film; the next
 film's hour is kept to the second.
 
-**A break** (`src/documentary/break`) is trailers, each followed by the eyes, which tell what is next and what follows;
+**A break** (`src/documentary/break`) is trailers, each followed by what is next and what follows, told in plates;
 then the channel's opening, which ends as the film begins. The next film's own trailer comes first if it has one; the
 others take turns by the hour. Crime is told of from 20:00 to 04:00 only. A television switched on in the middle joins
 the same break.
@@ -89,8 +89,8 @@ every hard trailer. He also names each channel when a remote looks at it on the 
 its middle, once there is sound; a film whose break has just told of it is not named again.
 
 **Weak televisions.** Three levels, as on the children's channel, measured while it plays: everything; everything at
-fewer pixels and with fewer films at once; or the same cuts drawn flat, from one photograph of the eye and the films'
-stills, with no player but the film's own.
+fewer pixels and with fewer films at once; or the same cuts drawn flat, from the films' stills,
+with no player but the film's own.
 A browser of before 2021 (Chromium under 76; the family's set is of 2018) is drawn flat from the first: trying more would
 hold it up. Drawn flat, a thing that moves is painted once and then only moved: no filter over the pictures, no blur, the
 next stills ready before their cut, the film left where it is. A test counts what is painted in every kind of moment.
@@ -102,12 +102,21 @@ the whole screen twice. A canvas is no larger than what is drawn on it: a name i
 (`title/band.ts`), and the light, which is soft, a small canvas stretched. And three films run at once, not five; only the
 hard trailer's shots under half a second go to stills for it. The same trailer then keeps to 60.
 
-**The moments, on request** (`src/documentary/moments`, at `/moments/`). A break comes once an hour or so, and whoever
-makes the channel wants to see one now. The page offers twelve kinds of moments (a whole break, the opening, a hard trailer,
-a quiet one, what is next, a film's beginning, the idents and the bumpers) and every trailer by its film's name. It holds no copy of any of them: it
-looks through the running order still to come for where each is aired, and runs the channel itself on a clock that stands
-there, under a cover for the eight seconds its films take to load. So what it shows is what is aired. Left and entered
-many times in a row, the channel gives back its sound and its drawing contexts each time.
+**The mark in the eye's place.** The first design opened every film through a photographed eye. The owner had it taken out of
+the opening on 2026-12-25 and of all the rest on 2026-12-26 ("no good and creepy"), the animals' with it. What stands there
+now is the mark's own shape, as in the opening. The plate, the frame of its two bowls, holds the film that is told of
+between two trailers and, on its left, the one that comes after (`plate/`, `cut/between.ts`), in a dark room with the
+opening's places far behind. The lens, the mark in silver with its upper bowl cut open, waits for a film, and is the way
+into it (`lens/`). The trailers have no device at all: only the film. The seconds picked for each are the same; what the eye
+filled is filled by the film's `glimpse` and by its shortest shots, seen a first time in the dark.
+
+**The studio** (`src/studio`, `pnpm studio`, then `localhost:4186/studio/`). The maker's own page: what both channels show this
+second, how far it has got and what follows; and the documentary channel's moments, twelve kinds and every trailer, for whoever
+does not want to wait an hour for a break. It holds no copy of any of them: it looks through the running order still to
+come for where each is aired, and runs the channel itself on a clock that stands there, under a cover for the eight
+seconds its films take to load. So what it shows is what is aired. Left and entered many times in a row, the channel
+gives back its sound and its drawing contexts each time. It is not published: the build leaves it out whole
+(`tests/e2e/published.spec.ts` looks for it in what is sent out), rather than hide it behind an address.
 
 **What can't play here.** A film refused by YouTube on this television gives its time to another of its subject. The
 weekly check (`pnpm schedule`) asks YouTube after every film, and fails when one is gone or closed to other sites.

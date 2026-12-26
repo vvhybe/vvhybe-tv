@@ -1,6 +1,5 @@
-// Whose every font, sound, music and photograph the two channels use, as the about page credits them. The sounds are
+// Whose every font, sound and music the two channels use, as the about page credits them. The sounds are
 // the ones in public/sfx, with the sources its CREDITS.md gives; the NOTICE names the same (credits.test.ts checks).
-import { CREATURES } from "../documentary/eye/creatures";
 
 export type Font = { name: string; authors: string; source: string; licence: string; use: string };
 export type Sound = {
@@ -274,6 +273,3 @@ export const MATERIAL: readonly Material[] = [
     use: "غالق الكاميرا",
   },
 ];
-
-/** Who photographed the eyes of the documentary channel, in public/eyes. */
-export const PHOTOGRAPHERS: readonly string[] = Object.values(CREATURES).map((c) => c.by);

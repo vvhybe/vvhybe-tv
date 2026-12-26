@@ -1,5 +1,5 @@
 // The door: what the site opens on. Two channels, each in its own dress and showing what is on now: the children's in
-// his ink, a show's picture in the mark's corners; the documentaries in an eye that has the film in its pupil. The
+// his ink, a show's picture in the mark's corners; the documentaries with the film that is on in the channel's plate. The
 // arrows, a mouse or a finger look at one, OK opens it. That same key is what lets the channel's sound start and the
 // screen fill, so nothing is asked twice. Only transforms and opacity move: a weak television keeps up.
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";

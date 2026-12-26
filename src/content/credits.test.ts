@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FONTS, MATERIAL, MUSIC, PHOTOGRAPHERS, SOUNDS } from "./credits";
+import { FONTS, MATERIAL, MUSIC, SOUNDS } from "./credits";
 
 // The credits the about page shows are the ones the repository keeps: every sound in public/sfx, from the source
 // its CREDITS.md and the NOTICE name.
@@ -35,10 +35,6 @@ describe("the credits", () => {
     const score = JSON.parse(readFileSync("onair/score.json", "utf8")) as { sounds: Record<string, [string, string]> };
     const recordings = Object.values(score.sounds).filter(([, kind]) => kind === "place" || kind === "hit");
     expect(MATERIAL.filter((m) => /freesound|pixabay/.test(m.source))).toHaveLength(recordings.length);
-  });
-
-  it("name whoever photographed the eyes", () => {
-    for (const by of PHOTOGRAPHERS) expect(notice).toContain(by);
   });
 
   it("put every font under the licence the NOTICE names", () => {

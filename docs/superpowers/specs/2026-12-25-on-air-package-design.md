@@ -48,12 +48,12 @@ never under an effect. All seven are mastered to -14 LUFS with peaks under -1.5 
   middle of one joins it there, and one that falls behind goes to where the clock is.
 - The running order marks the first film of each part of the day (`opens`), so every television agrees on which film
   gets the opening.
-- `/moments/` plays each of the seven on request.
+- The studio plays each of the seven on request.
 
-## Left as it is
+## Since then
 
-The eyes in the trailers, on the cards that tell what is next, and at the door. Whether they go too is the owner's to
-say.
+The eyes left the rest of the channel too, on 2026-12-26: see "The mark in the eye's place" in
+[the channel's design](2026-12-24-documentary-channel-design.md).
 
 ## Not known yet
 

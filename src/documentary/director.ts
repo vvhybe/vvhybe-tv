@@ -59,7 +59,7 @@ const FADE_S = 0.8;
 const JUST_S = 4;
 /** With less than this left of a film, a television that is switched on goes to what follows. */
 const LITTLE_S = 20;
-/** After the break, a film that is this late is waited for with the eye open. */
+/** After the break, a film that is this late is waited for behind the mark. */
 const PATIENCE_S = 2.5;
 /** Time that leaps this far between two frames, either way: the television slept, or its clock was put right. */
 const LEAP_S = 60;
@@ -75,14 +75,14 @@ const LOW_LEVEL = 0.3;
 const RUNNING: ReadonlySet<number> = new Set([STATE.PLAYING, STATE.BUFFERING, STATE.ENDED]);
 
 type Planned = { from: number; acts: Act[] };
-/** A film on the air: `ready`, when it began to play; `eyeAt`, when an eye opens to wait for it. */
+/** A film on the air: `ready`, when it began to play; `lensAt`, when the mark comes up to wait for it. */
 type OnAir = {
   kind: "film";
   showing: Showing;
   film: Film;
   /** when its video's first second would have been on, by the clock */
   origin: number;
-  eyeAt: number;
+  lensAt: number;
   ready: number | null;
   /** joined in its middle, by someone who has not been told its name: when it was said, once it is */
   named: number | "not yet" | null;
@@ -184,7 +184,7 @@ export function createDirector(d: DirectorDeps) {
   // ---------------------------------------------------------------- a film
 
   /** Takes up the film whose time it is, where the clock has it. `cuedAhead`: it waits at its first second already. */
-  function startFilm(now: number, eyeAt: number, cuedAhead = false) {
+  function startFilm(now: number, lensAt: number, cuedAhead = false) {
     const showing = d.programme.at(now);
     const film = filmOf(showing);
     const gone = (now - showing.start) / 1000;
@@ -198,7 +198,7 @@ export function createDirector(d: DirectorDeps) {
     d.sound.forget();
     // before anything is asked of the player, which may refuse there and then
     const origin = showing.start - film.start * 1000;
-    on = { kind: "film", showing, film, origin, eyeAt, ready: null, named: into ? "not yet" : null, next: null };
+    on = { kind: "film", showing, film, origin, lensAt, ready: null, named: into ? "not yet" : null, next: null };
     askedAt = now;
     if (!cuedAhead || into || cued !== film.video) cue(film.video, film.start + into);
     d.episode.place(FULL, d.scale());
@@ -207,11 +207,11 @@ export function createDirector(d: DirectorDeps) {
     d.episode.play();
   }
 
-  /** The way in, `r` seconds after it began to play: through the eye that waited, or simply out of the dark. */
+  /** The way in, `r` seconds after it began to play: through the mark that waited, or simply out of the dark. */
   function comeIn(f: OnAir, now: number) {
     const r = f.ready === null ? null : (now - f.ready) / 1000;
-    const waited = f.eyeAt <= (f.ready ?? now);
-    if (waited) d.screen.look(r !== null && r >= ENTER_S ? null : joining((now - f.eyeAt) / 1000, r), 0);
+    const waited = f.lensAt <= (f.ready ?? now);
+    if (waited) d.screen.look(r !== null && r >= ENTER_S ? null : joining((now - f.lensAt) / 1000, r), 0);
     else d.screen.look(r === null ? DARK : r >= 1 ? null : { finish: { ...DARK.finish, dark: 1 - rise(r, 0, 1) } }, 0);
     d.episode.level(r === null ? 0 : rise(r, 0, 0.8));
   }
@@ -301,7 +301,7 @@ export function createDirector(d: DirectorDeps) {
         return;
       }
       if (!d.online()) {
-        // the network dropped: an eye waits in the dark until it is back, and the channel is taken up at the clock
+        // the network dropped: the mark waits in the dark until it is back, and the channel is taken up at the clock
         if (offlineSince === null) dropAll();
         const t = (now - (offlineSince ??= now)) / 1000;
         d.screen.act(LOST_WORDS);

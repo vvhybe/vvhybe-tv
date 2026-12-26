@@ -1,5 +1,5 @@
 // What fills the time between two films, whatever its length: the way out of the one that ended; trailers of what is
-// coming, each followed by the eyes that tell what is next, with the channel's ident among them; and, last, the way into
+// coming, each followed by what is next, with the channel's ident among them; and, last, the way into
 // the next film, or the channel's opening where a part of the day begins. Worked out from the clock and the running order
 // alone, so a television switched on in the middle of a break joins the same one.
 import { TRAILERS, type Trailer } from "../content/trailers";
@@ -12,7 +12,7 @@ import { SPOT_S, type Spot } from "../spots/spots";
 /** One piece of a break, in ms of channel time; `clock` is the second its own cut starts at. */
 export type Piece = { from: number; to: number; clock: number } & (
   | { kind: "trailer"; trailer: Trailer; of: Showing }
-  | { kind: "between"; films: Showing[]; first: number }
+  | { kind: "between"; films: Showing[] }
   | { kind: "spot"; spot: Spot }
 );
 
@@ -116,7 +116,7 @@ export function planBreak(from: number, until: number, after: Showing[], trailer
           () => others[card++ % others.length],
         ),
       ];
-      add(each, (span) => ({ kind: "between", films, ...span, clock: 0, first: i * 3 }));
+      add(each, (span) => ({ kind: "between", films, ...span, clock: 0 }));
     } // else too short a while to say anything: what comes next waits in the dark
     if (stands && i === middle) spot(ident);
   }

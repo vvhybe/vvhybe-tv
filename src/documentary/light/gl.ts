@@ -1,4 +1,4 @@
-// The little of WebGL 2 the eye needs: programs that each fill the screen, and textures to draw them into.
+// The little of WebGL 2 the light needs: programs that each fill the screen, and textures to draw them into.
 
 const HEAD = `#version 300 es
 precision highp float; precision highp sampler2D;

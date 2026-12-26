@@ -1,38 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { hard, HARD_SLOTS } from "../cut/hard";
-import { quiet, QUIET_SLOTS } from "../cut/quiet";
-import type { Shot } from "../cut/types";
-import { TRAILERS, type Trailer } from "./trailers";
+import { hard, HARD_S, HARD_SLOTS } from "../cut/hard";
+import { quiet, QUIET_FROM, QUIET_SLOTS, QUIET_TO } from "../cut/quiet";
+import type { Look, Shot, Slot } from "../cut/types";
+import { TRAILERS, type HardTrailer } from "./trailers";
 
-const shotsOf = (t: Trailer) =>
-  (t.tone === "hard" ? HARD_SLOTS : QUIET_SLOTS).map(([from, to], i): Shot => ({
-    video: t.video,
-    at: t.seconds[i],
-    from,
-    to,
-    still: 1,
-  }));
+const shotsOf = (slots: readonly Slot[]) =>
+  slots.map(({ from, to }): Shot => ({ video: "x", at: 0, from, to, still: 1 }));
+const look = TRAILERS.find((t): t is HardTrailer => t.tone === "hard")!;
+const HARD = { ...look, shots: shotsOf(HARD_SLOTS) };
+const QUIET = { shots: shotsOf(QUIET_SLOTS) };
 
-/** The picture out of which the first eye comes, when it is nearest: where a point of it is on the screen, 0 to 1. */
-function nearest(t: Trailer) {
-  const shots = shotsOf(t);
-  const picture = (t.tone === "hard" ? hard({ ...t, shots }, 19.6) : quiet({ ...t, shots }, 48.3)).picture!;
-  return (x: number, y: number) => ({
-    x: 0.5 + (x - 0.5) * picture.k + picture.x,
-    y: 0.5 + (y - 0.5) * picture.k + picture.y,
-  });
+function* moments(cut: (t: number) => Look, from: number, to: number) {
+  for (let t = from; t < to; t += 1 / 30) yield { t, look: cut(t) };
 }
+const all = [...moments((t) => hard(HARD, t), 0, HARD_S), ...moments((t) => quiet(QUIET, t), QUIET_FROM, QUIET_TO)];
 
 describe("the trailers", () => {
-  it.each(TRAILERS.map((t) => [t.name.text, t] as const))("%s brings its eye to the middle, no edge bare", (_, t) => {
-    const point = t.tone === "hard" ? t.match : t.first;
-    const at = nearest(t);
-    expect(at(point.x, point.y).x).toBeCloseTo(0.5, 2);
-    expect(at(point.x, point.y).y).toBeCloseTo(0.5, 2);
-    const bar = t.tone === "hard" ? 0.1 : 0; // the hard one has black bars, above and below
-    expect(at(0, 0).x).toBeLessThanOrEqual(0.001);
-    expect(at(1, 1).x).toBeGreaterThanOrEqual(0.999);
-    expect(at(0, 0).y).toBeLessThanOrEqual(bar);
-    expect(at(1, 1).y).toBeGreaterThanOrEqual(1 - bar);
+  it("never leave an edge of the screen bare, but for the bars of the hard one", () => {
+    const bare = all.filter(({ look: { pictures, finish } }) =>
+      pictures?.some(({ k, x, y }) => {
+        const bar = finish.bars ?? 0.128;
+        return k / 2 - Math.abs(x) < 0.5 || k / 2 - Math.abs(y) < 0.5 - bar;
+      }),
+    );
+    expect(bare.map(({ t }) => t.toFixed(2))).toEqual([]);
+  });
+
+  it("have the film on, but for the dark before a blow", () => {
+    const dark = all.filter(({ look: { pictures } }) => !pictures).map(({ t }) => t);
+    expect(dark.every((t) => (t > 2.1 && t < 4.4) || (t > 19.6 && t < 20.5))).toBe(true);
+  });
+
+  it("never dissolve more than two pictures at once", () => {
+    expect(Math.max(...all.map(({ look: { pictures } }) => pictures?.length ?? 0))).toBe(2);
   });
 });

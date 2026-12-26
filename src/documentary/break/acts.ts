@@ -55,9 +55,9 @@ function trailerAct(piece: Piece & { kind: "trailer" }, until: number): Act {
   const { film } = of;
   const slots = trailer.tone === "hard" ? HARD_SLOTS : QUIET_SLOTS;
   const stills = stillsOf(trailer, film.frame, slots.length);
-  const shots = slots.map(([from, to], i): Shot => ({
+  const shots = slots.map(({ from, to, of: which, later = 0 }, i): Shot => ({
     video: trailer.video,
-    at: trailer.seconds[i],
+    at: (which === "glimpse" ? film.glimpse : trailer.seconds[which]) + later,
     from,
     to,
     still: stills[i],
@@ -72,7 +72,7 @@ function trailerAct(piece: Piece & { kind: "trailer" }, until: number): Act {
     name: trailer.name,
     ...(trailer.tone === "hard"
       ? { look: (t: number) => hard({ ...trailer, shots }, t), ...hardLines(trailer, who, time, film) }
-      : { look: (t: number) => quiet({ ...trailer, shots }, t), ...quietLines(trailer, who, time, film) }),
+      : { look: (t: number) => quiet({ shots }, t), ...quietLines(trailer, who, time, film) }),
   };
 }
 
@@ -149,7 +149,7 @@ function betweenAct(piece: Piece & { kind: "between" }, until: number): Act {
   return {
     piece,
     shots,
-    look: (t) => between(shots, seconds, piece.first, t),
+    look: (t) => between(shots, seconds, t),
     words: cards.flatMap((c) => c.words),
     score: {
       said: cards.map((c) => c.said),

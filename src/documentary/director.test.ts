@@ -124,11 +124,11 @@ function tv(start: number, { ad = 0, failing = [] as string[], slow = 0 } = {}) 
 }
 
 describe("the documentary channel's director", () => {
-  it("joins a film where the clock has it, through an eye", () => {
+  it("joins a film where the clock has it, through the mark", () => {
     const at = first.start + 600 * S;
     const t = tv(at);
     expect(t.calls).toContain(`cue ${first.film.video} ${first.film.start + 600}`);
-    expect(t.seen.look?.eyes?.a?.of).toBe("human");
+    expect(t.seen.look?.lens).toBeTruthy();
     t.run(at + 4 * S);
     expect(t.seen.look).toBeNull(); // the film, alone
     expect(t.film.level).toBe(1);
@@ -268,14 +268,14 @@ describe("the documentary channel's director", () => {
     expect(t.film.shown).toBe(false);
   });
 
-  it("waits with an eye open while the network is gone, and comes back at the clock", () => {
+  it("waits behind the mark while the network is gone, and comes back at the clock", () => {
     const at = first.start + 60 * S;
     const t = tv(at);
     t.run(at + 10 * S);
     t.set({ online: false });
     t.run(at + 12 * S);
     expect(t.film.shown).toBe(false);
-    expect(t.seen.look?.eyes).toBeTruthy();
+    expect(t.seen.look?.lens).toBeTruthy();
     expect(t.seen.act?.words).toHaveLength(1);
     t.set({ online: true });
     t.run(at + 20 * S);

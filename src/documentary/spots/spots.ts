@@ -15,5 +15,5 @@ export const SPOTS = Object.keys(SPOT_S) as Spot[];
 
 /** Its film; `light`, at half the frames a second, for a television that is not promised to play more. */
 export const spotUrl = (spot: Spot, light = false) => `/onair/${light ? "light/" : ""}${spot}.mp4`;
-/** What stands for it where it can't play, and on the page of the moments. */
+/** What stands for it where it can't play, and in the studio. */
 export const stillUrl = (spot: Spot) => `/onair/${spot}.jpg`;

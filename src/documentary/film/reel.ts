@@ -20,10 +20,11 @@ type Player = { box: HTMLElement; api: YTPlayerLike; ready: boolean; video: stri
 type Part = Role & { sent?: boolean; done?: boolean };
 
 export type ReelView = {
-  root: HTMLElement;
+  /** what the plates stand in, over the black */
+  room: HTMLElement;
   /** the pictures that stand for a film that is not running */
   stills: readonly HTMLImageElement[];
-  /** a new place for a player, in the root */
+  /** a new place for a player, under all of it */
   makeBox(): HTMLElement;
 };
 
@@ -34,12 +35,13 @@ export type Reel = {
   take(takes: readonly Take[]): void;
   /** sends each ahead to its next shot; every frame */
   tick(now: number): void;
-  /** shows these pictures, each over the one before, and nothing where there are none */
-  show(pictures: readonly Picture[], now: number): void;
+  /** shows these pictures, each over the one before, and nothing where there are none; and the room behind them, where it
+   *  has a place */
+  show(pictures: readonly Picture[], now: number, roomAt?: number): void;
   close(): void;
 };
 
-export function createReel({ stills, makeBox }: ReelView, make: MakePlayer, count: () => number): Reel {
+export function createReel({ room, stills, makeBox }: ReelView, make: MakePlayer, count: () => number): Reel {
   const pictureOf = createStills(stills);
   let players: Player[] = [];
   let parts: Part[] = [];
@@ -111,7 +113,7 @@ export function createReel({ stills, makeBox }: ReelView, make: MakePlayer, coun
         if (part.sent) p.api.pauseVideo();
       }
     },
-    show(pictures, now) {
+    show(pictures, now, roomAt) {
       for (const shot of [...seen.keys()]) if (!pictures.some((p) => p.shot === shot)) seen.delete(shot);
       const on = new Map<HTMLElement, number>();
       pictures.forEach(({ shot, o, k, x, y }, i) => {
@@ -130,6 +132,9 @@ export function createReel({ stills, makeBox }: ReelView, make: MakePlayer, coun
         el.style.opacity = String(+(o * light).toFixed(3));
         el.style.transform = `translate(${(x * 1920).toFixed(1)}px,${(y * 1080).toFixed(1)}px) scale(${k.toFixed(4)})`;
       });
+      const there = roomAt === undefined ? "hidden" : "visible";
+      if (room.style.visibility !== there) room.style.visibility = there;
+      if (roomAt !== undefined) room.style.transform = `translateX(${roomAt.toFixed(1)}px)`;
       for (const el of [...stills, ...players.map((p) => p.box)]) {
         const z = String(on.get(el) ?? 0);
         if (el.style.zIndex !== z) el.style.zIndex = z;

@@ -9,11 +9,12 @@ const STILLS = [0, 1, 2, 3];
 
 export const Reel = memo(function Reel({ onView }: { onView: (v: ReelView) => void }) {
   const root = useRef<HTMLDivElement>(null);
+  const room = useRef<HTMLImageElement>(null);
   const stills = useRef<(HTMLImageElement | null)[]>([]);
   useEffect(() => {
     const el = root.current!;
     onView({
-      root: el,
+      room: room.current!,
       stills: stills.current.filter((img) => img !== null),
       makeBox() {
         const box = document.createElement("div");
@@ -34,6 +35,12 @@ export const Reel = memo(function Reel({ onView }: { onView: (v: ReelView) => vo
         />
       ))}
       <div className="absolute inset-0 z-1 bg-black" />
+      <img
+        ref={room}
+        src="/lens/room.webp"
+        alt=""
+        className="invisible absolute -top-[43px] -left-[77px] z-1 h-[1166px] w-[2074px] max-w-none will-change-transform"
+      />
     </div>
   );
 });

@@ -33,8 +33,8 @@ function fakes(count: number, { pictures = 2 } = {}) {
     } as unknown as ReturnType<MakePlayer>;
   };
   const stills = Array.from({ length: pictures }, el) as unknown as HTMLImageElement[];
-  const root = el();
-  return { made, stills, root, reel: createReel({ root, stills, makeBox: el }, make, () => count) };
+  const room = el();
+  return { made, stills, room, reel: createReel({ room, stills, makeBox: el }, make, () => count) };
 }
 const shot = (video: string, at: number): Shot => ({ video, at, from: 0, to: 2, still: 2 });
 const whole = (s: Shot, o = 1): Picture => ({ shot: s, o, k: 1, x: 0, y: 0 });
@@ -124,13 +124,21 @@ describe("the reel", () => {
   });
 
   it("only moves and fades its pictures: a filter over playing films halves the frame rate", () => {
-    const { reel, made, stills, root } = fakes(1);
+    const { reel, made, stills } = fakes(1);
     reel.take([{ shot: a, from: 5000, to: 7000 }]);
     made[0].events.onReady();
     reel.tick(2000);
     Object.assign(made[0], { state: STATE.PLAYING, time: 100.4 });
     reel.show([whole(a), whole({ ...shot("bbb", 5), dim: true }, 0.5)], 5500);
-    expect([root, made[0].box, ...stills].map((e) => e.style.filter ?? "")).toEqual(["", "", "", ""]);
+    expect([made[0].box, ...stills].map((e) => e.style.filter ?? "")).toEqual(["", "", ""]);
+  });
+
+  it("shows the room the plates stand in only while it has a place", () => {
+    const { reel, room } = fakes(0);
+    reel.show([], 0, -12);
+    expect(room.style).toMatchObject({ visibility: "visible", transform: "translateX(-12.0px)" });
+    reel.show([], 1);
+    expect(room.style.visibility).toBe("hidden");
   });
 
   it("stops a film when its shot is over, and never sends for one that was refused", () => {

@@ -36,8 +36,7 @@ describe("the acts of a break", () => {
         const t = clockIn(act.piece, now);
         const look = act.look(t);
         expect(!look).toBe(!!act.spot); // the channel's own films are drawn already
-        for (const p of [look?.picture, look?.over]) {
-          if (!p) continue;
+        for (const p of look?.pictures ?? []) {
           expect(act.shots).toContain(p.shot); // the very shot its player was given
           expect(Number.isFinite(p.k + p.x + p.y + p.o)).toBe(true);
         }
@@ -59,14 +58,14 @@ describe("the acts of a break", () => {
       acts
         .find((x) => x.piece.kind === "trailer" && x.piece.of.film.video === video)!
         .shots.flatMap((s, i) => (s.dim ? [i] : []));
-    expect(dim("buZ5EApEKxo")).toEqual([0, 16]);
+    expect(dim("buZ5EApEKxo")).toEqual([0, HARD_SLOTS.length - 1]);
     expect(dim("kGGbxIZrEQA")).toEqual([]);
   });
 
   it("says the next film is soon, in the dark voice for the ancients", () => {
-    const [, trailer, eyes] = acts;
+    const [, trailer, cards] = acts;
     expect(trailer.score.said.at(-1)!.clips).toEqual(["dark/buZ5EApEKxo.5", "dark/soon"]);
-    expect(eyes.score.said[0].clips).toEqual(["dark/soon", "dark/buZ5EApEKxo"]);
+    expect(cards.score.said[0].clips).toEqual(["dark/soon", "dark/buZ5EApEKxo"]);
   });
 
   it("says the part of the day and the hour of what comes later, in the warm voice for the living world", () => {
@@ -76,11 +75,11 @@ describe("the acts of a break", () => {
   });
 
   it("counts down to the film", () => {
-    const eyes = acts.find((a) => a.piece.kind === "between")!;
-    const left = until - eyes.piece.from - 5000;
+    const cards = acts.find((a) => a.piece.kind === "between")!;
+    const left = until - cards.piece.from - 5000;
     expect(
       text(
-        eyes.words.find((w) => w.style === "kick")!,
+        cards.words.find((w) => w.style === "kick")!,
         5,
       ),
     ).toContain(countdown(left));
@@ -95,7 +94,8 @@ describe("the acts of a break", () => {
 describe("the trailers", () => {
   it.each(TRAILERS.map((t) => [t.name.text, t] as const))("%s has a second for every place in its cut", (_, t) => {
     const film = LISTING.films.find((f) => f.video === t.video)!;
-    expect(t.seconds).toHaveLength(t.tone === "hard" ? HARD_SLOTS.length : QUIET_SLOTS.length);
+    const places = (t.tone === "hard" ? HARD_SLOTS : QUIET_SLOTS).flatMap(({ of }) => (of === "glimpse" ? [] : of));
+    expect([...t.seconds.keys()]).toEqual([...new Set(places)].sort((a, b) => a - b));
     for (const s of t.seconds) {
       expect(s).toBeGreaterThanOrEqual(film.start);
       expect(s).toBeLessThan(film.end);

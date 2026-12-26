@@ -1,6 +1,6 @@
 import { APP } from "../app";
 import { ABOUT, type Run } from "../content/about";
-import { FONTS, MATERIAL, MUSIC, PHOTOGRAPHERS, SOUNDS } from "../content/credits";
+import { FONTS, MATERIAL, MUSIC, SOUNDS } from "../content/credits";
 
 // The channel's about page, in Arabic, for the grown-ups: how it works, what it keeps private, and whose every
 // cartoon, font and sound is. It wears the apps' frame, which the channel itself doesn't (a television is full
@@ -144,11 +144,6 @@ export function About() {
         <h3 className={H3}>{credits.voice.heading}</h3>
         <p>
           <Runs runs={credits.voice.text} />
-        </p>
-
-        <h3 className={H3}>{credits.photographs.heading}</h3>
-        <p>
-          {credits.photographs.text} <Latin>{PHOTOGRAPHERS.join(", ")}</Latin>
         </p>
 
         <h3 className={H3}>{credits.code.heading}</h3>

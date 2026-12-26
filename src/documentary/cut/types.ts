@@ -1,10 +1,8 @@
 // What is on the screen at one moment of a cut. A cut is a pure function of its own clock, in seconds, so any moment of
 // it can be asked for, drawn and tested alone; what draws it (src/documentary/screen.ts) keeps no time of its own.
 import type { Frame } from "../../player/posters";
-import type { Creature } from "../eye/creatures";
 
 export type XY = readonly [number, number];
-export type XYZ = readonly [number, number, number];
 export type RGB = readonly [number, number, number];
 
 /** A few seconds of a film: which film, from which second of it, and when it is on, on the cut's clock. */
@@ -21,40 +19,22 @@ export type Shot = {
 
 /** Where a film's picture is: `k` how large, `x` and `y` how far off its place in parts of the screen. */
 export type Place = { k: number; x: number; y: number };
-export type Picture = Place & { shot: Shot; o: number };
+/** `plate`: it is seen in a plate, the window of the mark's bowls (plate/), so far in the `shade`, 0 to 1. */
+export type Picture = Place & { shot: Shot; o: number; plate?: { shade: number } };
 
-export type EyeLook = {
-  of: Creature;
-  /** how close: 1 is the whole iris, 330 px each side of the middle */
+/** A place for a shot in a trailer, on its clock: which of the seconds picked for it goes there, or the glimpse there is
+ *  of every film, begun `later` into it. */
+export type Slot = { from: number; to: number; of: number | "glimpse"; later?: number };
+
+/** The mark in silver, with what is behind it seen through its upper bowl (lens/). */
+export type LensLook = {
+  /** how close: 1, and all of the mark is seen; 17, and its bowl is wider than the screen */
   near: number;
-  /** the pupil's size, 1 as it was photographed */
-  pupil: number;
-  /** 0 to 1: how far the pupil is a hole, with the film behind it */
-  hole?: number;
-  /** where it looks, in irises */
-  look?: XY;
-  /** what the camera is over, in irises from the iris's middle … */
-  pan?: XY;
-  /** … or, 0 to 1, how far it has moved from there to the pupil's own middle */
-  into?: number;
-  light?: number;
-};
-
-export type EyesLook = {
-  a: EyeLook | null;
-  /** the next eye, growing out of the pupil of `a`, or out of the film where there is none */
-  b?: EyeLook | null;
-  /** how far it has grown, in irises */
-  edge?: number;
-  /** the blur of coming closer, how dark it is round the eye, how open the lids are, how low the camera leans */
-  rush?: number;
-  dusk?: number;
-  lids?: number;
-  tilt?: number;
-  tone?: RGB;
-  o?: number;
-  /** how far above the middle all of it stands, in pixels */
-  rise?: number;
+  /** 0 to 1: how far the bowl has come to the middle of the screen */
+  into: number;
+  /** 0 to 1: how far the bowl is open */
+  open: number;
+  o: number;
 };
 
 /** Solid metal in front of it all: a film's name. */
@@ -89,12 +69,11 @@ export type Finish = Grade & {
 };
 
 export type Look = {
-  picture?: Picture;
-  /** a second picture over it, one dissolving into the other */
-  over?: Picture;
-  /** where the channel's own film is, when the cut opens onto it */
-  film?: Place;
-  eyes?: EyesLook;
+  /** each over the one before */
+  pictures?: Picture[];
+  /** the room the plates stand in: how far it has gone by, in pixels */
+  room?: number;
+  lens?: LensLook;
   solid?: SolidLook;
   finish: Partial<Finish>;
 };
